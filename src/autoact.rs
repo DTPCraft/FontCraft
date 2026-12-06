@@ -57,6 +57,9 @@ enum FontRead {
     AtStart,
     /// Only when it opens, on macOS (LibreOffice: its Mac version doesn't listen for font changes).
     AtStartOnMac,
+    /// PressCraft: its builds from 2026-11-25 watch the font folders (a font shows a moment after
+    /// it's turned on); older ones read them only when they open (presscraft.rs `watches_fonts`).
+    PressCraft,
 }
 
 /// VectorCraft's Type › "Refresh Font List" in each of its languages (its own translation table).
@@ -117,6 +120,7 @@ impl AppDef {
             FontRead::Menu(_) => !cfg!(target_os = "macos"),
             FontRead::AtStart => true,
             FontRead::AtStartOnMac => cfg!(target_os = "macos"),
+            FontRead::PressCraft => !crate::presscraft::watches_fonts(),
         }
     }
 }
@@ -231,11 +235,11 @@ const CATALOG: &[AppDef] = &[
     AppDef { name: "DesignCraft", bundle: "ai.storyteller.designcraft", ps_names: false, fonts: FontRead::Menu(DESIGNCRAFT_RELOAD), linux: &["designcraft"], win: &["DesignCraft.exe"], ..MAC },
     AppDef { name: "PhotoCraft", bundle: "ai.storyteller.photocraft", ps_names: false, fonts: FontRead::AtStart, linux: &["photocraft"], win: &["PhotoCraft.exe"], ..MAC },
     AppDef { name: "PdfCraft", bundle: "ai.storyteller.pdfcraft", ps_names: false, fonts: FontRead::AtStart, linux: &["pdfcraft"], win: &["PdfCraft.exe"], ..MAC },
-    // PressCraft (app.presscraft), the person's layout, drawing and photo app: it reads the font
-    // folders once when it opens, pastes plain text only and has no script or control channel; its
-    // text options' "Fuente" field takes the family through Accessibility (presscraft.rs). Windows
-    // and Linux: the font is turned on and the person picks it there.
-    AppDef { name: "PressCraft", bundle: "app.presscraft", ps_names: false, how: How::Field, fonts: FontRead::AtStart, linux: &["presscraft", "PressCraft"], win: &["PressCraft.exe"], ..MAC },
+    // PressCraft (app.presscraft), the person's layout, drawing and photo app: no script or control
+    // channel; its text options' "Fuente" field takes the family and style through Accessibility,
+    // and its builds from 2026-11-25 see fonts turned on at once and paste a glyph in its face
+    // (presscraft.rs). Windows and Linux: the font is turned on and the person picks it there.
+    AppDef { name: "PressCraft", bundle: "app.presscraft", ps_names: false, how: How::Field, fonts: FontRead::PressCraft, linux: &["presscraft", "PressCraft"], win: &["PressCraft.exe"], ..MAC },
     // More ArtCraft apps the person uses (bundle ids in the family's pattern; the program names find
     // them on every system). The text, slide and sheet apps get the selected text's font by paste.
     AppDef { name: "WordCraft", bundle: "ai.storyteller.wordcraft", ps_names: false, fonts: FontRead::AtStart, linux: &["wordcraft"], win: &["WordCraft.exe"], ..MAC },
@@ -2103,10 +2107,26 @@ fn insert_in_app(bundle: &str, kind: Option<Docs>, text: &str, font: &str, scrip
     std::thread::sleep(Duration::from_millis(300));
     wait_front(bundle);
     let doc = kind.and_then(|k| osascript(&front_doc_script(bundle, k)));
-    // PressCraft takes typed characters as tool shortcuts unless text is being edited: with no font
-    // field showing (no text tool, no text selected), nothing is typed.
-    if bundle == crate::presscraft::BUNDLE && !crate::presscraft::field_showing() {
-        return Err(false);
+    if bundle == crate::presscraft::BUNDLE {
+        // PressCraft from 2026-11-25 pastes rich text with its fonts (richtext.rs `paste_rich`): the
+        // glyph goes in at its text cursor in this face (named "Family Style", as its
+        // `resolve_font` reads it), or as a new text when no text is being edited; the clipboard
+        // comes back afterwards.
+        if crate::presscraft::watches_fonts() {
+            let (saved_rtf, saved_text) = pb_get();
+            let saved_html = pb_get_html();
+            pb_set_all(Some(&rtf_exact(text, font, None)), None, text);
+            keystroke(bundle, "v");
+            std::thread::sleep(Duration::from_millis(crate::mechanics::PRESSCRAFT_PASTE_MS));
+            pb_set_all(saved_rtf.as_deref(), saved_html.as_deref(), &saved_text);
+            route(4);
+            return Ok(doc);
+        }
+        // Older builds take typed characters as tool shortcuts unless text is being edited: with no
+        // font field showing (no text tool, no text selected), nothing is typed.
+        if !crate::presscraft::field_showing() {
+            return Err(false);
+        }
     }
     // A glyph goes in at the cursor and never replaces text that is selected: when the app reports
     // a selection (its focused field's AXSelectedTextRange), the caret is first moved to the
@@ -2250,6 +2270,11 @@ fn settle_after_insert(before: Option<Caret>, n: usize, set_font: bool) {
 
 static APPLY_IN_FLIGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// Whether a font is still being set in an app (another one isn't sent until it's done).
+pub(crate) fn applying_now() -> bool {
+    APPLY_IN_FLIGHT.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 struct InFlightGuard;
 impl Drop for InFlightGuard {
     fn drop(&mut self) {
@@ -2279,6 +2304,10 @@ impl App {
             // DesignCraft opened from now on listens for FontCraft (its control channel).
             std::thread::spawn(designcraft::offer_channel);
             std::thread::spawn(photocraft::offer_channel);
+            // Which PressCraft this is (reading its program once), before it's needed.
+            std::thread::spawn(|| {
+                let _ = crate::presscraft::watches_fonts();
+            });
         }
         let watch = self.autoact.watch.clone();
         let shared = self.autoact.shared_apps.clone();
@@ -2442,6 +2471,23 @@ impl App {
         self.autoact.apps.iter().position(|a| a.def.bundle == front)
     }
 
+    /// For AI assistants (aiserver.rs): each installed app's name, whether it is open and switched
+    /// on, and whether FontCraft sets the selected text's font in it (otherwise it only turns the
+    /// font on, as for the person's own click).
+    pub(crate) fn apps_for_assistants(&self) -> Vec<(&'static str, bool, bool)> {
+        let w = self.autoact.watch.lock().unwrap();
+        self.autoact
+            .apps
+            .iter()
+            .map(|a| {
+                let open = w.running.contains(a.def.bundle) && !self.settings.apps_off.iter().any(|b| b == a.def.bundle);
+                let how = a.def.how();
+                let sets = if cfg!(target_os = "macos") { how != How::Activate } else { cfg!(target_os = "windows") && matches!(how, How::Paste | How::Script) && !a.def.win.is_empty() };
+                (a.def.name, open, sets)
+            })
+            .collect()
+    }
+
     pub(crate) fn app_texture(&mut self, ctx: &egui::Context, i: usize) -> Option<TextureHandle> {
         let a = self.autoact.apps.get_mut(i)?;
         if a.tex.is_none() {
@@ -2498,14 +2544,15 @@ impl App {
         f.family.clone()
     }
 
-    /// Whether PressCraft lists this font's family: a file of that family was in the folders it
-    /// reads, or in FontCraft's own one, before it opened (presscraft.rs `read_when_opened`).
-    pub(crate) fn presscraft_lists(&self, face: usize) -> bool {
+    /// In how many seconds PressCraft lists this font's family (0: now): the soonest of the family's
+    /// files in the folders it reads or in FontCraft's own one (presscraft.rs `listed_in`); None
+    /// when only reopening PressCraft would show it.
+    pub(crate) fn presscraft_ready_in(&self, face: usize) -> Option<f64> {
         let family = self.lib.faces[face].family.to_lowercase();
         let mut files: Vec<&Path> = self.lib.faces.iter().filter(|f| f.family.to_lowercase() == family).map(|f| self.lib.files[f.file].path.as_path()).collect();
         files.sort();
         files.dedup();
-        files.into_iter().any(crate::presscraft::read_when_opened)
+        files.into_iter().filter_map(crate::presscraft::listed_in).reduce(f64::min)
     }
 
     /// The selected font, used in the target app's selected text.
@@ -2555,20 +2602,31 @@ impl App {
         // PressCraft has the family in its list (it reads the fonts only when it opens).
         let field = (bundle == crate::presscraft::BUNDLE).then(|| {
             let f = &self.lib.faces[face];
-            (f.family.clone(), f.style.clone(), self.presscraft_lists(face))
+            (f.family.clone(), f.style.clone(), self.presscraft_ready_in(face))
         });
         std::thread::spawn(move || {
             let _guard = InFlightGuard;
-            if let Some((family, style, listed)) = &field {
-                let outcome = if !listed {
-                    // Turned on after PressCraft opened: it stays on, and PressCraft is reopened.
+            if let Some((family, style, ready)) = &field {
+                let outcome = if ready.is_none() {
+                    // An older PressCraft that opened before the font was on: it stays on, and
+                    // PressCraft is reopened.
                     Outcome::Reopen(name)
                 } else if !trusted_or_ask() {
                     Outcome::NeedsAccess
                 } else {
+                    // A font just turned on: PressCraft's watcher reads its folders again first.
+                    let wait = ready.unwrap_or(0.0).min(crate::mechanics::PRESSCRAFT_RESCAN_S);
+                    if wait > 0.0 {
+                        std::thread::sleep(Duration::from_secs_f64(wait));
+                    }
                     let _ = osascript(&format!("tell application id \"{bundle}\" to activate"));
                     wait_front(&bundle);
-                    match crate::presscraft::set_font(family, Some(style)) {
+                    let mut answer = crate::presscraft::set_font(family, Some(style));
+                    if matches!(answer, crate::presscraft::Answer::NotInList) && crate::presscraft::watches_fonts() {
+                        std::thread::sleep(Duration::from_millis(crate::mechanics::PRESSCRAFT_RETRY_MS));
+                        answer = crate::presscraft::set_font(family, Some(style));
+                    }
+                    match answer {
                         crate::presscraft::Answer::Done => {
                             route(8);
                             Outcome::Applied(name, None)
@@ -2712,12 +2770,22 @@ impl App {
         // DesignCraft, through its control channel: typed at its text cursor and set in the face,
         // in the background (nothing copied, no keystrokes).
         let channel = (bundle == designcraft::BUNDLE).then(|| (self.lib.faces[face].family.clone(), self.lib.faces[face].style.clone()));
-        // PressCraft only draws the character in a family it listed when it opened.
-        let listed = bundle != crate::presscraft::BUNDLE || self.presscraft_lists(face);
+        // PressCraft draws the character only in a family it lists: a font just turned on is waited
+        // for (its watcher), and named as its rich-text paste reads it ("Family Style").
+        let ready = if bundle == crate::presscraft::BUNDLE { self.presscraft_ready_in(face) } else { Some(0.0) };
+        let font = if bundle == crate::presscraft::BUNDLE && crate::presscraft::watches_fonts() {
+            let f = &self.lib.faces[face];
+            format!("{} {}", f.family, f.style)
+        } else {
+            font
+        };
         std::thread::spawn(move || {
-            if !listed {
+            let Some(wait) = ready else {
                 pending.lock().unwrap().push((turned, bundle, Outcome::Reopen(name)));
                 return;
+            };
+            if wait > 0.0 {
+                std::thread::sleep(Duration::from_secs_f64(wait.min(crate::mechanics::PRESSCRAFT_RESCAN_S)));
             }
             if let Some((family, style)) = &channel {
                 if just_on {

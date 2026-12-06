@@ -95,8 +95,9 @@ impl App {
             ui.label(egui::RichText::new(t(K::SelectFont)).color(pal.muted));
             return;
         };
+        // A family shows the style chosen on its style bars (or with ← →), else its default one.
         let (family, face) = match row {
-            Row::Family(f) => (f, self.lib.families[f].default_face),
+            Row::Family(f) => (f, self.family_face(f)),
             Row::Face(f, face) => (f, face),
         };
         self.ensure_face_data(face);

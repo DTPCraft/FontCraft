@@ -1087,8 +1087,8 @@
   {
    "name": "glyph keyboard shortcut",
    "group": "look",
-   "value": "keys for the character on the current layout (UCKeyTranslate: none, shift, option, option+shift; one dead-key step), top right, activation green",
-   "source": "test: euro = option+shift+2, e-acute = option+E, E on this Mac"
+   "value": "keys for the character on the current layout (UCKeyTranslate: none, shift, option, option+shift; one dead-key step), top right, white, 18 pt",
+   "source": "test: euro = option+shift+2, e-acute = option+E, E on this Mac; white: the person's request"
   },
   {
    "name": "start with the menu bar asterisk kept",
@@ -1358,6 +1358,129 @@
    "group": "apps",
    "value": 6000,
    "estimated": true
+  },
+  {
+   "name": "RightFont installed for this round",
+   "group": "reference",
+   "value": "RightFont 5, com.rightfontapp.RightFont5 2026.2 (build 6886), program rightfont-desktop",
+   "source": "/Applications/RightFont.app/Contents/Info.plist"
+  },
+  {
+   "name": "style bars",
+   "group": "list",
+   "value": "one bar per style along a family row's foot (Samples view); hover shows that style and its name, click keeps it, left/right arrows step; always shown with style_bars_always (off by default)",
+   "source": "RightFont 5: View > Always Show Style Bars (style_bars_always, menu id style-bars), Previous/Next Style on arrow-left/arrow-right"
+  },
+  {
+   "name": "STYLE_BARS_H",
+   "group": "list",
+   "value": 8,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "STYLE_BAR_THICK",
+   "group": "list",
+   "value": 3,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "STYLE_BAR_GAP",
+   "group": "list",
+   "value": 3,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "STYLE_BAR_MAX_W",
+   "group": "list",
+   "value": 24,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "AI assistants setting",
+   "group": "ai",
+   "value": "Settings > General > AI Assistants > Allow AI assistants to use FontCraft (ai_assistants, off by default)",
+   "source": "RightFont 5: 'Allow AI assistants to use RightFont', 'MCP Server (Beta):', 'Copy Address', setting mcp_server_enabled"
+  },
+  {
+   "name": "AI_PORT",
+   "group": "ai",
+   "value": 47250,
+   "source": "FontCraft's own (RightFont 5 serves at http://127.0.0.1:<its port>/mcp, file offset 0x12b9298 in rightfont-desktop; 6767 is Affinity's MCP server, file offset 0x11d6e9a); the next nine are tried when taken"
+  },
+  {
+   "name": "MCP address",
+   "group": "ai",
+   "value": "http://127.0.0.1:<port>/mcp/<64-hex token kept owner-only in the data folder>",
+   "source": "RightFont 5 path /mcp; the token is FontCraft's addition"
+  },
+  {
+   "name": "MCP requests refused",
+   "group": "ai",
+   "value": "Host not 127.0.0.1/localhost/[::1] with the port: 403; Origin not this computer: 403; no token: 404; body over 1 MiB: 413",
+   "source": "RightFont 5 checks '127.0.0.1:' and 'localhost:' (file offsets 0x12b927d, 0x12b9288)"
+  },
+  {
+   "name": "MCP protocol versions",
+   "group": "ai",
+   "value": "2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 (the client's when listed, else 2025-06-18)",
+   "source": "Model Context Protocol, Streamable HTTP with JSON answers"
+  },
+  {
+   "name": "MCP tools",
+   "group": "ai",
+   "value": "search_fonts, get_font_info, list_categories, list_active_fonts, list_libraries, list_apps, activate_fonts, deactivate_fonts, set_favorite, apply_font_to_selection, search_google_fonts, add_google_font, find_alternatives",
+   "source": "RightFont 5's tools of the same names; annotations readOnlyHint / destructiveHint false / openWorldHint as its tools' JSON (file offset 0x12b9229)"
+  },
+  {
+   "name": "MCP tool wait",
+   "group": "ai",
+   "value": 30,
+   "unit": "s",
+   "estimated": true
+  },
+  {
+   "name": "MCP confirmation",
+   "group": "ai",
+   "value": "none: every tool can be undone",
+   "source": "RightFont 5 asks 'Allow Your AI Assistant to Make These Changes?' only before taking fonts or libraries away"
+  },
+  {
+   "name": "MCP for programs that start a server",
+   "group": "ai",
+   "value": "FontCraft --mcp: standard input/output bridge to the running FontCraft; 'Copy Setup for Claude Desktop' gives its mcpServers entry",
+   "source": "FontCraft"
+  },
+  {
+   "name": "PressCraft font watcher",
+   "group": "apps",
+   "value": "builds from 2026-11-25 look at the font folders every 1.5 s and read them again; known by 'Fuentes nuevas disponibles' in its program",
+   "source": "PressCraft text.rs watch_fonts (read only)"
+  },
+  {
+   "name": "PRESSCRAFT_RESCAN_S",
+   "group": "apps",
+   "value": 4,
+   "unit": "s",
+   "estimated": true
+  },
+  {
+   "name": "PRESSCRAFT_RETRY_MS",
+   "group": "apps",
+   "value": 2000,
+   "unit": "ms",
+   "estimated": true
+  },
+  {
+   "name": "PRESSCRAFT_PASTE_MS",
+   "group": "apps",
+   "value": 400,
+   "unit": "ms",
+   "estimated": true,
+   "source": "glyph pasted as rich text in 'Family Style' (PressCraft richtext.rs resolve_font)"
   }
  ]
 }

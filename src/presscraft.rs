@@ -3,10 +3,15 @@
 //! 0.37 with AccessKit). What FontCraft does with it comes from PressCraft's own code (the person's
 //! project, read only from here; details in MECHANICS.md, "PressCraft"):
 //!
-//! - It reads the font folders once, when it opens (text.rs `scan_system`, a thread started in
-//!   `App::new`; no font-change listener and no command to read them again): /System/Library/Fonts,
-//!   /Library/Fonts and ~/Library/Fonts, four folders deep, so the fonts FontCraft keeps on in
-//!   ~/Library/Fonts/FontCraft are in its list when they were there before it opened.
+//! - It reads the font folders when it opens (text.rs `scan_system`, a thread started in
+//!   `App::new`): /System/Library/Fonts, /Library/Fonts and ~/Library/Fonts, four folders deep, so
+//!   the fonts FontCraft keeps on in ~/Library/Fonts/FontCraft are in its list. Its builds from
+//!   2026-11-25 on also watch those folders (text.rs `watch_fonts`: a look every 1.5 s, and the
+//!   folders read again when they changed, with the notice "Fuentes nuevas disponibles"), so a font
+//!   FontCraft turns on shows up in it a moment later; older builds only see it when reopened.
+//! - Those builds also paste rich text with its fonts (richtext.rs: RTF from the clipboard; the
+//!   font named as a family, or a family followed by a style, `resolve_font`): a glyph FontCraft
+//!   puts there arrives in its face, at the text cursor or as a new text.
 //! - The selected text's font: its text options have a "Fuente" field (studio2.rs `font_picker`, an
 //!   egui TextEdit with that placeholder). What is typed there keeps the families starting with it
 //!   first (`find_fonts`), Return chooses the first one, and `format_text` puts it on the selected
@@ -95,14 +100,17 @@ pub fn families(bytes: &[u8]) -> Vec<String> {
     out.into_iter().collect()
 }
 
-/// Whether PressCraft has this font file in its list: it was in one of the folders PressCraft reads
-/// (the file itself, or FontCraft's copy in ~/Library/Fonts/FontCraft) before PressCraft opened.
-/// True when PressCraft isn't open (it reads everything when it opens) and outside macOS.
-pub fn read_when_opened(file: &Path) -> bool {
+/// How long until PressCraft lists this font file, in seconds: 0 when it has it now; for a file put
+/// in its folders after it opened, the time left until its font watcher has read it again
+/// (`PRESSCRAFT_RESCAN_S` after it was put there); None when only reopening PressCraft would read it
+/// (a build without the watcher, or a file in none of the folders it reads). The file itself counts
+/// when it is in those folders, and so does FontCraft's copy of it in ~/Library/Fonts/FontCraft.
+/// Some(0) when PressCraft isn't open (it reads everything when it opens) and outside macOS.
+pub fn listed_in(file: &Path) -> Option<f64> {
     #[cfg(target_os = "macos")]
     {
         use std::os::unix::fs::MetadataExt;
-        let Some((_, opened)) = running() else { return true };
+        let Some((_, opened)) = running() else { return Some(0.0) };
         let home = crate::paths::home();
         let dirs = [PathBuf::from("/System/Library/Fonts"), PathBuf::from("/Library/Fonts"), home.join("Library/Fonts")];
         let mut places: Vec<PathBuf> = Vec::new();
@@ -110,14 +118,92 @@ pub fn read_when_opened(file: &Path) -> bool {
             places.push(file.to_path_buf());
         }
         places.extend(crate::activate::placed(file));
-        // A file's status-change time is when it was put there (a hard link changes it too).
-        places.iter().any(|p| std::fs::metadata(p).is_ok_and(|m| (m.ctime() as f64 + m.ctime_nsec() as f64 / 1e9) <= opened))
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
+        let watches = watches_fonts();
+        let mut best: Option<f64> = None;
+        for p in places {
+            let Ok(m) = std::fs::metadata(&p) else { continue };
+            // A file's status-change time is when it was put there (a hard link changes it too).
+            let put = m.ctime() as f64 + m.ctime_nsec() as f64 / 1e9;
+            let wait = if put <= opened {
+                Some(0.0)
+            } else if watches {
+                Some((put + crate::mechanics::PRESSCRAFT_RESCAN_S - now).max(0.0))
+            } else {
+                None
+            };
+            best = match (best, wait) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
+        }
+        best
     }
     #[cfg(not(target_os = "macos"))]
     {
         let _ = file;
+        Some(0.0)
+    }
+}
+
+/// Whether the PressCraft of this computer is a build from 2026-11-25 on: it watches the font
+/// folders and pastes rich text with its fonts. Its program carries the notice its watcher shows
+/// ("Fuentes nuevas disponibles", app.rs); the answer is kept until the program file changes.
+/// True where it can't be told (not installed, other systems): newer builds are assumed.
+pub fn watches_fonts() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        use std::sync::Mutex;
+        static SEEN: Mutex<Option<(PathBuf, std::time::SystemTime, u64, bool)>> = Mutex::new(None);
+        let Some(exe) = program() else { return true };
+        let Ok(meta) = std::fs::metadata(&exe) else { return true };
+        let (mtime, len) = (meta.modified().unwrap_or(std::time::UNIX_EPOCH), meta.len());
+        if let Ok(seen) = SEEN.lock() {
+            if let Some((p, t, l, answer)) = seen.as_ref() {
+                if *p == exe && *t == mtime && *l == len {
+                    return *answer;
+                }
+            }
+        }
+        let needle = "Fuentes nuevas disponibles".as_bytes();
+        let answer = std::fs::read(&exe).map(|b| b.windows(needle.len()).any(|w| w == needle)).unwrap_or(true);
+        if let Ok(mut seen) = SEEN.lock() {
+            *seen = Some((exe, mtime, len, answer));
+        }
+        answer
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
         true
     }
+}
+
+/// PressCraft's program: the running one's, else the one in Applications.
+#[cfg(target_os = "macos")]
+fn program() -> Option<PathBuf> {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    let id = objc2_foundation::NSString::from_str(BUNDLE);
+    let run = || unsafe {
+        let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
+        let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
+        if n == 0 {
+            return None;
+        }
+        let app: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
+        let url: *mut AnyObject = msg_send![app, executableURL];
+        if url.is_null() {
+            return None;
+        }
+        let path: Option<objc2::rc::Retained<objc2_foundation::NSString>> = msg_send![url, path];
+        path.map(|p| PathBuf::from(p.to_string()))
+    };
+    objc2::exception::catch(std::panic::AssertUnwindSafe(run)).ok().flatten().or_else(|| {
+        [PathBuf::from("/Applications"), crate::paths::home().join("Applications")]
+            .into_iter()
+            .map(|d| d.join("PressCraft.app/Contents/MacOS/PressCraft"))
+            .find(|p| p.is_file())
+    })
 }
 
 /// The running PressCraft: its process id and when it opened (seconds since 1970), from the system.
@@ -273,6 +359,7 @@ pub fn set_font(family: &str, style: Option<&str>) -> Answer {
 pub fn selftest(family: Option<&str>) {
     #[cfg(target_os = "macos")]
     {
+        println!("PressCraft program: {:?}; watches the font folders and pastes rich text: {}", program(), watches_fonts());
         // A PressCraft just started shows in the system's list a moment later.
         let mut found = running();
         for _ in 0..50 {

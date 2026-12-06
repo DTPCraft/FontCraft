@@ -71,6 +71,24 @@ Datos de FontCraft: macOS `~/Library/Application Support/FontCraft`, Windows `%A
 (o `FontCraftData` junto a la copia portátil), Linux `~/.local/share/FontCraft`, Android la carpeta
 privada de la app.
 
+## Asistentes de IA
+
+En **Ajustes ▸ General ▸ Asistentes de IA**, «Permitir que los asistentes de IA usen FontCraft» abre
+un servidor MCP local (como el de RightFont 5): solo responde en este ordenador y está apagado hasta
+que lo actives. Con él, Claude, Cursor y otros asistentes pueden buscar tus fuentes, leer su
+información, activarlas y desactivarlas, marcarlas como favoritas, proponer alternativas, buscar y
+añadir familias de Google Fonts y usar una fuente en el texto seleccionado de tu app de diseño.
+
+- **Claude Desktop:** pulsa «Copiar configuración para Claude Desktop» y pégala en su archivo de
+  configuración (en Claude Desktop: Ajustes ▸ Desarrollador ▸ Editar configuración; si ya tiene otros
+  servidores, añade la entrada `fontcraft` dentro de `mcpServers`). Arranca `FontCraft --mcp`, que
+  habla con el FontCraft abierto.
+- **Claude Code, Cursor y otros:** pulsa «Copiar dirección» y añádela como servidor MCP por HTTP, por
+  ejemplo `claude mcp add --transport http fontcraft <dirección>`.
+
+La dirección lleva una clave propia de tu usuario, y FontCraft no atiende peticiones de páginas web
+ni de otros equipos. Nada de lo que hacen los asistentes borra fuentes: todo se puede deshacer.
+
 ## Estructura
 
 | Carpeta o archivo | Qué hay |

@@ -158,11 +158,12 @@ impl App {
         }
         if let Some((path, bundle, fonts)) = done {
             let have = self.available_names();
-            // PressCraft lists only the fonts that were on when it opened: families FontCraft has on
-            // that it didn't read show as missing there ("(falta)") until it is reopened.
-            if bundle == crate::presscraft::BUNDLE {
+            // An older PressCraft lists only the fonts that were on when it opened: families FontCraft
+            // has on that it didn't read show as missing there ("(falta)") until it is reopened (newer
+            // builds pick them up by themselves).
+            if bundle == crate::presscraft::BUNDLE && !crate::presscraft::watches_fonts() {
                 let unread = fonts.iter().filter(|f| have.contains(&f.to_lowercase())).any(|f| {
-                    self.lib.families.iter().find(|fam| fam.name.eq_ignore_ascii_case(f)).is_some_and(|fam| !self.presscraft_lists(fam.default_face))
+                    self.lib.families.iter().find(|fam| fam.name.eq_ignore_ascii_case(f)).is_some_and(|fam| self.presscraft_ready_in(fam.default_face).is_none())
                 });
                 if unread {
                     self.notice = Some(crate::i18n::tr(self.settings.lang, crate::i18n::K::ReopenToSee).replace("{apps}", "PressCraft"));

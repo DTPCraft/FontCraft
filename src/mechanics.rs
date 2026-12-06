@@ -39,6 +39,23 @@ pub const ROW_ICON_Y: f32 = 15.0;
 /// (0x100068b4c).
 pub const STAR_FROM_RIGHT: f32 = 16.0;
 
+/// The style bars along a family row's foot (RightFont 5, View › Always Show Style Bars, setting
+/// style_bars_always; Previous / Next Style on the arrow keys): the room they take under the sample,
+/// each bar's thickness, the gap between bars and a bar's widest. RightFont 5 draws them with its own
+/// interface toolkit, which doesn't say their sizes; estimated.
+pub const STYLE_BARS_H: f32 = 8.0;
+pub const STYLE_BAR_THICK: f32 = 3.0;
+pub const STYLE_BAR_GAP: f32 = 3.0;
+pub const STYLE_BAR_MAX_W: f32 = 24.0;
+
+/// The local server AI assistants connect to (aiserver.rs): the first port FontCraft tries on
+/// 127.0.0.1, then the next nine. RightFont 5 serves at "http://127.0.0.1:" + its port + "/mcp" and
+/// says "Port … is in use by another app." when its port is taken (file offsets 0x12b9298, 0x12b92aa
+/// of rightfont-desktop 2026.2); its port number is in its code, not its strings, and FontCraft must
+/// not take the same one while both run, so this is FontCraft's own choice (6767 is Affinity's MCP
+/// server, which RightFont 5 connects to: "http://127.0.0.1:6767" at file offset 0x11d6e9a).
+pub const AI_PORT: u16 = 47250;
+
 /// The size slider's limits aren't in the code (they come from the window layout file); estimated.
 pub const SIZE_MIN: f32 = 10.0;
 pub const SIZE_MAX: f32 = 160.0;
@@ -81,6 +98,20 @@ pub const PRESSCRAFT_PICK_WAIT_MS: u64 = 1500;
 pub const PRESSCRAFT_TREE_TRIES: u32 = 8;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const PRESSCRAFT_TREE_NODES: usize = 6000;
+
+/// PressCraft's font watcher (its builds from 2026-11-25: text.rs `watch_fonts`) looks at the font
+/// folders every 1.5 s and then reads them all again: a font FontCraft just turned on is counted in
+/// its list this long after it was put in ~/Library/Fonts/FontCraft (1.5 s look plus the reading,
+/// estimated), and when its field still doesn't have it, it is asked once more this long later.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub const PRESSCRAFT_RESCAN_S: f64 = 4.0;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub const PRESSCRAFT_RETRY_MS: u64 = 2000;
+/// A glyph pasted into PressCraft as rich text: how long its rich text stays on the clipboard for
+/// PressCraft to read it (it does on its next frame) before the person's clipboard comes back.
+/// Estimated.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub const PRESSCRAFT_PASTE_MS: u64 = 400;
 
 /// FontCraft opened again (Finder, Dock, Launchpad, Spotlight) while it works in the menu bar
 /// shows its window, as RightFont does (-[RFAppDelegate applicationShouldHandleReopen:

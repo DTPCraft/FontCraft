@@ -30,6 +30,7 @@ mod i18n_extra7b;
 mod i18n_extra8;
 mod i18n_extra9;
 mod i18n_extra10;
+mod i18n_extra11;
 mod fcl;
 mod paths;
 mod menus;
@@ -49,6 +50,7 @@ mod background;
 mod importdlg;
 mod autoact;
 mod presscraft;
+mod aiserver;
 mod mechanics;
 mod langs;
 mod activate;
@@ -188,6 +190,11 @@ struct App {
     size: f32,
     selected: Option<Row>,
     expanded: HashSet<usize>,
+    /// The style each family row shows, chosen on its style bars or with ← →, by family (its
+    /// default style when none is chosen).
+    row_style: HashMap<usize, usize>,
+    /// The local server AI assistants connect to (Settings › General › AI Assistants).
+    ai: aiserver::AiServer,
     favorites: HashSet<String>,
     /// Font files on only until FontCraft quits ("Activate Temporarily").
     temp_active: HashSet<PathBuf>,
@@ -681,6 +688,8 @@ impl App {
             size: settings.default_size,
             selected,
             expanded: HashSet::new(),
+            row_style: HashMap::new(),
+            ai: Default::default(),
             favorites,
             temp_active: HashSet::new(),
             // FONTCRAFT_UNFOLD (test pictures): every sidebar section open, without saving it.
@@ -1342,12 +1351,51 @@ impl App {
                             heading(ui, t(K::FontList));
                             ui.vertical(|ui| {
                                 oslook::check(ui, &mut self.settings.show_style_count, t(K::ShowStyleCount));
+                                oslook::check(ui, &mut self.settings.style_bars_always, t(K::AlwaysStyleBars)).on_hover_text(t(K::StyleBarsNote));
                                 oslook::check(ui, &mut self.settings.warn_missing, t(K::WarnMissing));
                             });
                             ui.end_row();
                             heading(ui, t(K::DetailsPanel));
                             ui.vertical(|ui| {
                                 oslook::check(ui, &mut self.settings.show_details, t(K::ShowDetails));
+                            });
+                            ui.end_row();
+                            // RightFont 5's Settings › General › AI Assistants: "Allow AI assistants
+                            // to use RightFont", "MCP Server (Beta):" with its address and "Copy Address".
+                            heading(ui, t(K::AiAssistants));
+                            ui.vertical(|ui| {
+                                oslook::check(ui, &mut self.settings.ai_assistants, t(K::AllowAi));
+                                ui.set_max_width(420.0);
+                                note(ui, t(K::AiLocalServer));
+                                if self.settings.ai_assistants {
+                                    ui.add_space(4.0);
+                                    let now = ui.input(|i| i.time);
+                                    match (self.ai.address(), self.ai.status().error) {
+                                        (Some(address), _) => {
+                                            ui.horizontal(|ui| {
+                                                ui.label(t(K::McpServer));
+                                                let shown: String = address.chars().take(address.len().min(30)).collect();
+                                                ui.label(egui::RichText::new(format!("{shown}…")).monospace().color(pal.muted)).on_hover_text(&address);
+                                            });
+                                            ui.horizontal(|ui| {
+                                                if ui.button(t(K::CopyAddress)).clicked() {
+                                                    ui.ctx().copy_text(address.clone());
+                                                    self.ai.copied_at = Some(now);
+                                                }
+                                                if ui.button(t(K::CopySetup)).clicked() {
+                                                    ui.ctx().copy_text(aiserver::desktop_setup());
+                                                    self.ai.copied_at = Some(now);
+                                                }
+                                                if self.ai.copied_at.is_some_and(|at| now - at < 2.0) {
+                                                    ui.label(egui::RichText::new(t(K::CopiedNote)).color(pal.accent));
+                                                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(300));
+                                                }
+                                            });
+                                        }
+                                        (None, Some(_)) => note(ui, t(K::McpCouldNotStart)),
+                                        (None, None) => note(ui, t(K::McpNotRunning)),
+                                    }
+                                }
                             });
                             ui.end_row();
                         });
@@ -1836,6 +1884,25 @@ impl App {
         });
     }
 
+    /// The style a family row shows: the one chosen on its style bars (or with ← →), else its
+    /// default style.
+    fn family_face(&self, family: usize) -> usize {
+        let fam = &self.lib.families[family];
+        self.row_style.get(&family).copied().filter(|f| fam.faces.contains(f)).unwrap_or(fam.default_face)
+    }
+
+    /// The previous (-1) or next (+1) style of a family, as RightFont 5's Previous Style / Next Style.
+    fn step_style(&mut self, family: usize, delta: i32) {
+        let faces = self.lib.families[family].faces.clone();
+        if faces.len() < 2 {
+            return;
+        }
+        let at = faces.iter().position(|&f| f == self.family_face(family)).unwrap_or(0) as i32;
+        let next = (at + delta).rem_euclid(faces.len() as i32) as usize;
+        self.row_style.insert(family, faces[next]);
+        self.face_data = None;
+    }
+
     /// How tall a font's sample is, in ems (cached by face and text).
     fn extent(&mut self, face: usize, text: &str) -> f32 {
         if let Some(e) = self.extents.get(&(face, text.to_string())) {
@@ -1879,15 +1946,26 @@ impl App {
         let heights: Vec<f32> = rows
             .iter()
             .map(|row| {
-                let (family, face) = match *row {
-                    Row::Family(f) => (f, self.lib.families[f].default_face),
-                    Row::Face(f, face) => (f, face),
+                let (family, face, bars) = match *row {
+                    Row::Family(f) => (f, self.lib.families[f].default_face, self.lib.families[f].faces.len() > 1),
+                    Row::Face(f, face) => (f, face, false),
                 };
                 let text = self.preview_text(family);
                 let ext = self.extent(face, &text);
-                (img_off + (self.size * ext).ceil() + bottom_gap).max(img_off + 18.0 + bottom_gap)
+                let bars_h = if bars { mechanics::STYLE_BARS_H } else { 0.0 };
+                (img_off + (self.size * ext).ceil() + bottom_gap).max(img_off + 18.0 + bottom_gap) + bars_h
             })
             .collect();
+        // ← and →: the selected family's previous and next style (RightFont 5's View › Previous
+        // Style / Next Style, keys arrow-left and arrow-right), while no field takes the keys.
+        if let Some(Row::Family(f)) = self.selected {
+            if !ui.ctx().egui_wants_keyboard_input() {
+                let (left, right) = ui.input(|i| (i.key_pressed(egui::Key::ArrowLeft), i.key_pressed(egui::Key::ArrowRight)));
+                if left || right {
+                    self.step_style(f, if right { 1 } else { -1 });
+                }
+            }
+        }
         let total: f32 = heights.iter().sum();
         let ctx = ui.ctx().clone();
         egui::ScrollArea::vertical().auto_shrink(false).show_viewport(ui, |ui, viewport| {
@@ -1904,10 +1982,22 @@ impl App {
                 }
                 let rect = Rect::from_min_size(Pos2::new(origin.x, origin.y + top), Vec2::new(w, row_h));
                 let resp = ui.interact(rect, ui.scope_id().with(("row", k)), Sense::click());
-                let (family, face, indent) = match *row {
-                    Row::Family(f) => (f, self.lib.families[f].default_face, 0.0),
+                let (family, chosen, indent) = match *row {
+                    Row::Family(f) => (f, self.family_face(f), 0.0),
                     Row::Face(f, face) => (f, face, 28.0),
                 };
+                // The style bars (RightFont 5): one bar per style along the row's foot; the pointer
+                // over them shows that style in the row, a click keeps it.
+                let bar_faces: Vec<usize> = match *row {
+                    Row::Family(f) if self.lib.families[f].faces.len() > 1 => self.lib.families[f].faces.clone(),
+                    _ => Vec::new(),
+                };
+                let bars = (!bar_faces.is_empty()).then(|| {
+                    let x0 = rect.left() + 20.0 + indent;
+                    style_bars_layout(x0, rect.right() - mechanics::ROW_SIDE, rect.bottom() - mechanics::STYLE_BARS_H / 2.0 - 2.0, bar_faces.len())
+                });
+                let bar_hover: Option<usize> = bars.as_ref().and_then(|b| ui.input(|i| i.pointer.hover_pos()).filter(|p| ui.clip_rect().contains(*p)).and_then(|p| b.index_at(p)));
+                let face = bar_hover.map(|i| bar_faces[i]).unwrap_or(chosen);
                 let sel = self.selected == Some(*row);
                 let p = ui.painter().clone();
                 if sel {
@@ -1996,10 +2086,35 @@ impl App {
                 } else if !drew {
                     p.text(Pos2::new(left, img_top + 10.0), Align2::LEFT_TOP, t(K::CantShow), FontId::proportional(13.0), pal.muted);
                 }
+                if let Some(b) = &bars {
+                    if self.settings.style_bars_always || resp.hovered() || sel || bar_hover.is_some() {
+                        for (i, &f) in bar_faces.iter().enumerate() {
+                            let col = if f == face {
+                                pal.accent
+                            } else if f == chosen {
+                                pal.muted.gamma_multiply(0.8)
+                            } else {
+                                pal.muted.gamma_multiply(0.35)
+                            };
+                            p.rect_filled(b.bar(i), mechanics::STYLE_BAR_THICK / 2.0, col);
+                        }
+                        if let Some(i) = bar_hover {
+                            p.text(Pos2::new(b.end + 8.0, b.y), Align2::LEFT_CENTER, &self.lib.faces[bar_faces[i]].style, FontId::proportional(11.5), pal.muted);
+                        }
+                    }
+                }
 
                 if resp.clicked() {
                     let pos = resp.interact_pointer_pos().unwrap_or_default();
-                    if matches!(row, Row::Family(_)) && star_rect.expand(2.0).contains(pos) {
+                    if let Some(i) = bars.as_ref().and_then(|b| b.index_at(pos)) {
+                        // A style chosen on the bars: the row keeps it, and it is used like a click
+                        // on the row.
+                        self.row_style.insert(family, bar_faces[i]);
+                        self.selected = Some(*row);
+                        if let Some(app) = self.target_app() {
+                            self.apply_to_app(app, bar_faces[i]);
+                        }
+                    } else if matches!(row, Row::Family(_)) && star_rect.expand(2.0).contains(pos) {
                         let name = fam_name.clone();
                         if !self.favorites.remove(&name) {
                             self.favorites.insert(name);
@@ -2272,6 +2387,7 @@ impl eframe::App for App {
     /// When FontCraft quits: the "turn off when FontCraft quits" options.
     #[cfg(not(target_os = "android"))]
     fn on_exit(&mut self) {
+        self.ai_quit();
         self.autoact_quit();
     }
 
@@ -2281,6 +2397,10 @@ impl eframe::App for App {
     /// Fonts window, which is drawn even then (RequestPaintWhileHidden).
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if self.screenshot.is_some() {
+            // Test pictures of the AI assistants settings (FONTCRAFT_TEST_AI): the server runs.
+            if std::env::var_os("FONTCRAFT_TEST_AI").is_some() {
+                self.ai_tick(ctx);
+            }
             return;
         }
         // Menu bar icon and "open FontCraft" shortcut.
@@ -2320,6 +2440,9 @@ impl eframe::App for App {
         }
         // The menu bar asterisk follows whether the window is in front (checked twice a second).
         ctx.request_repaint_after(std::time::Duration::from_millis(500));
+        // AI assistants: the server follows its setting, and their requests are done here, with the
+        // window up or put away in the menu bar.
+        self.ai_tick(ctx);
         if ctx.input(|i| i.viewport().visible()).unwrap_or(true) {
             // The window is up: ui() does the rest itself.
             return;
@@ -2336,6 +2459,7 @@ impl eframe::App for App {
     /// Android builds eframe with its OpenGL (glow) renderer, whose `on_exit` gets the GL context.
     #[cfg(target_os = "android")]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.ai_quit();
         self.autoact_quit();
     }
 
@@ -2691,6 +2815,12 @@ fn main() -> eframe::Result<()> {
         println!("FontCraft {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
+    // `FontCraft --mcp`: AI assistants that start a program (Claude Desktop) talk to the running
+    // FontCraft through this, over standard input and output (aiserver.rs).
+    if args.iter().any(|a| a == "--mcp") {
+        aiserver::stdio_bridge();
+        return Ok(());
+    }
     // Developer aid: turn the login item on or off, then quit.
     if let Some(i) = args.iter().position(|a| a == "--test-login-item") {
         background::set_login_item(args.get(i + 1).map(|v| v == "on").unwrap_or(false));
@@ -2801,8 +2931,11 @@ fn main() -> eframe::Result<()> {
         .position(|a| a == "--screenshot")
         .and_then(|i| args.get(i + 1))
         .map(PathBuf::from);
+    // Test pictures of something tall (the General settings): FONTCRAFT_SHOT_HEIGHT makes the
+    // window taller than its usual 800 points.
+    let tall = screenshot.as_ref().and_then(|_| std::env::var("FONTCRAFT_SHOT_HEIGHT").ok()?.parse::<f32>().ok()).unwrap_or(800.0).clamp(560.0, 2000.0);
     let mut viewport = egui::ViewportBuilder::default()
-        .with_inner_size([1280.0, 800.0])
+        .with_inner_size([1280.0, tall])
         .with_min_inner_size([900.0, 560.0])
         .with_title("FontCraft")
         .with_icon(std::sync::Arc::new(appicon::window_icon(appicon::system_is_dark())));
@@ -2852,6 +2985,42 @@ fn main() -> eframe::Result<()> {
         }
     }
     eframe::run_native("FontCraft", options, Box::new(move |cc| Ok(Box::new(App::new(cc, screenshot)))))
+}
+
+/// Where a family row's style bars are: one bar per style along the row's foot, from `x0`, each as
+/// wide as fits (at most `STYLE_BAR_MAX_W`), with the pointer's band a little taller than the bars.
+struct StyleBars {
+    x0: f32,
+    w: f32,
+    step: f32,
+    n: usize,
+    /// The bars' centre line and where the last one ends.
+    y: f32,
+    end: f32,
+}
+
+impl StyleBars {
+    fn bar(&self, i: usize) -> Rect {
+        Rect::from_min_size(Pos2::new(self.x0 + i as f32 * self.step, self.y - mechanics::STYLE_BAR_THICK / 2.0), Vec2::new(self.w, mechanics::STYLE_BAR_THICK))
+    }
+
+    /// The bar under a point (the band reaches half a gap past each bar and a few points above and
+    /// below them), if any.
+    fn index_at(&self, p: Pos2) -> Option<usize> {
+        let half = mechanics::STYLE_BARS_H / 2.0 + 2.0;
+        if (p.y - self.y).abs() > half || p.x < self.x0 - mechanics::STYLE_BAR_GAP / 2.0 || p.x > self.end + mechanics::STYLE_BAR_GAP / 2.0 {
+            return None;
+        }
+        Some((((p.x - self.x0 + mechanics::STYLE_BAR_GAP / 2.0) / self.step).floor().max(0.0) as usize).min(self.n - 1))
+    }
+}
+
+fn style_bars_layout(x0: f32, x_max: f32, y: f32, n: usize) -> StyleBars {
+    let gap = mechanics::STYLE_BAR_GAP;
+    let avail = (x_max - x0).max(40.0);
+    let w = ((avail - gap * (n as f32 - 1.0)) / n as f32).clamp(2.0, mechanics::STYLE_BAR_MAX_W);
+    let step = w + gap;
+    StyleBars { x0, w, step, n, y, end: x0 + step * n as f32 - gap }
 }
 
 /// FontCraft starts in the background, only its menu bar asterisk showing, when "Keep FontCraft in

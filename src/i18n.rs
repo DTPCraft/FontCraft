@@ -364,6 +364,18 @@ pub enum K {
     ChooseList,
     SearchLists,
     UntestedSystem,
+    // i18n_extra11: the list's style bars and AI assistants.
+    AlwaysStyleBars,
+    StyleBarsNote,
+    AiAssistants,
+    AllowAi,
+    AiLocalServer,
+    McpServer,
+    McpNotRunning,
+    McpCouldNotStart,
+    CopyAddress,
+    CopySetup,
+    CopiedNote,
 }
 
 pub const N: usize = 65;
@@ -406,8 +418,10 @@ pub fn tr(lang: usize, k: K) -> &'static str {
             crate::i18n_extra8::EXTRA8[lang][j - crate::i18n_extra6::N7 - crate::i18n_extra7::N8]
         } else if j < crate::i18n_extra6::N7 + crate::i18n_extra7::N8 + crate::i18n_extra8::N9 + crate::i18n_extra9::N10 {
             crate::i18n_extra9::EXTRA9[lang][j - crate::i18n_extra6::N7 - crate::i18n_extra7::N8 - crate::i18n_extra8::N9]
-        } else {
+        } else if j < crate::i18n_extra6::N7 + crate::i18n_extra7::N8 + crate::i18n_extra8::N9 + crate::i18n_extra9::N10 + crate::i18n_extra10::N11 {
             crate::i18n_extra10::EXTRA10[lang][j - crate::i18n_extra6::N7 - crate::i18n_extra7::N8 - crate::i18n_extra8::N9 - crate::i18n_extra9::N10]
+        } else {
+            crate::i18n_extra11::EXTRA11[lang][j - crate::i18n_extra6::N7 - crate::i18n_extra7::N8 - crate::i18n_extra8::N9 - crate::i18n_extra9::N10 - crate::i18n_extra10::N11]
         }
     }
 }
