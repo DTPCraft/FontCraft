@@ -73,9 +73,9 @@ privada de la app.
 
 ## Asistentes de IA
 
-En **Ajustes ▸ General ▸ Asistentes de IA**, «Permitir que los asistentes de IA usen FontCraft» abre
-un servidor MCP local (como el de RightFont 5): solo responde en este ordenador y está apagado hasta
-que lo actives. Con él, Claude, Cursor y otros asistentes pueden buscar tus fuentes, leer su
+En **Ajustes ▸ Automatización ▸ Asistentes de IA**, «Permitir que los asistentes de IA usen
+FontCraft» abre un servidor MCP local (como el de RightFont 5): solo responde en este ordenador y
+viene encendido, como en RightFont 5. Con él, Claude, Cursor y otros asistentes pueden buscar tus fuentes, leer su
 información, activarlas y desactivarlas, marcarlas como favoritas, proponer alternativas, buscar y
 añadir familias de Google Fonts y usar una fuente en el texto seleccionado de tu app de diseño.
 

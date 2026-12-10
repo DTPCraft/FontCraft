@@ -141,11 +141,16 @@ pub struct Settings {
     pub default_preview: String,
     pub default_size: f32,
     pub show_style_count: bool,
-    /// The style bars under each family in the list always showing (RightFont 5's "Always Show
+    /// The style bars under each family (list and grid) always showing (RightFont 5's "Always Show
     /// Style Bars", setting style_bars_always); otherwise they show while the pointer is on the row.
+    /// On by default, as the person has it in RightFont 5 (its ui-state.json: style_bars_always
+    /// true). Saved as `style_bars` (the earlier `style_bars_always` key only ever held the old
+    /// default, written before the person could see the bars in the grid, so it isn't read).
     pub style_bars_always: bool,
     /// Let AI assistants use FontCraft through its local MCP server (RightFont 5's "Allow AI
-    /// assistants to use RightFont"; off until the person turns it on).
+    /// assistants to use RightFont", under its Integrations). On by default, as the person has it in
+    /// RightFont 5 (its settings.json: integrations.mcp_server_enabled true). Saved as `ai_server`
+    /// (the earlier `ai_assistants` key only ever held the old default).
     pub ai_assistants: bool,
     pub show_details: bool,
     pub show_waterfall: bool,
@@ -197,8 +202,8 @@ impl Default for Settings {
             // RightFont: list preview size 16 when never set (-[RFPreferencesHandler fontPreviewListViewFontSize], 0x1000aa540).
             default_size: mechanics::LIST_PREVIEW_SIZE,
             show_style_count: true,
-            style_bars_always: false,
-            ai_assistants: false,
+            style_bars_always: true,
+            ai_assistants: true,
             show_details: true,
             show_waterfall: true,
             warn_missing: true,
@@ -321,8 +326,8 @@ impl Settings {
                     "preview" => s.default_preview = v.to_string(),
                     "size" => s.default_size = v.parse().unwrap_or(mechanics::LIST_PREVIEW_SIZE).clamp(10.0, 160.0),
                     "style_count" => s.show_style_count = yes(v),
-                    "style_bars_always" => s.style_bars_always = yes(v),
-                    "ai_assistants" => s.ai_assistants = yes(v),
+                    "style_bars" => s.style_bars_always = yes(v),
+                    "ai_server" => s.ai_assistants = yes(v),
                     "details" => s.show_details = yes(v),
                     "waterfall" => s.show_waterfall = yes(v),
                     "warn_missing" => s.warn_missing = yes(v),
@@ -406,7 +411,7 @@ impl Settings {
             b(self.sources[1]),
             b(self.sources[2]),
         ) + &format!(
-            "launch_at_login={}\nbackground={}\nhotkey={}\nshow_google={}\nshow_adobe={}\nshow_favorites={}\nshow_smart={}\nshare={}\nasked_access={}\nexpanded={}\ncollapsed={}\napps_off={}\nact_family={}\nsilent={}\ndeact_auto={}\ndeact_manual={}\nleft_w={}\nright_w={}\nstyle_bars_always={}\nai_assistants={}\n",
+            "launch_at_login={}\nbackground={}\nhotkey={}\nshow_google={}\nshow_adobe={}\nshow_favorites={}\nshow_smart={}\nshare={}\nasked_access={}\nexpanded={}\ncollapsed={}\napps_off={}\nact_family={}\nsilent={}\ndeact_auto={}\ndeact_manual={}\nleft_w={}\nright_w={}\nstyle_bars={}\nai_server={}\n",
             b(self.launch_at_login),
             b(self.background),
             self.hotkey,

@@ -178,27 +178,11 @@ pub fn watches_fonts() -> bool {
     }
 }
 
-/// PressCraft's program: the running one's, else the one in Applications.
+/// PressCraft's program: the running one's (the app, or the plain program Craft Anything's Play
+/// starts, app/target/debug/PressCraft), else the one in Applications.
 #[cfg(target_os = "macos")]
 fn program() -> Option<PathBuf> {
-    use objc2::runtime::AnyObject;
-    use objc2::{class, msg_send};
-    let id = objc2_foundation::NSString::from_str(BUNDLE);
-    let run = || unsafe {
-        let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
-        let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
-        if n == 0 {
-            return None;
-        }
-        let app: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
-        let url: *mut AnyObject = msg_send![app, executableURL];
-        if url.is_null() {
-            return None;
-        }
-        let path: Option<objc2::rc::Retained<objc2_foundation::NSString>> = msg_send![url, path];
-        path.map(|p| PathBuf::from(p.to_string()))
-    };
-    objc2::exception::catch(std::panic::AssertUnwindSafe(run)).ok().flatten().or_else(|| {
+    crate::autoact::running_app(BUNDLE).and_then(|r| r.2).or_else(|| {
         [PathBuf::from("/Applications"), crate::paths::home().join("Applications")]
             .into_iter()
             .map(|d| d.join("PressCraft.app/Contents/MacOS/PressCraft"))
@@ -206,25 +190,11 @@ fn program() -> Option<PathBuf> {
     })
 }
 
-/// The running PressCraft: its process id and when it opened (seconds since 1970), from the system.
+/// The running PressCraft (the app, or its plain program): its process id and when it opened
+/// (seconds since 1970), from the system.
 #[cfg(target_os = "macos")]
 fn running() -> Option<(i32, f64)> {
-    use objc2::runtime::AnyObject;
-    use objc2::{class, msg_send};
-    let id = objc2_foundation::NSString::from_str(BUNDLE);
-    let run = || unsafe {
-        let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
-        let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
-        if n == 0 {
-            return None;
-        }
-        let app: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
-        let pid: i32 = msg_send![app, processIdentifier];
-        let date: *mut AnyObject = msg_send![app, launchDate];
-        let at: f64 = if date.is_null() { 0.0 } else { msg_send![date, timeIntervalSince1970] };
-        Some((pid, at))
-    };
-    let (pid, mut at) = objc2::exception::catch(std::panic::AssertUnwindSafe(run)).ok().flatten()?;
+    let (pid, mut at, _, _) = crate::autoact::running_app(BUNDLE)?;
     // Started without Launch Services (from a terminal) it has no launch date: its process's age.
     if at <= 0.0 {
         let out = crate::paths::command("ps").args(["-o", "etime=", "-p", &pid.to_string()]).output().ok()?;
@@ -283,14 +253,64 @@ pub fn field_showing() -> bool {
 
 /// Puts `family` (and `style`, when given and PressCraft has it) on PressCraft's selected text with
 /// its own font field. PressCraft must be in front (Return goes to the app in front).
+///
+/// PressCraft's interface from 2026-12-02 on keeps the Selección tool's «Carácter» options folded
+/// (selopts.rs: `fold_section(… "Carácter", false …)`), so with a text frame chosen with that tool
+/// the font field isn't there. Its Texto tool (key T, tools.rs) shows «Carácter» open (palettes.rs)
+/// and keeps what is chosen (app.rs `set_tool`), and the field's font goes to the chosen frames
+/// (textedit.rs `format_text`): then the font is set there and Selección (key V) comes back.
 pub fn set_font(family: &str, style: Option<&str>) -> Answer {
     #[cfg(target_os = "macos")]
     {
-        use crate::mechanics::{PRESSCRAFT_PICK_WAIT_MS, PRESSCRAFT_STEP_MS};
+        use crate::mechanics::PRESSCRAFT_STEP_MS;
         use std::time::Duration;
+        let started = std::time::Instant::now();
+        let timing = std::env::var_os("FONTCRAFT_TEST_TIMING").is_some();
+        let mark = |what: &str| {
+            if timing {
+                eprintln!("  {what}: {} ms", started.elapsed().as_millis());
+            }
+        };
         let Some((pid, _)) = running() else { return Answer::Unreachable };
         let Some(app) = ax::El::app(pid) else { return Answer::Unreachable };
-        let Some((field, menu)) = ax::font_field_and_menu(&app) else { return Answer::NoField };
+        if let Some(found) = ax::font_field_and_menu(&app) {
+            mark("field found");
+            return set_in_field(&app, found, family, style);
+        }
+        mark("no field showing");
+        // Only on PressCraft's own window, with no field taking the keys: a dialog in front (a new
+        // document's name) or a field being typed in would get the letters instead.
+        if app.window_count() != 1 || app.focus_takes_typing() {
+            return Answer::NoField;
+        }
+        // kVK_ANSI_T and kVK_ANSI_V: PressCraft's Texto and Selección tools.
+        ax::key(17, false);
+        std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        let found = ax::font_field_and_menu(&app);
+        mark("field after the Texto tool");
+        let answer = match found {
+            Some(found) => set_in_field(&app, found, family, style),
+            None => Answer::NoField,
+        };
+        mark("font set");
+        std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        ax::key(9, false);
+        answer
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (family, style);
+        Answer::Unreachable
+    }
+}
+
+/// The font typed into PressCraft's font field (and its style chosen in the menu beside it).
+#[cfg(target_os = "macos")]
+fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &str, style: Option<&str>) -> Answer {
+    {
+        use crate::mechanics::{PRESSCRAFT_PICK_WAIT_MS, PRESSCRAFT_STEP_MS};
+        use std::time::Duration;
+        let app = app.clone();
         let step = || std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
         let shown = |f: &ax::El| f.string("AXValue").unwrap_or_default();
         let before = shown(&field);
@@ -340,16 +360,14 @@ pub fn set_font(family: &str, style: Option<&str>) -> Answer {
             }
             return Answer::NotInList;
         }
+        if std::env::var_os("FONTCRAFT_TEST_TIMING").is_some() {
+            eprintln!("  family taken");
+        }
         // The style, from the menu beside the field (PressCraft chose the family's usual one).
         if let (Some(style), Some(menu)) = (style.filter(|s| !s.is_empty()), menu.as_ref()) {
             ax::choose_style(&app, menu, style);
         }
         Answer::Done
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let _ = (family, style);
-        Answer::Unreachable
     }
 }
 
@@ -377,6 +395,22 @@ pub fn selftest(family: Option<&str>) {
         println!("front document: {:?}", front_document());
         let Some(app) = ax::El::app(pid) else { return };
         ax::describe(&app);
+        // FONTCRAFT_TEST_TEXT_TOOL: PressCraft's Texto tool (T) chosen first, as `set_font` does when
+        // the field is folded away, and Selección (V) again at the end.
+        let text_tool = std::env::var_os("FONTCRAFT_TEST_TEXT_TOOL").is_some();
+        if text_tool {
+            crate::autoact::bring_front(BUNDLE);
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            ax::key(17, false);
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            println!("after T:");
+            ax::describe(&app);
+        }
+        let _back = Defer(move || {
+            if text_tool {
+                ax::key(9, false);
+            }
+        });
         let started = std::time::Instant::now();
         let Some(field) = ax::font_field(&app) else {
             println!("font field: not showing ({} ms)", started.elapsed().as_millis());
@@ -396,12 +430,22 @@ pub fn selftest(family: Option<&str>) {
     }
 }
 
+/// Runs its closure when dropped (the developer check's way back to the Selección tool).
+#[cfg(target_os = "macos")]
+struct Defer<F: FnMut()>(F);
+#[cfg(target_os = "macos")]
+impl<F: FnMut()> Drop for Defer<F> {
+    fn drop(&mut self) {
+        (self.0)();
+    }
+}
+
 /// Developer check (`FontCraft --test-presscraft-apply family [style]`): a running PressCraft is
 /// brought to the front and the font put on its selected text, then its field and style are read.
 pub fn selftest_apply(family: &str, style: Option<&str>) {
     #[cfg(target_os = "macos")]
     {
-        let _ = crate::paths::command("osascript").args(["-e", &format!("tell application id \"{BUNDLE}\" to activate")]).status();
+        crate::autoact::bring_front(BUNDLE);
         std::thread::sleep(std::time::Duration::from_millis(400));
         let started = std::time::Instant::now();
         let answer = match set_font(family, style) {
@@ -558,6 +602,16 @@ mod ax {
         fn press(&self) -> bool {
             let action = CFString::new("AXPress");
             unsafe { AXUIElementPerformAction(self.0.as_CFTypeRef(), action.as_concrete_TypeRef()) == 0 }
+        }
+
+        /// How many windows the app shows (its dialogs are windows of their own).
+        pub fn window_count(&self) -> usize {
+            self.list("AXWindows").len()
+        }
+
+        /// Whether the element with the keyboard focus takes typing (a text field or area).
+        pub fn focus_takes_typing(&self) -> bool {
+            self.element("AXFocusedUIElement").and_then(|e| e.string("AXRole")).is_some_and(|r| matches!(r.as_str(), "AXTextField" | "AXTextArea" | "AXComboBox" | "AXSearchField"))
         }
     }
 

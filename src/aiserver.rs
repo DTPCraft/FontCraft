@@ -516,6 +516,57 @@ impl App {
         }
     }
 
+    /// Settings › Automation › AI Assistants, as RightFont 5 shows its own with the other apps: "Allow
+    /// AI assistants to use RightFont", "AI assistants connect via a local server.", "MCP Server
+    /// (Beta):" with its address and "Copy Address" (and here the setup for Claude Desktop too).
+    pub(crate) fn ai_settings(&mut self, ui: &mut eframe::egui::Ui) {
+        use crate::i18n::{tr, K};
+        use eframe::egui::RichText;
+        let pal = self.pal;
+        let lang = self.settings.lang;
+        let t = move |k: K| tr(lang, k);
+        ui.label(RichText::new(t(K::AiAssistants)).strong().color(pal.ink));
+        ui.add_space(2.0);
+        crate::oslook::check(ui, &mut self.settings.ai_assistants, t(K::AllowAi));
+        ui.add(eframe::egui::Label::new(RichText::new(t(K::AiLocalServer)).size(12.0).color(pal.muted)).wrap());
+        if !self.settings.ai_assistants {
+            return;
+        }
+        ui.add_space(4.0);
+        let now = ui.input(|i| i.time);
+        match (self.ai.address(), self.ai.status().error) {
+            (Some(address), _) => {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(t(K::McpServer)).color(pal.ink));
+                    let shown: String = address.chars().take(38).collect();
+                    ui.label(RichText::new(format!("{shown}…")).monospace().color(pal.muted)).on_hover_text(&address);
+                });
+                ui.horizontal(|ui| {
+                    if ui.button(t(K::CopyAddress)).clicked() {
+                        ui.ctx().copy_text(address.clone());
+                        self.ai.copied_at = Some(now);
+                    }
+                    if ui.button(t(K::CopySetup)).clicked() {
+                        ui.ctx().copy_text(desktop_setup());
+                        self.ai.copied_at = Some(now);
+                    }
+                    if self.ai.copied_at.is_some_and(|at| now - at < 2.0) {
+                        ui.label(RichText::new(t(K::CopiedNote)).color(pal.accent));
+                        ui.ctx().request_repaint_after(Duration::from_millis(300));
+                    }
+                });
+            }
+            (None, Some(_)) => {
+                ui.label(RichText::new(t(K::McpCouldNotStart)).size(12.0).color(pal.warn));
+            }
+            (None, None) => {
+                ui.label(RichText::new(t(K::McpNotRunning)).size(12.0).color(pal.muted));
+                // Turned on just now: it starts on the next pass.
+                ui.ctx().request_repaint_after(Duration::from_millis(200));
+            }
+        }
+    }
+
     /// When FontCraft quits: the server's port file goes.
     pub(crate) fn ai_quit(&mut self) {
         self.ai.stop();

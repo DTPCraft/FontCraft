@@ -47,6 +47,11 @@ pub const STYLE_BARS_H: f32 = 8.0;
 pub const STYLE_BAR_THICK: f32 = 3.0;
 pub const STYLE_BAR_GAP: f32 = 3.0;
 pub const STYLE_BAR_MAX_W: f32 = 24.0;
+/// In the grid's tiles (RightFont 5 shows them in its grid too, the person's view there, with
+/// style_bars_always true in its ui-state.json): centred along the foot of the sample square, at
+/// most this far in from its sides, their centre line this far above its bottom edge. Estimated.
+pub const GRID_BARS_SIDE: f32 = 14.0;
+pub const GRID_BARS_FROM_BOTTOM: f32 = 11.0;
 
 /// The local server AI assistants connect to (aiserver.rs): the first port FontCraft tries on
 /// 127.0.0.1, then the next nine. RightFont 5 serves at "http://127.0.0.1:" + its port + "/mcp" and

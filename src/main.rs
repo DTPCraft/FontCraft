@@ -1360,44 +1360,6 @@ impl App {
                                 oslook::check(ui, &mut self.settings.show_details, t(K::ShowDetails));
                             });
                             ui.end_row();
-                            // RightFont 5's Settings › General › AI Assistants: "Allow AI assistants
-                            // to use RightFont", "MCP Server (Beta):" with its address and "Copy Address".
-                            heading(ui, t(K::AiAssistants));
-                            ui.vertical(|ui| {
-                                oslook::check(ui, &mut self.settings.ai_assistants, t(K::AllowAi));
-                                ui.set_max_width(420.0);
-                                note(ui, t(K::AiLocalServer));
-                                if self.settings.ai_assistants {
-                                    ui.add_space(4.0);
-                                    let now = ui.input(|i| i.time);
-                                    match (self.ai.address(), self.ai.status().error) {
-                                        (Some(address), _) => {
-                                            ui.horizontal(|ui| {
-                                                ui.label(t(K::McpServer));
-                                                let shown: String = address.chars().take(address.len().min(30)).collect();
-                                                ui.label(egui::RichText::new(format!("{shown}…")).monospace().color(pal.muted)).on_hover_text(&address);
-                                            });
-                                            ui.horizontal(|ui| {
-                                                if ui.button(t(K::CopyAddress)).clicked() {
-                                                    ui.ctx().copy_text(address.clone());
-                                                    self.ai.copied_at = Some(now);
-                                                }
-                                                if ui.button(t(K::CopySetup)).clicked() {
-                                                    ui.ctx().copy_text(aiserver::desktop_setup());
-                                                    self.ai.copied_at = Some(now);
-                                                }
-                                                if self.ai.copied_at.is_some_and(|at| now - at < 2.0) {
-                                                    ui.label(egui::RichText::new(t(K::CopiedNote)).color(pal.accent));
-                                                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(300));
-                                                }
-                                            });
-                                        }
-                                        (None, Some(_)) => note(ui, t(K::McpCouldNotStart)),
-                                        (None, None) => note(ui, t(K::McpNotRunning)),
-                                    }
-                                }
-                            });
-                            ui.end_row();
                         });
                         ui.add_space(8.0);
                         note(ui, t(K::GeneralNote));
@@ -1915,6 +1877,17 @@ impl App {
     }
 
     fn list(&mut self, ui: &mut egui::Ui) {
+        // ← and →: the selected family's previous and next style (RightFont 5's View › Previous
+        // Style / Next Style, keys arrow-left and arrow-right), in every view, while no field takes
+        // the keys.
+        if let Some(Row::Family(f)) = self.selected {
+            if !ui.ctx().egui_wants_keyboard_input() {
+                let (left, right) = ui.input(|i| (i.key_pressed(egui::Key::ArrowLeft), i.key_pressed(egui::Key::ArrowRight)));
+                if left || right {
+                    self.step_style(f, if right { 1 } else { -1 });
+                }
+            }
+        }
         if self.settings.view_mode == settings::ViewMode::List {
             self.list_table(ui);
             return;
@@ -1956,16 +1929,6 @@ impl App {
                 (img_off + (self.size * ext).ceil() + bottom_gap).max(img_off + 18.0 + bottom_gap) + bars_h
             })
             .collect();
-        // ← and →: the selected family's previous and next style (RightFont 5's View › Previous
-        // Style / Next Style, keys arrow-left and arrow-right), while no field takes the keys.
-        if let Some(Row::Family(f)) = self.selected {
-            if !ui.ctx().egui_wants_keyboard_input() {
-                let (left, right) = ui.input(|i| (i.key_pressed(egui::Key::ArrowLeft), i.key_pressed(egui::Key::ArrowRight)));
-                if left || right {
-                    self.step_style(f, if right { 1 } else { -1 });
-                }
-            }
-        }
         let total: f32 = heights.iter().sum();
         let ctx = ui.ctx().clone();
         egui::ScrollArea::vertical().auto_shrink(false).show_viewport(ui, |ui, viewport| {

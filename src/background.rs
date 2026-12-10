@@ -649,7 +649,8 @@ mod mac {
             let list: *mut AnyObject = msg_send![objc2::class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
             let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
             if n == 0 {
-                return false;
+                // The person's own app started as a plain program (no bundle id): by its process.
+                return crate::autoact::plain_running_pid(bundle).is_some_and(activate_pid);
             }
             let target: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
             let app = ns_app();
@@ -661,7 +662,9 @@ mod mac {
             ok
         };
         let running = objc2::exception::catch(std::panic::AssertUnwindSafe(run)).unwrap_or(false);
-        if !running {
+        // The person's own apps are never opened from here (the copy in Applications may be an
+        // older one than the one they run from Craft Anything).
+        if !running && !crate::autoact::is_own_program(bundle) {
             let b = bundle.to_string();
             std::thread::spawn(move || {
                 let _ = crate::paths::command("open").args(["-b", &b]).status();
@@ -669,6 +672,44 @@ mod mac {
         }
         running
     }
+
+    /// Brings the running app with this process id to the front, as `activate_app` does (main
+    /// thread). Whether macOS took it.
+    pub fn activate_pid(pid: i32) -> bool {
+        let run = || unsafe {
+            let target: *mut AnyObject = msg_send![objc2::class!(NSRunningApplication), runningApplicationWithProcessIdentifier: pid];
+            if target.is_null() {
+                return false;
+            }
+            let app = ns_app();
+            let yields: bool = msg_send![app, respondsToSelector: objc2::sel!(yieldActivationToApplication:)];
+            if yields {
+                let _: () = msg_send![app, yieldActivationToApplication: target];
+            }
+            let ok: bool = msg_send![target, activateWithOptions: ACTIVATE_ALL_WINDOWS];
+            ok
+        };
+        objc2::exception::catch(std::panic::AssertUnwindSafe(run)).unwrap_or(false)
+    }
+}
+
+/// Brings the running app with this process id to the front, from any thread (the work is done on
+/// the main thread, without waiting): the person's own apps started as plain programs, which have
+/// no bundle id to be called by (macOS).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn activate_pid(pid: i32) {
+    #[cfg(target_os = "macos")]
+    {
+        if objc2_foundation::MainThreadMarker::new().is_some() {
+            mac::activate_pid(pid);
+        } else {
+            gcd::main_async(move || {
+                mac::activate_pid(pid);
+            });
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = pid;
 }
 
 /// Puts FontCraft's windows away; it keeps running in the menu bar (call on the main thread).

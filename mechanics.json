@@ -1368,8 +1368,8 @@
   {
    "name": "style bars",
    "group": "list",
-   "value": "one bar per style along a family row's foot (Samples view); hover shows that style and its name, click keeps it, left/right arrows step; always shown with style_bars_always (off by default)",
-   "source": "RightFont 5: View > Always Show Style Bars (style_bars_always, menu id style-bars), Previous/Next Style on arrow-left/arrow-right"
+   "value": "one bar per style under each family (samples list and grid tiles); hover shows that style and its name, click keeps it, left/right arrows step in every view; always shown by default (setting style_bars)",
+   "source": "RightFont 5: View > Always Show Style Bars (style_bars_always, true on this Mac in its ui-state.json; its viewport_mode grid), Previous/Next Style on the arrows"
   },
   {
    "name": "STYLE_BARS_H",
@@ -1402,8 +1402,8 @@
   {
    "name": "AI assistants setting",
    "group": "ai",
-   "value": "Settings > General > AI Assistants > Allow AI assistants to use FontCraft (ai_assistants, off by default)",
-   "source": "RightFont 5: 'Allow AI assistants to use RightFont', 'MCP Server (Beta):', 'Copy Address', setting mcp_server_enabled"
+   "value": "Settings > Automation > AI Assistants > Allow AI assistants to use FontCraft (setting ai_server, on by default)",
+   "source": "RightFont 5 settings.json: integrations.mcp_server_enabled true on this Mac ('Allow AI assistants to use RightFont', 'MCP Server (Beta):', 'Copy Address')"
   },
   {
    "name": "AI_PORT",
@@ -1481,6 +1481,53 @@
    "unit": "ms",
    "estimated": true,
    "source": "glyph pasted as rich text in 'Family Style' (PressCraft richtext.rs resolve_font)"
+  },
+  {
+   "name": "GRID_BARS_SIDE",
+   "group": "list",
+   "value": 14,
+   "unit": "pt",
+   "estimated": true,
+   "source": "style bars in a grid tile: at most this far in from its sides"
+  },
+  {
+   "name": "GRID_BARS_FROM_BOTTOM",
+   "group": "list",
+   "value": 11,
+   "unit": "pt",
+   "estimated": true,
+   "source": "style bars in a grid tile: centre line above the sample square's bottom edge"
+  },
+  {
+   "name": "how the person runs FontCraft and PressCraft",
+   "group": "apps",
+   "value": "Craft Anything's Play: plain programs app/target/debug/FontCraft and PressCraft/app/target/debug/PressCraft, no app bundle",
+   "source": "system log of 2026-12-09 and 2026-12-10 (processImagePath of each run)"
+  },
+  {
+   "name": "PressCraft as a plain program",
+   "group": "apps",
+   "value": "a running program without a bundle id named PressCraft counts as app.presscraft (open, in front, its process, its program, keystrokes by unix id, its font requests)",
+   "source": "NSRunningApplication bundleIdentifier nil for a plain program (test copy)"
+  },
+  {
+   "name": "bringing PressCraft forward",
+   "group": "apps",
+   "value": "by process id (yieldActivationToApplication, then activateWithOptions); never opened from FontCraft",
+   "source": "AppleScript activate by bundle id opened the older copy in Applications in a test"
+  },
+  {
+   "name": "PressCraft folded Carácter",
+   "group": "apps",
+   "value": "no font field with Selección and a text frame chosen: its Texto tool (key T) shows Carácter open and keeps the selection; the font is set; Selección (key V) again; only with one window and no field taking the keys",
+   "source": "PressCraft source (read only): selopts.rs fold_section Carácter false, palettes.rs, app.rs set_tool, textedit.rs format_text, tools.rs keys"
+  },
+  {
+   "name": "PressCraft font set, scripted test session",
+   "group": "apps",
+   "value": 24,
+   "unit": "s",
+   "source": "measured: no field 7 s, field after T 7.5 s, family and style 9 s; about 33 ms per Accessibility question while its test session redraws continuously"
   }
  ]
 }

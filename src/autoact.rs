@@ -1037,6 +1037,124 @@ fn wait_front(bundle: &str) {
     std::thread::sleep(Duration::from_millis(30));
 }
 
+/// The person's own apps as Craft Anything's "Play" starts them: the plain program their build made
+/// (`app/target/debug/PressCraft`), with no app bundle around it, so macOS knows no bundle id for
+/// it (NSRunningApplication's bundleIdentifier is nil; seen in the system log: the person's
+/// PressCraft and FontCraft both ran from target/debug). Such a program is known by its file name.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+const PLAIN_PROGRAMS: &[(&str, &str)] = &[(crate::presscraft::BUNDLE, "PressCraft")];
+
+/// The bundle id a running app without one stands for: its program's file name in `PLAIN_PROGRAMS`.
+#[cfg(target_os = "macos")]
+pub(crate) unsafe fn plain_bundle_of(app: *const objc2::runtime::AnyObject) -> Option<&'static str> {
+    use objc2::msg_send;
+    use objc2::runtime::AnyObject;
+    if app.is_null() {
+        return None;
+    }
+    let bid: *mut AnyObject = unsafe { msg_send![app, bundleIdentifier] };
+    if !bid.is_null() {
+        return None;
+    }
+    let path = unsafe { program_path_of(app) }?;
+    let file = path.file_name()?.to_string_lossy().to_string();
+    PLAIN_PROGRAMS.iter().find(|(_, name)| *name == file).map(|(b, _)| *b)
+}
+
+/// The program file of a running app (its executableURL).
+#[cfg(target_os = "macos")]
+unsafe fn program_path_of(app: *const objc2::runtime::AnyObject) -> Option<PathBuf> {
+    use objc2::msg_send;
+    use objc2::runtime::AnyObject;
+    if app.is_null() {
+        return None;
+    }
+    let url: *mut AnyObject = unsafe { msg_send![app, executableURL] };
+    if url.is_null() {
+        return None;
+    }
+    let path: Option<objc2::rc::Retained<objc2_foundation::NSString>> = unsafe { msg_send![url, path] };
+    path.map(|p| PathBuf::from(p.to_string()))
+}
+
+/// A running app: by its bundle id, else (the apps of `PLAIN_PROGRAMS`) the running program of that
+/// name that has no bundle id. Its process id, when it opened (seconds since 1970; 0 when macOS
+/// doesn't say, as for a program started without Launch Services), its program file, and whether
+/// it runs as a plain program.
+#[cfg(target_os = "macos")]
+pub(crate) fn running_app(bundle: &str) -> Option<(i32, f64, Option<PathBuf>, bool)> {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    if bundle.is_empty() {
+        return None;
+    }
+    let id = objc2_foundation::NSString::from_str(bundle);
+    let plain = PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle);
+    let run = || unsafe {
+        let facts = |app: *mut AnyObject, loose: bool| {
+            let pid: i32 = msg_send![app, processIdentifier];
+            let date: *mut AnyObject = msg_send![app, launchDate];
+            let at: f64 = if date.is_null() { 0.0 } else { msg_send![date, timeIntervalSince1970] };
+            (pid, at, program_path_of(app), loose)
+        };
+        let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
+        let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
+        if n > 0 {
+            let app: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
+            return Some(facts(app, false));
+        }
+        if !plain {
+            return None;
+        }
+        let ws: *mut AnyObject = msg_send![class!(NSWorkspace), sharedWorkspace];
+        if ws.is_null() {
+            return None;
+        }
+        let all: *mut AnyObject = msg_send![ws, runningApplications];
+        let n: usize = if all.is_null() { 0 } else { msg_send![all, count] };
+        for i in 0..n {
+            let app: *mut AnyObject = msg_send![all, objectAtIndex: i];
+            if plain_bundle_of(app).is_some_and(|b| b == bundle) {
+                return Some(facts(app, true));
+            }
+        }
+        None
+    };
+    objc2::exception::catch(std::panic::AssertUnwindSafe(run)).ok().flatten()
+}
+
+/// Whether this is one of the person's own apps that Craft Anything's Play may start as a plain
+/// program (`PLAIN_PROGRAMS`): FontCraft only ever brings forward the copy that is running.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn is_own_program(bundle: &str) -> bool {
+    PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle)
+}
+
+/// The process id of an app running as a plain program (no bundle id; see `PLAIN_PROGRAMS`).
+#[cfg(target_os = "macos")]
+pub(crate) fn plain_running_pid(bundle: &str) -> Option<i32> {
+    if !PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle) {
+        return None;
+    }
+    running_app(bundle).filter(|r| r.3).map(|r| r.0)
+}
+
+/// Brings an app to the front: as always (AppleScript's activate, by its bundle id), except the
+/// person's own apps (`PLAIN_PROGRAMS`): the copy that is running (the app, or the plain program
+/// Craft Anything's Play started, which AppleScript wouldn't find) is brought forward by its process
+/// id, and none is ever opened from here (AppleScript would open the copy in Applications, an older
+/// one: seen in a test, where it came up with its new-document window).
+pub(crate) fn bring_front(bundle: &str) {
+    #[cfg(target_os = "macos")]
+    if PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle) {
+        if let Some((pid, ..)) = running_app(bundle) {
+            crate::background::activate_pid(pid);
+        }
+        return;
+    }
+    let _ = osascript(&format!("tell application id \"{bundle}\" to activate"));
+}
+
 /// The app in front right now (its bundle id), asked directly from Cocoa or lsappinfo.
 fn front_bundle() -> Option<String> {
     #[cfg(target_os = "macos")]
@@ -1050,7 +1168,8 @@ fn front_bundle() -> Option<String> {
             let front_app: Option<Retained<AnyObject>> = msg_send![ws, frontmostApplication];
             let Some(front_app) = front_app else { return None };
             let bid: Option<Retained<objc2_foundation::NSString>> = msg_send![&*front_app, bundleIdentifier];
-            bid.map(|s| s.to_string())
+            // The person's own app started as a plain program: known by its program's name.
+            bid.map(|s| s.to_string()).or_else(|| plain_bundle_of(&*front_app as *const AnyObject).map(String::from))
         };
         if let Ok(Some(bundle)) = objc2::exception::catch(std::panic::AssertUnwindSafe(run)) {
             return Some(bundle);
@@ -1068,14 +1187,8 @@ fn front_bundle() -> Option<String> {
 fn app_running(bundle: &str) -> bool {
     #[cfg(target_os = "macos")]
     if !bundle.is_empty() {
-        use objc2::runtime::AnyObject;
-        use objc2::{class, msg_send};
-        let id = objc2_foundation::NSString::from_str(bundle);
-        let n: usize = unsafe {
-            let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
-            if list.is_null() { 0 } else { msg_send![list, count] }
-        };
-        return n > 0;
+        // By its bundle id, or (the person's own apps) its plain program (`running_app`).
+        return running_app(bundle).is_some();
     }
     let _ = bundle;
     true
@@ -1191,9 +1304,15 @@ fn pb_set_all(_rtf: Option<&str>, _html: Option<&str>, _text: &str) {}
 /// command down", strings 0x10028b730 and 0x10028b813), so it reaches that app even when another
 /// window is still in front. The process is found by its bundle id; without one, the front app gets it.
 fn keystroke(bundle: &str, key: &str) {
-    let to_process = format!(
-        "tell application \"System Events\" to tell (first application process whose bundle identifier is \"{bundle}\") to keystroke \"{key}\" using command down"
-    );
+    // An app running as a plain program has no bundle id: its process is found by its id.
+    #[cfg(target_os = "macos")]
+    let which = match plain_running_pid(bundle) {
+        Some(pid) => format!("unix id is {pid}"),
+        None => format!("bundle identifier is \"{bundle}\""),
+    };
+    #[cfg(not(target_os = "macos"))]
+    let which = format!("bundle identifier is \"{bundle}\"");
+    let to_process = format!("tell application \"System Events\" to tell (first application process whose {which}) to keystroke \"{key}\" using command down");
     if bundle.is_empty() || osascript_code(&to_process).is_err() {
         let _ = osascript(&format!("tell application \"System Events\" to keystroke \"{key}\" using command down"));
     }
@@ -1896,7 +2015,7 @@ fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Opti
     if !trusted_or_ask() {
         return Err(true);
     }
-    let _ = osascript(&format!("tell application id \"{bundle}\" to activate"));
+    bring_front(bundle);
     wait_front(bundle);
     let doc = kind.and_then(|k| osascript(&front_doc_script(bundle, k)));
     // Apps RightFont talks to directly get its own AppleScript (strings 0x10028b730–0x10028d4fa).
@@ -2103,7 +2222,7 @@ fn insert_in_app(bundle: &str, kind: Option<Docs>, text: &str, font: &str, scrip
     if !trusted_or_ask() {
         return Err(true);
     }
-    let _ = osascript(&format!("tell application id \"{bundle}\" to activate"));
+    bring_front(bundle);
     std::thread::sleep(Duration::from_millis(300));
     wait_front(bundle);
     let doc = kind.and_then(|k| osascript(&front_doc_script(bundle, k)));
@@ -2619,7 +2738,7 @@ impl App {
                     if wait > 0.0 {
                         std::thread::sleep(Duration::from_secs_f64(wait));
                     }
-                    let _ = osascript(&format!("tell application id \"{bundle}\" to activate"));
+                    bring_front(&bundle);
                     wait_front(&bundle);
                     let mut answer = crate::presscraft::set_font(family, Some(style));
                     if matches!(answer, crate::presscraft::Answer::NotInList) && crate::presscraft::watches_fonts() {
@@ -3151,6 +3270,12 @@ impl App {
                 crate::oslook::check(ui, &mut self.settings.deact_manual_on_quit, t(K::ManualFonts));
             });
         });
+        // AI assistants, where RightFont 5 keeps them: with the other apps (its Integrations,
+        // settings.json integrations.mcp_server_enabled).
+        ui.add_space(12.0);
+        ui.separator();
+        ui.add_space(6.0);
+        self.ai_settings(ui);
     }
 }
 

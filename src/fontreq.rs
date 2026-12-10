@@ -121,7 +121,15 @@ mod mac {
                 let c: *const std::os::raw::c_char = msg_send![s, UTF8String];
                 if c.is_null() { String::new() } else { std::ffi::CStr::from_ptr(c).to_string_lossy().to_string() }
             };
-            (read("id"), read("name"))
+            // The person's own app started as a plain program has no bundle id: the one it stands
+            // for (autoact.rs `PLAIN_PROGRAMS`), so its fonts follow it as the app's would.
+            let mut id = read("id");
+            if id.is_empty() {
+                if let Some(b) = crate::autoact::plain_bundle_of(app as *const AnyObject) {
+                    id = b.to_string();
+                }
+            }
+            (id, read("name"))
         }
     }
 
