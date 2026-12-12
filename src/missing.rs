@@ -1,9 +1,8 @@
-//! Missing Fonts, as in RightFont ("RightFont detected %lu missing %@ in this document.",
-//! -[RFFontActivator handleMissingFonts:targetID:appName:] 0x10004faf8; "%lu missing %@ activated").
-//! FontCraft notices missing fonts two ways, on every system it can:
+//! Missing Fonts ("YA! Font detected {n} missing fonts in {doc}."; "{n} missing fonts activated").
+//! YA! Font notices missing fonts two ways, on every system it can:
 //! - the document open in front in a supported app is read (`docfonts`) whenever it changes: its
 //!   fonts that aren't installed or on are listed;
-//! - on macOS, fonts an app asks the system for that FontCraft doesn't have (`fontreq`).
+//! - on macOS, fonts an app asks the system for that YA! Font doesn't have (`fontreq`).
 //! The window lists them in two groups: in the catalog (one click, "Activate All", turns them on for
 //! that app and its document; they go off when the document or the app closes) and not in the
 //! catalog, each with "Replace with…" to pick a catalog font that is turned on and answers for the
@@ -28,7 +27,7 @@ pub struct MissingState {
     pub for_app: bool,
     /// Frames left to bring the window in front of the app the fonts are missing from.
     pub bring_front: u8,
-    /// FontCraft was in the menu bar when the window came up: it goes back there when it closes.
+    /// YA! Font was in the menu bar when the window came up: it goes back there when it closes.
     pub rehide: bool,
     /// Missing font → the catalog family chosen to stand in for it.
     pub replaced: HashMap<String, String>,
@@ -37,12 +36,9 @@ pub struct MissingState {
     seen: HashSet<(PathBuf, u64)>,
     /// A document being read in the background: (path, app key) → its fonts.
     job: Arc<Mutex<Option<(PathBuf, String, Vec<String>)>>>,
-    /// A document is being read (RightFont's scanning flag, self+0x20 in
-    /// -[RFFontActivator scanUsedFontsWithCommonCode:…] 0x10004dae4).
+    /// A document is being read.
     busy: bool,
-    /// A document that turned up while one was being read; read as soon as that one finishes
-    /// (RightFont's rescan flag, self+0x21, run again by -[RFFontActivator finishMissingFontScan]
-    /// 0x10004d564).
+    /// A document that turned up while one was being read; read as soon as that one finishes.
     next: Option<(PathBuf, String)>,
 }
 
@@ -86,7 +82,7 @@ impl App {
         v
     }
 
-    /// A font an app asked for that FontCraft doesn't have (macOS font requests).
+    /// A font an app asked for that YA! Font doesn't have (macOS font requests).
     #[allow(dead_code)]
     pub(crate) fn add_missing(&mut self, font: String, app: String) {
         if !crate::autoact::is_supported_app("", &app) {
@@ -120,13 +116,13 @@ impl App {
         self.missing.bring_front = 3;
     }
 
-    /// Each frame: reads the front document of the app FontCraft works with when it changes, and
+    /// Each frame: reads the front document of the app YA! Font works with when it changes, and
     /// opens the window when fonts are missing from it.
     pub(crate) fn missing_tick(&mut self) {
         if self.screenshot.is_some() {
-            // Test pictures: FONTCRAFT_TEST_MISSING="Font A,Font B" opens the window with those names.
+            // Test pictures: YAFONT_TEST_MISSING="Font A,Font B" opens the window with those names.
             if self.frame == 20 {
-                if let Ok(v) = std::env::var("FONTCRAFT_TEST_MISSING") {
+                if let Ok(v) = std::env::var("YAFONT_TEST_MISSING") {
                     for n in v.split(',') {
                         self.add_requested(n.trim().to_string(), "com.canva.affinity".into(), "Affinity".into());
                     }
@@ -158,18 +154,18 @@ impl App {
         }
         if let Some((path, bundle, fonts)) = done {
             let have = self.available_names();
-            // An older PressCraft lists only the fonts that were on when it opened: families FontCraft
+            // An older YA! Design lists only the fonts that were on when it opened: families YA! Font
             // has on that it didn't read show as missing there ("(falta)") until it is reopened (newer
             // builds pick them up by themselves).
-            if bundle == crate::presscraft::BUNDLE && !crate::presscraft::watches_fonts() {
+            if bundle == crate::yadesign::BUNDLE && !crate::yadesign::watches_fonts() {
                 let unread = fonts.iter().filter(|f| have.contains(&f.to_lowercase())).any(|f| {
-                    self.lib.families.iter().find(|fam| fam.name.eq_ignore_ascii_case(f)).is_some_and(|fam| self.presscraft_ready_in(fam.default_face).is_none())
+                    self.lib.families.iter().find(|fam| fam.name.eq_ignore_ascii_case(f)).is_some_and(|fam| self.yadesign_ready_in(fam.default_face).is_none())
                 });
                 if unread {
-                    self.notice = Some(crate::i18n::tr(self.settings.lang, crate::i18n::K::ReopenToSee).replace("{apps}", "PressCraft"));
+                    self.notice = Some(crate::i18n::tr(self.settings.lang, crate::i18n::K::ReopenToSee).replace("{apps}", crate::yadesign::NAME));
                 }
             }
-            // The system's own interface fonts are never missing (RightFont's rule, 0x10004f89c).
+            // The system's own interface fonts are never missing.
             let names: Vec<String> = fonts.into_iter().filter(|f| !have.contains(&f.to_lowercase()) && !crate::fontreq::is_system_ui(f)).collect();
             if !names.is_empty() {
                 self.missing.names = names;
@@ -261,7 +257,7 @@ impl App {
                 [px, px],
                 &crate::appicon::render_styled(crate::appicon::Kind::App, px, pal.dark, self.settings.widget_style, self.settings.accent),
             );
-            ctx.load_texture("fontcraft-missing-alert-icon", img, egui::TextureOptions::LINEAR)
+            ctx.load_texture("yafont-missing-alert-icon", img, egui::TextureOptions::LINEAR)
         };
         let (_, closed) = oslook::dialog_centered(ctx, "missing-fonts", t(K::MissingTitle), 580.0, pal.panel, None, |ui| {
             // macOS NSAlert header: app icon at left, bold headline and description at right
@@ -284,7 +280,7 @@ impl App {
             });
             ui.add_space(14.0);
 
-            // Grouped table card for missing fonts (macOS Source List / RightFont alert style)
+            // Grouped table card for missing fonts (macOS Source List / alert style)
             egui::Frame::group(ui.style())
                 .fill(pal.card)
                 .corner_radius(egui::CornerRadius::same(8))
@@ -381,7 +377,7 @@ impl App {
         // In front of the app the fonts are missing from, as soon as it opens (a few frames, so the
         // window exists when it's asked).
         if self.missing.bring_front > 0 {
-            // FontCraft working in the menu bar: its windows come back without the main one, so
+            // YA! Font working in the menu bar: its windows come back without the main one, so
             // only this window shows over the app; it goes back to the menu bar afterwards.
             if self.screenshot.is_none() && crate::background::app_hidden() {
                 crate::background::unhide_quietly();
@@ -414,7 +410,7 @@ impl App {
         if closed || cancel {
             self.missing.open = false;
         }
-        // Closed after FontCraft was brought out of the menu bar for it: back there (the menu bar
+        // Closed after YA! Font was brought out of the menu bar for it: back there (the menu bar
         // asterisk or the shortcut shows the main window again).
         if !self.missing.open && self.missing.rehide {
             self.missing.rehide = false;

@@ -7,7 +7,7 @@ use eframe::egui::{self, FontId, Margin, Rect, Sense, Stroke, Vec2};
 use std::path::{Path, PathBuf};
 
 impl App {
-    /// The sidebar's "MY LIBRARIES" (FontCraft .fcl libraries) and "MY FOLDERS" (folders added from
+    /// The sidebar's "MY LIBRARIES" (YA! Font .fcl libraries) and "MY FOLDERS" (folders added from
     /// the computer): both show each entry with its lists (subfolders) underneath, the same way.
     pub(crate) fn sidebar_libraries(&mut self, ui: &mut egui::Ui) {
         let lang = self.settings.lang;
@@ -21,7 +21,7 @@ impl App {
         let key = if kind == LibKind::Fcl { "libraries" } else { "folders" };
         let open = !self.folded.contains(key);
         let mut add = false;
-        // Finder's section title, with "+" at the right: a new FontCraft library, or a folder.
+        // Finder's section title, with "+" at the right: a new YA! Font library, or a folder.
         let clicked = crate::finder::section_header(ui, &pal, title, open, |ui| {
             let (r, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
             let hot = resp.hovered();
@@ -84,7 +84,7 @@ impl App {
                     self.view = view;
                 }
             }
-            // Right-click: the system's own menu where it offers one, else FontCraft's.
+            // Right-click: the system's own menu where it offers one, else YA! Font's.
             if crate::nativemenu::available() {
                 if resp.secondary_clicked() {
                     native_menu = Some((i, None));
@@ -97,7 +97,7 @@ impl App {
                 });
             }
 
-            // The lists (subfolders; the letter folders of a FontCraft library), in name order.
+            // The lists (subfolders; the letter folders of a YA! Font library), in name order.
             if has_sets && open {
                 for s in 0..self.libraries[i].sets.len() {
                     let view = View::LibSet(i, s);
@@ -154,8 +154,8 @@ impl App {
         ui.add_space(12.0);
     }
 
-    /// The New Library window, in two forms: a new FontCraft library (a name, and fonts to put in
-    /// it if wanted; saved as ~/FontCraft/<name>.fcl with its fonts in A–Z folders), or a folder
+    /// The New Library window, in two forms: a new YA! Font library (a name, and fonts to put in
+    /// it if wanted; saved as ~/YA! Font/<name>.fcl with its fonts in A–Z folders), or a folder
     /// from the computer (its subfolders become lists).
     pub(crate) fn new_library_window(&mut self, ctx: &egui::Context) {
         if let Some(rx) = &self.folder_picker_rx {
@@ -205,7 +205,7 @@ impl App {
                             let button_w = ui.spacing().button_padding.x * 2.0 + 14.0 + ui.painter().layout_no_wrap(t(K::ChooseBtn).to_string(), egui::FontId::proportional(oslook::metrics().text), egui::Color32::WHITE).size().x;
                             let field_w = (ui.available_width() - button_w - ui.spacing().item_spacing.x).max(80.0);
                             oslook::field(ui, egui::TextEdit::singleline(&mut nl.path).desired_width(field_w).hint_text("/Users/…/Fonts").margin(Margin::symmetric(8, 5)));
-                            // The system's picker: a folder, or a FontCraft library (.fcl, a package on macOS).
+                            // The system's picker: a folder, or a YA! Font library (.fcl, a package on macOS).
                             #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
                             {
                                 let is_picking = self.folder_picker_rx.is_some();
@@ -313,12 +313,12 @@ impl App {
         });
         if create {
             if existing_fcl {
-                // A FontCraft library made earlier: listed under LIBRARIES as it is.
+                // A YA! Font library made earlier: listed under LIBRARIES as it is.
                 let name = if nl.use_folder_name { fname } else { nl.custom.trim().to_string() };
                 let path = std::fs::canonicalize(folder).unwrap_or(folder.to_path_buf());
                 self.libraries.push(library_from(name, path, LibKind::Fcl, true, &libscan::Preview::default()));
             } else if nl.fcl {
-                // The library is a new ~/FontCraft/<name>.fcl; the folder's fonts are copied into it,
+                // The library is a new ~/YA! Font/<name>.fcl; the folder's fonts are copied into it,
                 // filed in A–Z folders.
                 let name = if nl.use_folder_name { fname } else { nl.custom.trim().to_string() };
                 match fcl::create(&name) {

@@ -1,11 +1,11 @@
-//! FontCraft's own library format and its folder.
+//! YA! Font's own library format and its folder.
 //!
-//! - A FontCraft library is `~/FontCraft/<name>.fcl`: a container folder (like a macOS package)
+//! - A YA! Font library is `~/YA! Font/<name>.fcl`: a container folder (like a macOS package)
 //!   holding `library.json` (format, version, name, creation time) and the fonts, sorted into one
 //!   folder per first letter of the family name: `A/`, `B/`, … `0-9/`, `#/`.
-//! - `~/FontCraft` is made when the first library is created.
+//! - `~/YA! Font` is made when the first library is created.
 //! - The folder can be shared with every user of the computer or with one user (Settings ›
-//!   General); FontCraft then also shows the libraries other users share with this one.
+//!   General); YA! Font then also shows the libraries other users share with this one.
 //! - Anything that needs a system permission opens the system's own security settings.
 
 use crate::libs::LibKind;
@@ -13,9 +13,10 @@ use std::path::{Path, PathBuf};
 
 pub const EXT: &str = "fcl";
 
-/// `~/FontCraft` of the person using FontCraft.
+/// `~/YA! Font` of the person using YA! Font (the folder under the app's earlier name when that is
+/// the one there: their libraries stay where they are).
 pub fn home_dir() -> PathBuf {
-    crate::paths::home().join("FontCraft")
+    crate::brand::folder_in(&crate::paths::home())
 }
 
 fn is_font(p: &Path) -> bool {
@@ -32,7 +33,7 @@ fn safe_name(name: &str) -> String {
     if s.is_empty() { "Library".into() } else { s }
 }
 
-/// Makes `~/FontCraft/<name>.fcl` (and `~/FontCraft` if it isn't there yet).
+/// Makes `~/YA! Font/<name>.fcl` (and `~/YA! Font` if it isn't there yet).
 pub fn create(name: &str) -> Result<PathBuf, String> {
     let dir = home_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -43,7 +44,7 @@ pub fn create(name: &str) -> Result<PathBuf, String> {
     std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
     let created = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let manifest = serde_json::json!({
-        "format": "fontcraft-library",
+        "format": "yafont-library",
         "version": 1,
         "name": name.trim(),
         "created": created,
@@ -108,9 +109,9 @@ pub fn expand(picked: &[PathBuf]) -> Vec<PathBuf> {
     out
 }
 
-/// Exports fonts as RightFont does (-[RFFontService exportFonts:toLocation:], 0x10007e218): a
-/// folder named after the font (or family) is made in `dest` with its parents, and each file is
-/// copied into it; a file already there keeps its place. Returns how many were copied and where.
+/// Exports fonts: a folder named after the font (or family) is made in `dest` with its parents,
+/// and each file is copied into it; a file already there keeps its place. Returns how many were
+/// copied and where.
 #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 pub fn export_fonts(dest: &Path, name: &str, files: &[PathBuf]) -> Result<(usize, PathBuf), String> {
     let dir = dest.join(safe_name(name));
@@ -129,13 +130,12 @@ pub fn export_fonts(dest: &Path, name: &str, files: &[PathBuf]) -> Result<(usize
     Ok((n, dir))
 }
 
-/// Copies fonts into a library: a FontCraft library puts each one in its letter folder, a plain
+/// Copies fonts into a library: a YA! Font library puts each one in its letter folder, a plain
 /// folder gets them at its top level. Files already there are left alone. Returns how many were copied.
 pub fn add_fonts(lib: &Path, kind: LibKind, picked: &[PathBuf]) -> usize {
     let mut copied = 0;
     // A font the library already has (same PostScript name, even under another file name) is
-    // skipped, as RightFont does when importing (-[RFFontFileHandler existingFontMatchingFont:],
-    // 0x1000ff100, looks fonts up by name).
+    // skipped.
     let mut have: std::collections::HashSet<String> = {
         let mut inside = Vec::new();
         crate::fonts::walk(lib, &mut inside);
@@ -316,10 +316,10 @@ pub fn pick_folder_or_library(_start: Option<&Path>) -> Option<PathBuf> {
     None
 }
 
-/// Marks a FontCraft library folder as FontCraft's on systems where it is a plain folder, so the
-/// file manager shows it with FontCraft's library icon: Windows `desktop.ini` (the folder is made a
+/// Marks a YA! Font library folder as YA! Font's on systems where it is a plain folder, so the
+/// file manager shows it with YA! Font's library icon: Windows `desktop.ini` (the folder is made a
 /// "system" folder so Explorer reads it), Linux the GNOME/Nautilus custom icon and a KDE `.directory`.
-/// On macOS the library is a package that Finder already shows as FontCraft's document.
+/// On macOS the library is a package that Finder already shows as YA! Font's document.
 pub fn mark_as_library(dir: &Path) {
     if !dir.is_dir() || dir.extension().and_then(|e| e.to_str()) != Some(EXT) {
         return;
@@ -327,10 +327,10 @@ pub fn mark_as_library(dir: &Path) {
     #[cfg(target_os = "windows")]
     {
         let ini = dir.join("desktop.ini");
-        let icon = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("fontcraft-library.ico")));
+        let icon = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("yafont-library.ico")));
         if let Some(icon) = icon.filter(|i| i.exists()) {
             if !ini.exists() {
-                let text = format!("[.ShellClassInfo]\r\nIconResource={},0\r\nInfoTip=FontCraft Library\r\n", icon.display());
+                let text = format!("[.ShellClassInfo]\r\nIconResource={},0\r\nInfoTip=YA! Font Library\r\n", icon.display());
                 if std::fs::write(&ini, text).is_ok() {
                     let _ = crate::paths::command("attrib").args(["+h", "+s"]).arg(&ini).status();
                     let _ = crate::paths::command("attrib").arg("+s").arg(dir).status();
@@ -342,12 +342,12 @@ pub fn mark_as_library(dir: &Path) {
     {
         let dot = dir.join(".directory");
         if !dot.exists() {
-            let _ = std::fs::write(&dot, "[Desktop Entry]\nIcon=application-x-fontcraft-library\nComment=FontCraft Library\n");
+            let _ = std::fs::write(&dot, "[Desktop Entry]\nIcon=application-x-yafont-library\nComment=YA! Font Library\n");
         }
-        let icon = ["/usr/share/icons/hicolor/256x256/mimetypes/application-x-fontcraft-library.png"]
+        let icon = ["/usr/share/icons/hicolor/256x256/mimetypes/application-x-yafont-library.png"]
             .into_iter()
             .map(std::path::PathBuf::from)
-            .chain(std::iter::once(crate::paths::home().join(".local/share/icons/hicolor/256x256/mimetypes/application-x-fontcraft-library.png")))
+            .chain(std::iter::once(crate::paths::home().join(".local/share/icons/hicolor/256x256/mimetypes/application-x-yafont-library.png")))
             .find(|p| p.exists());
         if let Some(icon) = icon {
             let _ = crate::paths::command("gio").args(["set"]).arg(dir).arg("metadata::custom-icon").arg(format!("file://{}", icon.display())).status();
@@ -383,7 +383,7 @@ pub fn other_users() -> Vec<String> {
     v
 }
 
-/// Who `~/FontCraft` is shared with.
+/// Who `~/YA! Font` is shared with.
 #[derive(Clone, PartialEq, Debug)]
 pub enum ShareWith {
     Everyone,
@@ -420,14 +420,14 @@ fn run(cmd: &str, args: &[&str]) -> Result<(), String> {
     }
 }
 
-/// Shares `dir` (normally `~/FontCraft`) with everyone or with one user: they can open, add and
+/// Shares `dir` (normally `~/YA! Font`) with everyone or with one user: they can open, add and
 /// change its libraries. Replaces any earlier sharing of `dir`. With `home`, the home folder also
 /// lets them pass through to it (only that: they can't list or read anything else there).
 pub fn share(dir: &Path, with: &ShareWith, before: Option<&ShareWith>, home: Option<&Path>) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let d = dir.to_string_lossy().to_string();
     if cfg!(target_os = "macos") {
-        // Earlier sharing of this folder goes (FontCraft made the folder, so its access list is its own).
+        // Earlier sharing of this folder goes (YA! Font made the folder, so its access list is its own).
         run("chmod", &["-R", "-N", &d])?;
         let rights = "list,add_file,search,add_subdirectory,delete_child,readattr,writeattr,readextattr,writeextattr,readsecurity,read,write,append,execute,delete,file_inherit,directory_inherit";
         run("chmod", &["-R", "+a", &format!("{} allow {rights}", with.principal()), &d])?;
@@ -457,7 +457,7 @@ pub fn share(dir: &Path, with: &ShareWith, before: Option<&ShareWith>, home: Opt
     }
 }
 
-/// FontCraft libraries other users share with this one (`/Users/<name>/FontCraft/*.fcl` that can be read).
+/// YA! Font libraries other users share with this one (`/Users/<name>/YA! Font/*.fcl` that can be read).
 pub fn shared_with_me() -> Vec<(String, PathBuf)> {
     let me = crate::paths::home();
     let base = if cfg!(target_os = "macos") { "/Users" } else { "/home" };
@@ -469,7 +469,7 @@ pub fn shared_with_me() -> Vec<(String, PathBuf)> {
             continue;
         }
         let user = e.file_name().to_string_lossy().to_string();
-        let Ok(libs) = std::fs::read_dir(home.join("FontCraft")) else { continue };
+        let Ok(libs) = std::fs::read_dir(crate::brand::folder_in(&home)) else { continue };
         for l in libs.flatten() {
             let p = l.path();
             if p.extension().is_some_and(|x| x == EXT) && p.is_dir() {
@@ -493,11 +493,11 @@ pub enum Pane {
 }
 
 /// Opens the system's own security settings at the right place (and, for Accessibility,
-/// shows the system's request to allow FontCraft).
+/// shows the system's request to allow YA! Font).
 pub fn open_security(pane: Pane) {
     #[cfg(target_os = "macos")]
     {
-        // The system's request only when FontCraft isn't allowed yet; once it is, the settings
+        // The system's request only when YA! Font isn't allowed yet; once it is, the settings
         // page simply opens.
         if let Pane::Accessibility = pane {
             if !crate::autoact::trusted() {
@@ -528,8 +528,8 @@ extern "C" {
     fn AXIsProcessTrustedWithOptions(options: core_foundation::dictionary::CFDictionaryRef) -> u8;
 }
 
-/// AXIsProcessTrustedWithOptions({kAXTrustedCheckOptionPrompt: true}), as RightFont calls it:
-/// whether FontCraft is allowed, and when it isn't, macOS's own "allow FontCraft to control this
+/// AXIsProcessTrustedWithOptions({kAXTrustedCheckOptionPrompt: true}):
+/// whether YA! Font is allowed, and when it isn't, macOS's own "allow YA! Font to control this
 /// computer" request.
 #[cfg(target_os = "macos")]
 pub fn ask_accessibility() -> bool {
@@ -555,7 +555,7 @@ mod tests {
 
     #[test]
     fn fonts_go_into_letter_folders() {
-        let lib = std::env::temp_dir().join(format!("fontcraft-test-{}.fcl", std::process::id()));
+        let lib = std::env::temp_dir().join(format!("yafont-test-{}.fcl", std::process::id()));
         let _ = std::fs::create_dir_all(&lib);
         let src = PathBuf::from("/System/Library/Fonts/Supplemental/Arial.ttf");
         if src.exists() {
@@ -576,7 +576,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn share_sets_access_list() {
-        let dir = std::env::temp_dir().join(format!("fontcraft-share-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("yafont-share-{}", std::process::id()));
         let me = ShareWith::User(std::env::var("USER").unwrap_or_default());
         share(&dir, &me, None, None).unwrap();
         let out = crate::paths::command("ls").args(["-led", &dir.to_string_lossy()]).output().unwrap();

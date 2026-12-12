@@ -2,13 +2,13 @@ name: Compilar
 
 # One universal installer per system, each with both processors inside; when installed it sees
 # which one the computer has and installs that one:
-#   macOS    FontCraft-<versión>-macOS.dmg            Apple Silicon and Intel in one app
-#   Windows  FontCraft-<versión>-Windows-Setup.exe    x64 and ARM64 (and a portable .zip with both)
-#   Linux    fontcraft_<versión>_all.deb              amd64 and arm64
-#   Android  FontCraft-<versión>-Android.apk          ARM64 and x64
-#   iPadOS   FontCraft-<versión>-iPadOS.ipa           iPad and iPhone (ARM64)
+#   macOS    YA-Font-<versión>-macOS.dmg            Apple Silicon and Intel in one app
+#   Windows  YA-Font-<versión>-Windows-Setup.exe    x64 and ARM64 (and a portable .zip with both)
+#   Linux    yafont_<versión>_all.deb              amd64 and arm64
+#   Android  YA-Font-<versión>-Android.apk          ARM64 and x64
+#   iPadOS   YA-Font-<versión>-iPadOS.ipa           iPad and iPhone (ARM64)
 # Each installer is also tried: installed, checked that it chose the program of the computer's
-# processor and that FontCraft starts, then removed. A tag like v0.2.0 also publishes the
+# processor and that YA! Font starts, then removed. A tag like v0.2.0 also publishes the
 # installers as a GitHub release, with SHA256SUMS.txt.
 
 on:
@@ -45,7 +45,7 @@ jobs:
         run: bash packaging/macos/check-dmg.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: FontCraft-macOS
+          name: YA-Font-macOS
           path: target/dist/*.dmg
 
   windows:
@@ -80,7 +80,7 @@ jobs:
         run: ./packaging/windows/check-installer.ps1
       - uses: actions/upload-artifact@v6
         with:
-          name: FontCraft-Windows
+          name: YA-Font-Windows
           path: |
             target/dist/*.exe
             target/dist/*.zip
@@ -89,7 +89,7 @@ jobs:
     name: Linux (x64 y ARM64) · .deb
     # Ubuntu 22.04, so the programs also run on older systems (glibc 2.35: Ubuntu 22.04, Debian 12
     # and later). Both programs are built here, the ARM64 one in a container of Ubuntu 22.04 with
-    # ARM64's compiler and the GTK libraries FontCraft links (packaging/linux/Dockerfile), so
+    # ARM64's compiler and the GTK libraries YA! Font links (packaging/linux/Dockerfile), so
     # nothing waits for an ARM computer, which private repositories may not get.
     runs-on: ubuntu-22.04
     steps:
@@ -116,7 +116,7 @@ jobs:
         run: docker run --rm --platform linux/arm64 -v "$PWD:/w" -w /w ubuntu:22.04 bash -c "apt-get update -qq > /dev/null && bash packaging/linux/check-deb.sh"
       - uses: actions/upload-artifact@v6
         with:
-          name: FontCraft-Linux
+          name: YA-Font-Linux
           path: target/dist/*.deb
 
   android:
@@ -150,7 +150,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            KS="$RUNNER_TEMP/fontcraft.keystore"
+            KS="$RUNNER_TEMP/yafont.keystore"
             echo "$KEYSTORE_B64" | base64 -d > "$KS"
             echo "CARGO_APK_RELEASE_KEYSTORE=$KS" >> "$GITHUB_ENV"
             echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
@@ -162,7 +162,7 @@ jobs:
           sh packaging/android/build-apk.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: FontCraft-Android
+          name: YA-Font-Android
           path: target/dist/*.apk
 
   ipados:
@@ -180,7 +180,7 @@ jobs:
         run: sh packaging/ipados/build-ipa.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: FontCraft-iPadOS
+          name: YA-Font-iPadOS
           path: |
             target/dist/*.ipa
             target/dist/*.mobileconfig
@@ -203,4 +203,4 @@ jobs:
       - name: Crear la versión con los instaladores
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "FontCraft ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "YA! Font ${GITHUB_REF_NAME#v}" --generate-notes

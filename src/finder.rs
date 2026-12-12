@@ -134,7 +134,7 @@ pub fn section_header(ui: &mut Ui, pal: &Pal, title: &str, open: bool, extra: im
 pub enum Icon<'a> {
     /// A system symbol (SF Symbols on macOS).
     Symbol(&'a str),
-    /// One of FontCraft's own pictures (`uiicons`): "library" and "folder" are the ones the Import
+    /// One of YA! Font's own pictures (`uiicons`): "library" and "folder" are the ones the Import
     /// Fonts window shows for libraries and folders, "set" a subfolder, "family" a font family.
     Own(&'static str),
 }
@@ -151,7 +151,7 @@ pub struct Row<'a> {
     pub disclosure: Option<bool>,
 }
 
-/// One of FontCraft's own pictures, `pt` points square, tinted `tint`, centred at `c`.
+/// One of YA! Font's own pictures, `pt` points square, tinted `tint`, centred at `c`.
 pub fn own_icon(ui: &Ui, name: &'static str, c: Pos2, pt: f32, tint: Color32) -> Option<Rect> {
     let ctx = ui.ctx();
     let px = (pt * ctx.pixels_per_point()).round().max(8.0) as u32;
@@ -195,7 +195,7 @@ pub fn row(ui: &mut Ui, pal: &Pal, row: Row, fallback: impl FnOnce(&egui::Painte
     let tint = pal.accent;
     let drawn = match row.icon {
         Icon::Symbol(name) => crate::oslook::symbol_for_text(ui, name, icon_c, m.label, tint),
-        // FontCraft's pictures fill their square, so they are drawn a little larger than the text.
+        // YA! Font's pictures fill their square, so they are drawn a little larger than the text.
         Icon::Own(name) => own_icon(ui, name, icon_c, (m.label * 1.35).round(), tint),
     };
     if drawn.is_none() {

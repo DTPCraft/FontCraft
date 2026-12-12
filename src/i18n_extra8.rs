@@ -1,4 +1,4 @@
-//! Words for RightFont's other font classes (slab serif, blackletter), in the same language order as
+//! Words for the other font classes (slab serif, blackletter), in the same language order as
 //! `i18n::LANGS`. ("Display" reuses K::CatDisplay.)
 
 pub const N9: usize = 2;

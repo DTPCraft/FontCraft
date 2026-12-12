@@ -142,7 +142,7 @@ pub enum K {
     LockedInstalled,
     ActivateFailed,
     NoFolder,
-    ImportRightFont,
+    ImportLibraryFrom,
     ImportHint,
     SubfoldersHead,
     RootFonts,
@@ -470,11 +470,11 @@ const EN: [&str; N] = [
     "Styles", "Weight", "Italic", "File", "Glyphs", "Source", "Yes", "No", "WATERFALL", "{n} families · {m} styles",
     "General", "Appearance", "Library", "Language", "Preview text", "Use the text that's showing now", "Preview size", "Font list",
     "Show how many styles each family has", "Say when a font doesn't include the letters typed", "Details panel",
-    "Show the details panel", "Show the text at several sizes", "Preview text and size are used each time FontCraft opens.",
+    "Show the details panel", "Show the text at several sizes", "Preview text and size are used each time YA! Font opens.",
     "Theme", "Match System", "Light", "Dark", "Theme", "Row spacing", "Compact", "Regular", "Roomy",
     "Show fonts from", "System fonts", "Fonts for everyone on this computer", "Your fonts", "1 family", "{n} families",
-    "Look for new fonts now", "Clear favourites ({n})", "FontCraft only reads your fonts. It never moves, changes or deletes them.",
-    "The quick brown fox jumps over the lazy dog", "Changes the words in FontCraft. Font names stay as they are.",
+    "Look for new fonts now", "Clear favourites ({n})", "YA! Font only reads your fonts. It never moves, changes or deletes them.",
+    "The quick brown fox jumps over the lazy dog", "Changes the words in YA! Font. Font names stay as they are.",
 ];
 
 const ES: [&str; N] = [
@@ -484,11 +484,11 @@ const ES: [&str; N] = [
     "Estilos", "Peso", "Cursiva", "Archivo", "Glifos", "Origen", "Sí", "No", "CASCADA", "{n} familias · {m} estilos",
     "General", "Apariencia", "Biblioteca", "Idioma", "Texto de muestra", "Usar el texto que se muestra ahora", "Tamaño de muestra", "Lista de fuentes",
     "Mostrar cuántos estilos tiene cada familia", "Avisar cuando una fuente no incluye las letras escritas", "Panel de detalles",
-    "Mostrar el panel de detalles", "Mostrar el texto en varios tamaños", "El texto y el tamaño se usan cada vez que se abre FontCraft.",
+    "Mostrar el panel de detalles", "Mostrar el texto en varios tamaños", "El texto y el tamaño se usan cada vez que se abre YA! Font.",
     "Tema", "Igual que el sistema", "Claro", "Oscuro", "Tema", "Espaciado de filas", "Compacto", "Normal", "Amplio",
     "Mostrar fuentes de", "Fuentes del sistema", "Fuentes para todos en este equipo", "Tus fuentes", "1 familia", "{n} familias",
-    "Buscar fuentes nuevas ahora", "Borrar favoritas ({n})", "FontCraft solo lee tus fuentes. Nunca las mueve, cambia ni elimina.",
-    "El veloz murciélago hindú comía feliz cardillo y kiwi", "Cambia las palabras de FontCraft. Los nombres de las fuentes no cambian.",
+    "Buscar fuentes nuevas ahora", "Borrar favoritas ({n})", "YA! Font solo lee tus fuentes. Nunca las mueve, cambia ni elimina.",
+    "El veloz murciélago hindú comía feliz cardillo y kiwi", "Cambia las palabras de YA! Font. Los nombres de las fuentes no cambian.",
 ];
 
 const FR: [&str; N] = [
@@ -498,11 +498,11 @@ const FR: [&str; N] = [
     "Styles", "Graisse", "Italique", "Fichier", "Glyphes", "Source", "Oui", "Non", "CASCADE", "{n} familles · {m} styles",
     "Général", "Apparence", "Bibliothèque", "Langue", "Texte d'aperçu", "Utiliser le texte affiché", "Taille d'aperçu", "Liste des polices",
     "Afficher le nombre de styles de chaque famille", "Signaler quand une police n'inclut pas les lettres tapées", "Panneau de détails",
-    "Afficher le panneau de détails", "Afficher le texte en plusieurs tailles", "Le texte et la taille sont utilisés à chaque ouverture de FontCraft.",
+    "Afficher le panneau de détails", "Afficher le texte en plusieurs tailles", "Le texte et la taille sont utilisés à chaque ouverture de YA! Font.",
     "Thème", "Comme le système", "Clair", "Sombre", "Couleur d'accent", "Espacement des lignes", "Compact", "Normal", "Aéré",
     "Afficher les polices de", "Polices du système", "Polices pour tous sur cet ordinateur", "Vos polices", "1 famille", "{n} familles",
-    "Rechercher de nouvelles polices", "Effacer les favoris ({n})", "FontCraft ne fait que lire vos polices. Il ne les déplace, modifie ni supprime jamais.",
-    "Portez ce vieux whisky au juge blond qui fume", "Change les mots de FontCraft. Les noms des polices restent tels quels.",
+    "Rechercher de nouvelles polices", "Effacer les favoris ({n})", "YA! Font ne fait que lire vos polices. Il ne les déplace, modifie ni supprime jamais.",
+    "Portez ce vieux whisky au juge blond qui fume", "Change les mots de YA! Font. Les noms des polices restent tels quels.",
 ];
 
 const DE: [&str; N] = [
@@ -512,11 +512,11 @@ const DE: [&str; N] = [
     "Schnitte", "Stärke", "Kursiv", "Datei", "Glyphen", "Quelle", "Ja", "Nein", "WASSERFALL", "{n} Familien · {m} Schnitte",
     "Allgemein", "Darstellung", "Mediathek", "Sprache", "Vorschautext", "Aktuell angezeigten Text verwenden", "Vorschaugröße", "Schriftliste",
     "Anzahl der Schnitte je Familie anzeigen", "Hinweis, wenn eine Schrift die Zeichen nicht enthält", "Detailbereich",
-    "Detailbereich anzeigen", "Text in mehreren Größen anzeigen", "Text und Größe gelten bei jedem Start von FontCraft.",
+    "Detailbereich anzeigen", "Text in mehreren Größen anzeigen", "Text und Größe gelten bei jedem Start von YA! Font.",
     "Design", "Wie System", "Hell", "Dunkel", "Akzentfarbe", "Zeilenabstand", "Kompakt", "Normal", "Großzügig",
     "Schriften anzeigen aus", "Systemschriften", "Schriften für alle auf diesem Computer", "Deine Schriften", "1 Familie", "{n} Familien",
-    "Jetzt nach neuen Schriften suchen", "Favoriten löschen ({n})", "FontCraft liest deine Schriften nur. Es verschiebt, ändert oder löscht sie nie.",
-    "Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich", "Ändert die Wörter in FontCraft. Schriftnamen bleiben unverändert.",
+    "Jetzt nach neuen Schriften suchen", "Favoriten löschen ({n})", "YA! Font liest deine Schriften nur. Es verschiebt, ändert oder löscht sie nie.",
+    "Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich", "Ändert die Wörter in YA! Font. Schriftnamen bleiben unverändert.",
 ];
 
 const IT: [&str; N] = [
@@ -526,11 +526,11 @@ const IT: [&str; N] = [
     "Stili", "Peso", "Corsivo", "File", "Glifi", "Origine", "Sì", "No", "CASCATA", "{n} famiglie · {m} stili",
     "Generali", "Aspetto", "Libreria", "Lingua", "Testo di anteprima", "Usa il testo mostrato ora", "Dimensione anteprima", "Elenco font",
     "Mostra quanti stili ha ogni famiglia", "Avvisa quando un font non include le lettere scritte", "Pannello dettagli",
-    "Mostra il pannello dettagli", "Mostra il testo in più dimensioni", "Testo e dimensione vengono usati a ogni apertura di FontCraft.",
+    "Mostra il pannello dettagli", "Mostra il testo in più dimensioni", "Testo e dimensione vengono usati a ogni apertura di YA! Font.",
     "Tema", "Come il sistema", "Chiaro", "Scuro", "Colore di accento", "Spaziatura righe", "Compatta", "Normale", "Ampia",
     "Mostra font da", "Font di sistema", "Font per tutti su questo computer", "I tuoi font", "1 famiglia", "{n} famiglie",
-    "Cerca nuovi font ora", "Cancella preferiti ({n})", "FontCraft legge soltanto i tuoi font. Non li sposta, modifica o elimina mai.",
-    "Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!", "Cambia le parole di FontCraft. I nomi dei font restano invariati.",
+    "Cerca nuovi font ora", "Cancella preferiti ({n})", "YA! Font legge soltanto i tuoi font. Non li sposta, modifica o elimina mai.",
+    "Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!", "Cambia le parole di YA! Font. I nomi dei font restano invariati.",
 ];
 
 const PT: [&str; N] = [
@@ -540,11 +540,11 @@ const PT: [&str; N] = [
     "Estilos", "Peso", "Itálico", "Arquivo", "Glifos", "Origem", "Sim", "Não", "CASCATA", "{n} famílias · {m} estilos",
     "Geral", "Aparência", "Biblioteca", "Idioma", "Texto de amostra", "Usar o texto exibido agora", "Tamanho da amostra", "Lista de fontes",
     "Mostrar quantos estilos cada família tem", "Avisar quando uma fonte não inclui as letras digitadas", "Painel de detalhes",
-    "Mostrar o painel de detalhes", "Mostrar o texto em vários tamanhos", "O texto e o tamanho são usados sempre que o FontCraft abre.",
+    "Mostrar o painel de detalhes", "Mostrar o texto em vários tamanhos", "O texto e o tamanho são usados sempre que o YA! Font abre.",
     "Tema", "Igual ao sistema", "Claro", "Escuro", "Cor de destaque", "Espaçamento das linhas", "Compacto", "Normal", "Amplo",
     "Mostrar fontes de", "Fontes do sistema", "Fontes para todos neste computador", "Suas fontes", "1 família", "{n} famílias",
-    "Procurar novas fontes agora", "Limpar favoritas ({n})", "O FontCraft apenas lê suas fontes. Nunca as move, altera ou apaga.",
-    "Um pequeno jabuti xereta viu dez cegonhas felizes", "Muda as palavras do FontCraft. Os nomes das fontes continuam iguais.",
+    "Procurar novas fontes agora", "Limpar favoritas ({n})", "O YA! Font apenas lê suas fontes. Nunca as move, altera ou apaga.",
+    "Um pequeno jabuti xereta viu dez cegonhas felizes", "Muda as palavras do YA! Font. Os nomes das fontes continuam iguais.",
 ];
 
 const NL: [&str; N] = [
@@ -554,11 +554,11 @@ const NL: [&str; N] = [
     "Stijlen", "Gewicht", "Cursief", "Bestand", "Glyphs", "Bron", "Ja", "Nee", "WATERVAL", "{n} families · {m} stijlen",
     "Algemeen", "Weergave", "Bibliotheek", "Taal", "Voorbeeldtekst", "Huidige tekst gebruiken", "Voorbeeldgrootte", "Lettertypelijst",
     "Toon hoeveel stijlen elke familie heeft", "Meld wanneer een lettertype de getypte letters mist", "Detailpaneel",
-    "Toon het detailpaneel", "Toon de tekst in meerdere groottes", "Tekst en grootte worden gebruikt telkens als FontCraft opent.",
+    "Toon het detailpaneel", "Toon de tekst in meerdere groottes", "Tekst en grootte worden gebruikt telkens als YA! Font opent.",
     "Thema", "Zoals systeem", "Licht", "Donker", "Accentkleur", "Regelafstand", "Compact", "Normaal", "Ruim",
     "Toon lettertypen uit", "Systeemlettertypen", "Lettertypen voor iedereen op deze computer", "Jouw lettertypen", "1 familie", "{n} families",
-    "Nu zoeken naar nieuwe lettertypen", "Favorieten wissen ({n})", "FontCraft leest je lettertypen alleen. Het verplaatst, wijzigt of verwijdert ze nooit.",
-    "Pa's wijze lynx bezag vroom het fikse aquaduct", "Verandert de woorden in FontCraft. Namen van lettertypen blijven hetzelfde.",
+    "Nu zoeken naar nieuwe lettertypen", "Favorieten wissen ({n})", "YA! Font leest je lettertypen alleen. Het verplaatst, wijzigt of verwijdert ze nooit.",
+    "Pa's wijze lynx bezag vroom het fikse aquaduct", "Verandert de woorden in YA! Font. Namen van lettertypen blijven hetzelfde.",
 ];
 
 const SV: [&str; N] = [
@@ -568,11 +568,11 @@ const SV: [&str; N] = [
     "Stilar", "Vikt", "Kursiv", "Fil", "Glyfer", "Källa", "Ja", "Nej", "VATTENFALL", "{n} familjer · {m} stilar",
     "Allmänt", "Utseende", "Bibliotek", "Språk", "Förhandsvisningstext", "Använd texten som visas nu", "Förhandsvisningsstorlek", "Typsnittslista",
     "Visa hur många stilar varje familj har", "Säg till när ett typsnitt saknar de skrivna tecknen", "Detaljpanel",
-    "Visa detaljpanelen", "Visa texten i flera storlekar", "Text och storlek används varje gång FontCraft öppnas.",
+    "Visa detaljpanelen", "Visa texten i flera storlekar", "Text och storlek används varje gång YA! Font öppnas.",
     "Tema", "Som systemet", "Ljust", "Mörkt", "Accentfärg", "Radavstånd", "Kompakt", "Normal", "Luftig",
     "Visa typsnitt från", "Systemtypsnitt", "Typsnitt för alla på datorn", "Dina typsnitt", "1 familj", "{n} familjer",
-    "Leta efter nya typsnitt nu", "Rensa favoriter ({n})", "FontCraft läser bara dina typsnitt. Det flyttar, ändrar eller raderar dem aldrig.",
-    "Flygande bäckasiner söka hwila på mjuka tuvor", "Ändrar orden i FontCraft. Typsnittsnamn förblir som de är.",
+    "Leta efter nya typsnitt nu", "Rensa favoriter ({n})", "YA! Font läser bara dina typsnitt. Det flyttar, ändrar eller raderar dem aldrig.",
+    "Flygande bäckasiner söka hwila på mjuka tuvor", "Ändrar orden i YA! Font. Typsnittsnamn förblir som de är.",
 ];
 
 const DA: [&str; N] = [
@@ -582,11 +582,11 @@ const DA: [&str; N] = [
     "Stile", "Vægt", "Kursiv", "Fil", "Glyffer", "Kilde", "Ja", "Nej", "VANDFALD", "{n} familier · {m} stile",
     "Generelt", "Udseende", "Bibliotek", "Sprog", "Eksempeltekst", "Brug den viste tekst", "Eksempelstørrelse", "Skrifttypeliste",
     "Vis hvor mange stile hver familie har", "Sig til, når en skrifttype mangler de skrevne bogstaver", "Detaljepanel",
-    "Vis detaljepanelet", "Vis teksten i flere størrelser", "Tekst og størrelse bruges hver gang FontCraft åbner.",
+    "Vis detaljepanelet", "Vis teksten i flere størrelser", "Tekst og størrelse bruges hver gang YA! Font åbner.",
     "Tema", "Som systemet", "Lys", "Mørk", "Accentfarve", "Linjeafstand", "Kompakt", "Normal", "Luftig",
     "Vis skrifttyper fra", "Systemskrifttyper", "Skrifttyper for alle på computeren", "Dine skrifttyper", "1 familie", "{n} familier",
-    "Søg efter nye skrifttyper nu", "Ryd favoritter ({n})", "FontCraft læser kun dine skrifttyper. Den flytter, ændrer eller sletter dem aldrig.",
-    "Høj bly gom vandt fræk sexquiz på wc", "Ændrer ordene i FontCraft. Skrifttypernes navne forbliver de samme.",
+    "Søg efter nye skrifttyper nu", "Ryd favoritter ({n})", "YA! Font læser kun dine skrifttyper. Den flytter, ændrer eller sletter dem aldrig.",
+    "Høj bly gom vandt fræk sexquiz på wc", "Ændrer ordene i YA! Font. Skrifttypernes navne forbliver de samme.",
 ];
 
 const NB: [&str; N] = [
@@ -596,11 +596,11 @@ const NB: [&str; N] = [
     "Stiler", "Vekt", "Kursiv", "Fil", "Glyfer", "Kilde", "Ja", "Nei", "FOSS", "{n} familier · {m} stiler",
     "Generelt", "Utseende", "Bibliotek", "Språk", "Forhåndsvisningstekst", "Bruk teksten som vises nå", "Forhåndsvisningsstørrelse", "Skriftliste",
     "Vis hvor mange stiler hver familie har", "Si fra når en skrift mangler bokstavene som er skrevet", "Detaljpanel",
-    "Vis detaljpanelet", "Vis teksten i flere størrelser", "Tekst og størrelse brukes hver gang FontCraft åpnes.",
+    "Vis detaljpanelet", "Vis teksten i flere størrelser", "Tekst og størrelse brukes hver gang YA! Font åpnes.",
     "Tema", "Som systemet", "Lys", "Mørk", "Aksentfarge", "Linjeavstand", "Kompakt", "Normal", "Luftig",
     "Vis skrifter fra", "Systemskrifter", "Skrifter for alle på denne maskinen", "Dine skrifter", "1 familie", "{n} familier",
-    "Se etter nye skrifter nå", "Tøm favoritter ({n})", "FontCraft leser bare skriftene dine. Den flytter, endrer eller sletter dem aldri.",
-    "Vår sære Zulu fra badeøya spilte jo whist og quickstep i min taxi", "Endrer ordene i FontCraft. Skriftnavn forblir som de er.",
+    "Se etter nye skrifter nå", "Tøm favoritter ({n})", "YA! Font leser bare skriftene dine. Den flytter, endrer eller sletter dem aldri.",
+    "Vår sære Zulu fra badeøya spilte jo whist og quickstep i min taxi", "Endrer ordene i YA! Font. Skriftnavn forblir som de er.",
 ];
 
 const FI: [&str; N] = [
@@ -610,11 +610,11 @@ const FI: [&str; N] = [
     "Tyylit", "Paino", "Kursiivi", "Tiedosto", "Merkit", "Lähde", "Kyllä", "Ei", "VESIPUTOUS", "{n} perhettä · {m} tyyliä",
     "Yleiset", "Ulkoasu", "Kirjasto", "Kieli", "Esikatseluteksti", "Käytä nyt näkyvää tekstiä", "Esikatselukoko", "Fonttiluettelo",
     "Näytä kunkin perheen tyylien määrä", "Kerro, jos fontista puuttuu kirjoitettuja kirjaimia", "Tietopaneeli",
-    "Näytä tietopaneeli", "Näytä teksti useassa koossa", "Tekstiä ja kokoa käytetään aina, kun FontCraft avataan.",
+    "Näytä tietopaneeli", "Näytä teksti useassa koossa", "Tekstiä ja kokoa käytetään aina, kun YA! Font avataan.",
     "Teema", "Kuten järjestelmä", "Vaalea", "Tumma", "Korostusväri", "Rivitys", "Tiivis", "Normaali", "Väljä",
     "Näytä fontit sijainnista", "Järjestelmän fontit", "Kaikkien käyttäjien fontit", "Omat fonttisi", "1 perhe", "{n} perhettä",
-    "Etsi uusia fontteja nyt", "Tyhjennä suosikit ({n})", "FontCraft vain lukee fonttejasi. Se ei koskaan siirrä, muuta tai poista niitä.",
-    "Törkylempijävongahdus", "Vaihtaa FontCraftin sanat. Fonttien nimet pysyvät ennallaan.",
+    "Etsi uusia fontteja nyt", "Tyhjennä suosikit ({n})", "YA! Font vain lukee fonttejasi. Se ei koskaan siirrä, muuta tai poista niitä.",
+    "Törkylempijävongahdus", "Vaihtaa YA! Fontin sanat. Fonttien nimet pysyvät ennallaan.",
 ];
 
 const PL: [&str; N] = [
@@ -624,11 +624,11 @@ const PL: [&str; N] = [
     "Style", "Grubość", "Kursywa", "Plik", "Glify", "Źródło", "Tak", "Nie", "KASKADA", "Rodziny: {n} · style: {m}",
     "Ogólne", "Wygląd", "Biblioteka", "Język", "Tekst podglądu", "Użyj obecnie wyświetlanego tekstu", "Rozmiar podglądu", "Lista czcionek",
     "Pokazuj liczbę stylów w każdej rodzinie", "Informuj, gdy czcionka nie zawiera wpisanych liter", "Panel szczegółów",
-    "Pokazuj panel szczegółów", "Pokazuj tekst w kilku rozmiarach", "Tekst i rozmiar są używane przy każdym uruchomieniu FontCraft.",
+    "Pokazuj panel szczegółów", "Pokazuj tekst w kilku rozmiarach", "Tekst i rozmiar są używane przy każdym uruchomieniu YA! Font.",
     "Motyw", "Jak w systemie", "Jasny", "Ciemny", "Kolor akcentu", "Odstęp wierszy", "Zwarty", "Zwykły", "Luźny",
     "Pokazuj czcionki z", "Czcionki systemowe", "Czcionki dla wszystkich na tym komputerze", "Twoje czcionki", "1 rodzina", "Rodziny: {n}",
-    "Szukaj nowych czcionek teraz", "Wyczyść ulubione ({n})", "FontCraft tylko odczytuje czcionki. Nigdy ich nie przenosi, nie zmienia ani nie usuwa.",
-    "Pchnąć w tę łódź jeża lub ośm skrzyń fig", "Zmienia słowa w FontCraft. Nazwy czcionek pozostają bez zmian.",
+    "Szukaj nowych czcionek teraz", "Wyczyść ulubione ({n})", "YA! Font tylko odczytuje czcionki. Nigdy ich nie przenosi, nie zmienia ani nie usuwa.",
+    "Pchnąć w tę łódź jeża lub ośm skrzyń fig", "Zmienia słowa w YA! Font. Nazwy czcionek pozostają bez zmian.",
 ];
 
 const CS: [&str; N] = [
@@ -638,11 +638,11 @@ const CS: [&str; N] = [
     "Řezy", "Tloušťka", "Kurzíva", "Soubor", "Glyfy", "Zdroj", "Ano", "Ne", "VODOPÁD", "Rodiny: {n} · řezy: {m}",
     "Obecné", "Vzhled", "Knihovna", "Jazyk", "Text náhledu", "Použít právě zobrazený text", "Velikost náhledu", "Seznam písem",
     "Zobrazovat počet řezů v každé rodině", "Upozornit, když písmo neobsahuje napsaná písmena", "Panel podrobností",
-    "Zobrazovat panel podrobností", "Zobrazovat text v několika velikostech", "Text a velikost se použijí při každém spuštění FontCraft.",
+    "Zobrazovat panel podrobností", "Zobrazovat text v několika velikostech", "Text a velikost se použijí při každém spuštění YA! Font.",
     "Motiv", "Podle systému", "Světlý", "Tmavý", "Barva zvýraznění", "Řádkování", "Kompaktní", "Běžné", "Vzdušné",
     "Zobrazovat písma z", "Systémová písma", "Písma pro všechny na tomto počítači", "Vaše písma", "1 rodina", "Rodiny: {n}",
-    "Hledat nová písma", "Vymazat oblíbená ({n})", "FontCraft vaše písma jen čte. Nikdy je nepřesouvá, nemění ani nemaže.",
-    "Příliš žluťoučký kůň úpěl ďábelské ódy", "Mění slova ve FontCraft. Názvy písem zůstávají stejné.",
+    "Hledat nová písma", "Vymazat oblíbená ({n})", "YA! Font vaše písma jen čte. Nikdy je nepřesouvá, nemění ani nemaže.",
+    "Příliš žluťoučký kůň úpěl ďábelské ódy", "Mění slova ve YA! Font. Názvy písem zůstávají stejné.",
 ];
 
 const TR: [&str; N] = [
@@ -652,11 +652,11 @@ const TR: [&str; N] = [
     "Stiller", "Kalınlık", "İtalik", "Dosya", "Glifler", "Kaynak", "Evet", "Hayır", "ŞELALE", "{n} aile · {m} stil",
     "Genel", "Görünüm", "Arşiv", "Dil", "Önizleme metni", "Şu an gösterilen metni kullan", "Önizleme boyutu", "Yazı tipi listesi",
     "Her ailenin kaç stili olduğunu göster", "Yazı tipi yazılan harfleri içermediğinde belirt", "Ayrıntı paneli",
-    "Ayrıntı panelini göster", "Metni birkaç boyutta göster", "Metin ve boyut FontCraft her açıldığında kullanılır.",
+    "Ayrıntı panelini göster", "Metni birkaç boyutta göster", "Metin ve boyut YA! Font her açıldığında kullanılır.",
     "Tema", "Sisteme uy", "Açık", "Koyu", "Vurgu rengi", "Satır aralığı", "Sıkı", "Normal", "Geniş",
     "Yazı tiplerini göster", "Sistem yazı tipleri", "Bu bilgisayardaki herkesin yazı tipleri", "Senin yazı tiplerin", "1 aile", "{n} aile",
-    "Şimdi yeni yazı tipi ara", "Favorileri temizle ({n})", "FontCraft yazı tiplerini yalnızca okur. Onları asla taşımaz, değiştirmez veya silmez.",
-    "Pijamalı hasta yağız şoföre çabucak güvendi", "FontCraft'taki sözcükleri değiştirir. Yazı tipi adları aynı kalır.",
+    "Şimdi yeni yazı tipi ara", "Favorileri temizle ({n})", "YA! Font yazı tiplerini yalnızca okur. Onları asla taşımaz, değiştirmez veya silmez.",
+    "Pijamalı hasta yağız şoföre çabucak güvendi", "YA! Font'taki sözcükleri değiştirir. Yazı tipi adları aynı kalır.",
 ];
 
 const RO: [&str; N] = [
@@ -666,11 +666,11 @@ const RO: [&str; N] = [
     "Stiluri", "Grosime", "Cursiv", "Fișier", "Glife", "Sursă", "Da", "Nu", "CASCADĂ", "{n} familii · {m} stiluri",
     "General", "Aspect", "Bibliotecă", "Limbă", "Text de previzualizare", "Folosește textul afișat acum", "Mărime previzualizare", "Listă de fonturi",
     "Arată câte stiluri are fiecare familie", "Spune când un font nu include literele scrise", "Panou de detalii",
-    "Arată panoul de detalii", "Arată textul în mai multe mărimi", "Textul și mărimea se folosesc la fiecare deschidere FontCraft.",
+    "Arată panoul de detalii", "Arată textul în mai multe mărimi", "Textul și mărimea se folosesc la fiecare deschidere YA! Font.",
     "Temă", "Ca sistemul", "Luminos", "Întunecat", "Culoare de accent", "Spațiere rânduri", "Compactă", "Normală", "Largă",
     "Arată fonturi din", "Fonturi de sistem", "Fonturi pentru toți pe acest computer", "Fonturile tale", "1 familie", "{n} familii",
-    "Caută fonturi noi acum", "Golește favoritele ({n})", "FontCraft doar citește fonturile. Nu le mută, nu le schimbă și nu le șterge niciodată.",
-    "Fumegând hipnotic sașiul azvârle mreje în bălți", "Schimbă cuvintele din FontCraft. Numele fonturilor rămân la fel.",
+    "Caută fonturi noi acum", "Golește favoritele ({n})", "YA! Font doar citește fonturile. Nu le mută, nu le schimbă și nu le șterge niciodată.",
+    "Fumegând hipnotic sașiul azvârle mreje în bălți", "Schimbă cuvintele din YA! Font. Numele fonturilor rămân la fel.",
 ];
 
 const HU: [&str; N] = [
@@ -680,11 +680,11 @@ const HU: [&str; N] = [
     "Stílusok", "Vastagság", "Dőlt", "Fájl", "Jelek", "Forrás", "Igen", "Nem", "VÍZESÉS", "{n} család · {m} stílus",
     "Általános", "Megjelenés", "Könyvtár", "Nyelv", "Előnézeti szöveg", "A most látható szöveg használata", "Előnézeti méret", "Betűtípuslista",
     "Mutassa, hány stílusa van egy családnak", "Jelezze, ha egy betűtípusból hiányoznak a beírt betűk", "Részletek panel",
-    "Részletek panel megjelenítése", "Szöveg több méretben", "A szöveg és a méret a FontCraft minden indításakor érvényes.",
+    "Részletek panel megjelenítése", "Szöveg több méretben", "A szöveg és a méret a YA! Font minden indításakor érvényes.",
     "Téma", "Rendszer szerint", "Világos", "Sötét", "Kiemelőszín", "Sortávolság", "Szoros", "Normál", "Tágas",
     "Betűtípusok innen", "Rendszer-betűtípusok", "Mindenki betűtípusai ezen a gépen", "Saját betűtípusaid", "1 család", "{n} család",
-    "Új betűtípusok keresése most", "Kedvencek törlése ({n})", "A FontCraft csak olvassa a betűtípusokat. Soha nem helyezi át, módosítja vagy törli őket.",
-    "Árvíztűrő tükörfúrógép", "Megváltoztatja a FontCraft szavait. A betűtípusnevek változatlanok maradnak.",
+    "Új betűtípusok keresése most", "Kedvencek törlése ({n})", "A YA! Font csak olvassa a betűtípusokat. Soha nem helyezi át, módosítja vagy törli őket.",
+    "Árvíztűrő tükörfúrógép", "Megváltoztatja a YA! Font szavait. A betűtípusnevek változatlanok maradnak.",
 ];
 
 const EL: [&str; N] = [
@@ -694,11 +694,11 @@ const EL: [&str; N] = [
     "Στυλ", "Βάρος", "Πλάγια", "Αρχείο", "Γλύφοι", "Πηγή", "Ναι", "Όχι", "ΚΑΤΑΡΡΑΚΤΗΣ", "{n} οικογένειες · {m} στυλ",
     "Γενικά", "Εμφάνιση", "Βιβλιοθήκη", "Γλώσσα", "Κείμενο προεπισκόπησης", "Χρήση του κειμένου που φαίνεται", "Μέγεθος προεπισκόπησης", "Λίστα γραμματοσειρών",
     "Εμφάνιση πλήθους στυλ κάθε οικογένειας", "Ειδοποίηση όταν λείπουν γράμματα", "Πλαίσιο λεπτομερειών",
-    "Εμφάνιση πλαισίου λεπτομερειών", "Κείμενο σε πολλά μεγέθη", "Το κείμενο και το μέγεθος χρησιμοποιούνται σε κάθε άνοιγμα του FontCraft.",
+    "Εμφάνιση πλαισίου λεπτομερειών", "Κείμενο σε πολλά μεγέθη", "Το κείμενο και το μέγεθος χρησιμοποιούνται σε κάθε άνοιγμα του YA! Font.",
     "Θέμα", "Όπως το σύστημα", "Φωτεινό", "Σκοτεινό", "Χρώμα έμφασης", "Απόσταση γραμμών", "Πυκνή", "Κανονική", "Αραιή",
     "Γραμματοσειρές από", "Γραμματοσειρές συστήματος", "Γραμματοσειρές για όλους στον υπολογιστή", "Οι γραμματοσειρές σας", "1 οικογένεια", "{n} οικογένειες",
-    "Αναζήτηση νέων γραμματοσειρών", "Εκκαθάριση αγαπημένων ({n})", "Το FontCraft μόνο διαβάζει τις γραμματοσειρές. Ποτέ δεν τις μετακινεί, αλλάζει ή διαγράφει.",
-    "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία", "Αλλάζει τις λέξεις του FontCraft. Τα ονόματα γραμματοσειρών μένουν ίδια.",
+    "Αναζήτηση νέων γραμματοσειρών", "Εκκαθάριση αγαπημένων ({n})", "Το YA! Font μόνο διαβάζει τις γραμματοσειρές. Ποτέ δεν τις μετακινεί, αλλάζει ή διαγράφει.",
+    "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία", "Αλλάζει τις λέξεις του YA! Font. Τα ονόματα γραμματοσειρών μένουν ίδια.",
 ];
 
 const RU: [&str; N] = [
@@ -708,11 +708,11 @@ const RU: [&str; N] = [
     "Начертания", "Насыщенность", "Курсив", "Файл", "Глифы", "Источник", "Да", "Нет", "КАСКАД", "Семейств: {n} · начертаний: {m}",
     "Основные", "Оформление", "Медиатека", "Язык", "Текст для просмотра", "Использовать текущий текст", "Размер просмотра", "Список шрифтов",
     "Показывать число начертаний в семействе", "Сообщать, если в шрифте нет введённых символов", "Панель сведений",
-    "Показывать панель сведений", "Показывать текст в разных размерах", "Текст и размер используются при каждом запуске FontCraft.",
+    "Показывать панель сведений", "Показывать текст в разных размерах", "Текст и размер используются при каждом запуске YA! Font.",
     "Тема", "Как в системе", "Светлая", "Тёмная", "Цвет акцента", "Интервал строк", "Плотный", "Обычный", "Свободный",
     "Показывать шрифты из", "Системные шрифты", "Шрифты для всех на компьютере", "Ваши шрифты", "1 семейство", "Семейств: {n}",
-    "Найти новые шрифты", "Очистить избранное ({n})", "FontCraft только читает шрифты. Он никогда не перемещает, не меняет и не удаляет их.",
-    "Съешь же ещё этих мягких французских булок, да выпей чаю", "Меняет язык FontCraft. Названия шрифтов не меняются.",
+    "Найти новые шрифты", "Очистить избранное ({n})", "YA! Font только читает шрифты. Он никогда не перемещает, не меняет и не удаляет их.",
+    "Съешь же ещё этих мягких французских булок, да выпей чаю", "Меняет язык YA! Font. Названия шрифтов не меняются.",
 ];
 
 const UK: [&str; N] = [
@@ -722,11 +722,11 @@ const UK: [&str; N] = [
     "Накреслення", "Товщина", "Курсив", "Файл", "Гліфи", "Джерело", "Так", "Ні", "КАСКАД", "Родин: {n} · накреслень: {m}",
     "Загальні", "Вигляд", "Бібліотека", "Мова", "Текст для перегляду", "Використати поточний текст", "Розмір перегляду", "Список шрифтів",
     "Показувати кількість накреслень у родині", "Повідомляти, якщо у шрифті немає введених літер", "Панель відомостей",
-    "Показувати панель відомостей", "Показувати текст у кількох розмірах", "Текст і розмір використовуються під час кожного запуску FontCraft.",
+    "Показувати панель відомостей", "Показувати текст у кількох розмірах", "Текст і розмір використовуються під час кожного запуску YA! Font.",
     "Тема", "Як у системі", "Світла", "Темна", "Колір акценту", "Відстань між рядками", "Щільна", "Звичайна", "Простора",
     "Показувати шрифти з", "Системні шрифти", "Шрифти для всіх на комп'ютері", "Ваші шрифти", "1 родина", "Родин: {n}",
-    "Знайти нові шрифти", "Очистити вибране ({n})", "FontCraft лише читає шрифти. Він ніколи не переміщує, не змінює й не видаляє їх.",
-    "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!", "Змінює мову FontCraft. Назви шрифтів не змінюються.",
+    "Знайти нові шрифти", "Очистити вибране ({n})", "YA! Font лише читає шрифти. Він ніколи не переміщує, не змінює й не видаляє їх.",
+    "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!", "Змінює мову YA! Font. Назви шрифтів не змінюються.",
 ];
 
 const ID: [&str; N] = [
@@ -736,11 +736,11 @@ const ID: [&str; N] = [
     "Gaya", "Ketebalan", "Miring", "Berkas", "Glif", "Sumber", "Ya", "Tidak", "AIR TERJUN", "{n} keluarga · {m} gaya",
     "Umum", "Tampilan", "Pustaka", "Bahasa", "Teks pratinjau", "Pakai teks yang tampil sekarang", "Ukuran pratinjau", "Daftar font",
     "Tampilkan jumlah gaya tiap keluarga", "Beri tahu jika font tidak memuat huruf yang diketik", "Panel detail",
-    "Tampilkan panel detail", "Tampilkan teks dalam beberapa ukuran", "Teks dan ukuran dipakai setiap kali FontCraft dibuka.",
+    "Tampilkan panel detail", "Tampilkan teks dalam beberapa ukuran", "Teks dan ukuran dipakai setiap kali YA! Font dibuka.",
     "Tema", "Ikuti sistem", "Terang", "Gelap", "Warna aksen", "Jarak baris", "Rapat", "Biasa", "Lega",
     "Tampilkan font dari", "Font sistem", "Font untuk semua orang di komputer ini", "Font Anda", "1 keluarga", "{n} keluarga",
-    "Cari font baru sekarang", "Hapus favorit ({n})", "FontCraft hanya membaca font Anda. Tidak pernah memindahkan, mengubah, atau menghapusnya.",
-    "Muharjo seorang xenofobia universal yang takut pada warga jazirah, contohnya Qatar", "Mengubah kata-kata di FontCraft. Nama font tetap sama.",
+    "Cari font baru sekarang", "Hapus favorit ({n})", "YA! Font hanya membaca font Anda. Tidak pernah memindahkan, mengubah, atau menghapusnya.",
+    "Muharjo seorang xenofobia universal yang takut pada warga jazirah, contohnya Qatar", "Mengubah kata-kata di YA! Font. Nama font tetap sama.",
 ];
 
 const VI: [&str; N] = [
@@ -750,11 +750,11 @@ const VI: [&str; N] = [
     "Kiểu", "Độ đậm", "Nghiêng", "Tệp", "Glyph", "Nguồn", "Có", "Không", "THÁC CHỮ", "{n} họ · {m} kiểu",
     "Chung", "Giao diện", "Thư viện", "Ngôn ngữ", "Chữ xem trước", "Dùng chữ đang hiển thị", "Cỡ xem trước", "Danh sách phông",
     "Hiện số kiểu của mỗi họ", "Báo khi phông thiếu chữ đã nhập", "Bảng chi tiết",
-    "Hiện bảng chi tiết", "Hiện chữ ở nhiều cỡ", "Chữ và cỡ được dùng mỗi khi mở FontCraft.",
+    "Hiện bảng chi tiết", "Hiện chữ ở nhiều cỡ", "Chữ và cỡ được dùng mỗi khi mở YA! Font.",
     "Chủ đề", "Theo hệ thống", "Sáng", "Tối", "Màu nhấn", "Khoảng cách dòng", "Gọn", "Thường", "Rộng",
     "Hiện phông từ", "Phông hệ thống", "Phông cho mọi người trên máy", "Phông của bạn", "1 họ", "{n} họ",
-    "Tìm phông mới ngay", "Xoá yêu thích ({n})", "FontCraft chỉ đọc phông của bạn. Không bao giờ di chuyển, sửa hay xoá chúng.",
-    "Thủy thủ ở Hà Nội vừa học tiếng Việt", "Đổi ngôn ngữ của FontCraft. Tên phông giữ nguyên.",
+    "Tìm phông mới ngay", "Xoá yêu thích ({n})", "YA! Font chỉ đọc phông của bạn. Không bao giờ di chuyển, sửa hay xoá chúng.",
+    "Thủy thủ ở Hà Nội vừa học tiếng Việt", "Đổi ngôn ngữ của YA! Font. Tên phông giữ nguyên.",
 ];
 
 const ZH_HANS: [&str; N] = [
@@ -764,11 +764,11 @@ const ZH_HANS: [&str; N] = [
     "样式", "字重", "斜体", "文件", "字形数", "来源", "是", "否", "字号瀑布", "{n} 个字族 · {m} 种样式",
     "通用", "外观", "字体库", "语言", "预览文字", "使用当前显示的文字", "预览字号", "字体列表",
     "显示每个字族的样式数量", "字体缺少所输入字符时提示", "详情面板",
-    "显示详情面板", "以多种字号显示文字", "每次打开 FontCraft 时使用此文字和字号。",
+    "显示详情面板", "以多种字号显示文字", "每次打开 YA! Font 时使用此文字和字号。",
     "主题", "跟随系统", "浅色", "深色", "强调色", "行间距", "紧凑", "标准", "宽松",
     "显示以下位置的字体", "系统字体", "本机所有用户的字体", "你的字体", "1 个字族", "{n} 个字族",
-    "立即查找新字体", "清除收藏（{n}）", "FontCraft 只读取你的字体，从不移动、修改或删除它们。",
-    "天地玄黄，宇宙洪荒。The quick brown fox", "更改 FontCraft 的界面语言。字体名称保持不变。",
+    "立即查找新字体", "清除收藏（{n}）", "YA! Font 只读取你的字体，从不移动、修改或删除它们。",
+    "天地玄黄，宇宙洪荒。The quick brown fox", "更改 YA! Font 的界面语言。字体名称保持不变。",
 ];
 
 const ZH_HANT: [&str; N] = [
@@ -778,11 +778,11 @@ const ZH_HANT: [&str; N] = [
     "樣式", "字重", "斜體", "檔案", "字符數", "來源", "是", "否", "字級瀑布", "{n} 個字族 · {m} 種樣式",
     "一般", "外觀", "字體庫", "語言", "預覽文字", "使用目前顯示的文字", "預覽字級", "字體列表",
     "顯示每個字族的樣式數量", "字體缺少輸入的字元時提示", "詳細資訊面板",
-    "顯示詳細資訊面板", "以多種字級顯示文字", "每次開啟 FontCraft 時使用此文字和字級。",
+    "顯示詳細資訊面板", "以多種字級顯示文字", "每次開啟 YA! Font 時使用此文字和字級。",
     "主題", "跟隨系統", "淺色", "深色", "強調色", "行距", "緊密", "標準", "寬鬆",
     "顯示以下位置的字體", "系統字體", "本機所有使用者的字體", "你的字體", "1 個字族", "{n} 個字族",
-    "立即尋找新字體", "清除收藏（{n}）", "FontCraft 只會讀取你的字體，從不移動、修改或刪除。",
-    "天地玄黃，宇宙洪荒。The quick brown fox", "變更 FontCraft 的介面語言。字體名稱維持不變。",
+    "立即尋找新字體", "清除收藏（{n}）", "YA! Font 只會讀取你的字體，從不移動、修改或刪除。",
+    "天地玄黃，宇宙洪荒。The quick brown fox", "變更 YA! Font 的介面語言。字體名稱維持不變。",
 ];
 
 const JA: [&str; N] = [
@@ -792,11 +792,11 @@ const JA: [&str; N] = [
     "スタイル", "ウェイト", "イタリック", "ファイル", "グリフ数", "場所", "はい", "いいえ", "ウォーターフォール", "{n} ファミリー · {m} スタイル",
     "一般", "外観", "ライブラリ", "言語", "プレビュー文字", "表示中の文字を使う", "プレビューサイズ", "フォント一覧",
     "各ファミリーのスタイル数を表示", "入力した文字がフォントにない場合に知らせる", "詳細パネル",
-    "詳細パネルを表示", "複数のサイズで文字を表示", "FontCraft を開くたびにこの文字とサイズを使います。",
+    "詳細パネルを表示", "複数のサイズで文字を表示", "YA! Font を開くたびにこの文字とサイズを使います。",
     "テーマ", "システムに合わせる", "ライト", "ダーク", "アクセントカラー", "行の間隔", "狭い", "標準", "広い",
     "表示するフォントの場所", "システムフォント", "このコンピュータの全員のフォント", "あなたのフォント", "1 ファミリー", "{n} ファミリー",
-    "新しいフォントを今すぐ探す", "お気に入りを消去（{n}）", "FontCraft はフォントを読み取るだけです。移動・変更・削除は一切しません。",
-    "いろはにほへと ちりぬるを", "FontCraft の表示言語を変更します。フォント名はそのままです。",
+    "新しいフォントを今すぐ探す", "お気に入りを消去（{n}）", "YA! Font はフォントを読み取るだけです。移動・変更・削除は一切しません。",
+    "いろはにほへと ちりぬるを", "YA! Font の表示言語を変更します。フォント名はそのままです。",
 ];
 
 const KO: [&str; N] = [
@@ -806,9 +806,9 @@ const KO: [&str; N] = [
     "스타일", "굵기", "기울임", "파일", "글리프", "위치", "예", "아니요", "크기별 보기", "{n}개 패밀리 · {m}개 스타일",
     "일반", "모양", "보관함", "언어", "미리보기 글자", "지금 보이는 글자 사용", "미리보기 크기", "서체 목록",
     "패밀리별 스타일 수 표시", "입력한 글자가 서체에 없으면 알림", "상세 정보 패널",
-    "상세 정보 패널 표시", "여러 크기로 글자 표시", "FontCraft를 열 때마다 이 글자와 크기를 사용합니다.",
+    "상세 정보 패널 표시", "여러 크기로 글자 표시", "YA! Font를 열 때마다 이 글자와 크기를 사용합니다.",
     "테마", "시스템 설정에 맞춤", "라이트", "다크", "강조 색상", "줄 간격", "좁게", "보통", "넓게",
     "서체를 표시할 위치", "시스템 서체", "이 컴퓨터의 모든 사용자용 서체", "내 서체", "1개 패밀리", "{n}개 패밀리",
-    "지금 새 서체 찾기", "즐겨찾기 지우기 ({n})", "FontCraft는 서체를 읽기만 합니다. 옮기거나 바꾸거나 지우지 않습니다.",
-    "다람쥐 헌 쳇바퀴에 타고파", "FontCraft의 언어를 바꿉니다. 서체 이름은 그대로입니다.",
+    "지금 새 서체 찾기", "즐겨찾기 지우기 ({n})", "YA! Font는 서체를 읽기만 합니다. 옮기거나 바꾸거나 지우지 않습니다.",
+    "다람쥐 헌 쳇바퀴에 타고파", "YA! Font의 언어를 바꿉니다. 서체 이름은 그대로입니다.",
 ];

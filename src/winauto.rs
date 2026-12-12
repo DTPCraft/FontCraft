@@ -1,4 +1,4 @@
-//! Working with other apps on Windows and Linux, the way FontCraft does on macOS:
+//! Working with other apps on Windows and Linux, the way YA! Font does on macOS:
 //! - Windows: the target app's window is found by its program (exe) name and brought to the front;
 //!   a glyph is typed into it as a Unicode keystroke (SendInput with KEYEVENTF_UNICODE, so no smart
 //!   paste adds spaces); a font change copies the selection (Ctrl+C), sets every font in the copied
@@ -29,13 +29,13 @@ pub fn apply_font(exes: &[&str], font: &str) -> Result<bool, String> {
     }
     std::thread::sleep(std::time::Duration::from_millis(250));
     let saved = win::clip_get();
-    win::clip_set(&win::Clip { text: Some("\u{2063}fontcraft\u{2063}".into()), rtf: None, html: None });
+    win::clip_set(&win::Clip { text: Some("\u{2063}yafont\u{2063}".into()), rtf: None, html: None });
     win::chord(0x43); // Ctrl+C
     let mut got = None;
     for _ in 0..20 {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let c = win::clip_get();
-        if c.text.as_deref() != Some("\u{2063}fontcraft\u{2063}") {
+        if c.text.as_deref() != Some("\u{2063}yafont\u{2063}") {
             got = Some(c);
             break;
         }
@@ -87,6 +87,113 @@ pub fn insert(names: &[&str], text: &str) -> bool {
     }
     std::thread::sleep(std::time::Duration::from_millis(200));
     run(&["type", "--clearmodifiers", "--delay", "20", "--", text])
+}
+
+/// Linux (X11): the clipboard YA! Font fills, kept for the whole session (on X11 the program that
+/// put something on the clipboard hands it over when another one pastes).
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+fn clipboard() -> &'static std::sync::Mutex<Option<arboard::Clipboard>> {
+    static CLIP: std::sync::OnceLock<std::sync::Mutex<Option<arboard::Clipboard>>> = std::sync::OnceLock::new();
+    CLIP.get_or_init(|| std::sync::Mutex::new(arboard::Clipboard::new().ok()))
+}
+
+/// Linux: whether keys can be sent to other apps: X11 only (Wayland lets no app do that; an app
+/// drawn natively on Wayland isn't found by xdotool either, and then nothing is sent).
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+fn can_send_keys() -> bool {
+    std::env::var_os("DISPLAY").is_some()
+}
+
+/// Linux (X11): the app's window brought to the front with xdotool, found by its class (the app
+/// id its window library gives it) or, failing that, by its title.
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+fn bring_window(names: &[&str]) -> bool {
+    let run = |args: &[&str]| crate::paths::command("xdotool").args(args).status().is_ok_and(|s| s.success());
+    names.iter().any(|n| {
+        let class = n.rsplit('.').next().unwrap_or(n);
+        run(&["search", "--onlyvisible", "--class", class, "windowactivate", "--sync"])
+    }) || names.iter().any(|n| run(&["search", "--onlyvisible", "--name", n, "windowactivate", "--sync"]))
+}
+
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+fn xkey(chord: &str) -> bool {
+    crate::paths::command("xdotool").args(["key", "--clearmodifiers", chord]).status().is_ok_and(|s| s.success())
+}
+
+/// `text` as HTML set in `font` (a family, or "Family Style"), the way YA! Design reads a font
+/// from pasted rich text (its richtext.rs: a `font-family` style, then `resolve_font`).
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+fn html_in(text: &str, font: &str) -> String {
+    let esc = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+    let body = esc(text).replace('\n', "<br>");
+    format!("<meta charset=\"utf-8\"><span style=\"font-family:'{}'\">{body}</span>", esc(font).replace('\'', "&#39;"))
+}
+
+/// Linux (X11), YA! Design: a glyph pasted as rich text in its font (Ctrl+V): at its text cursor,
+/// or as a new text when no text is being edited, as it pastes text from another app. The
+/// person's clipboard comes back afterwards. Whether it was pasted.
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+pub fn paste_rich(names: &[&str], text: &str, font: &str) -> bool {
+    if !can_send_keys() || !bring_window(names) {
+        return false;
+    }
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    let Ok(mut guard) = clipboard().lock() else { return false };
+    let Some(clip) = guard.as_mut() else { return false };
+    let saved = clip.get_text().ok();
+    if clip.set().html(html_in(text, font), Some(text.to_string())).is_err() {
+        return false;
+    }
+    let pasted = xkey("ctrl+v");
+    std::thread::sleep(std::time::Duration::from_millis(crate::mechanics::YADESIGN_PASTE_MS));
+    if let Some(t) = saved {
+        let _ = clip.set_text(t);
+    }
+    pasted
+}
+
+/// Linux (X11), YA! Design: the font on the text selected in it (while it is being edited): the
+/// selection is copied (Ctrl+C), put back as rich text in `font` and pasted over it (Ctrl+V); the
+/// person's clipboard comes back afterwards. Ok(false) when nothing was copied (no text selected:
+/// with a whole text frame chosen, YA! Design copies the frame to its own clipboard only, so
+/// nothing is pasted). Err when the window can't be reached or keys can't be sent (Wayland).
+#[cfg(all(target_os = "linux", not(target_os = "android")))]
+pub fn apply_font_rich(names: &[&str], font: &str) -> Result<bool, ()> {
+    if !can_send_keys() || !bring_window(names) {
+        return Err(());
+    }
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    let Ok(mut guard) = clipboard().lock() else { return Err(()) };
+    let Some(clip) = guard.as_mut() else { return Err(()) };
+    let saved = clip.get_text().ok();
+    let mark = "\u{2063}yafont\u{2063}";
+    let _ = clip.set_text(mark.to_string());
+    if !xkey("ctrl+c") {
+        return Err(());
+    }
+    let mut copied = None;
+    for _ in 0..20 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        if let Ok(t) = clip.get_text() {
+            if t != mark {
+                copied = Some(t);
+                break;
+            }
+        }
+    }
+    let Some(text) = copied.filter(|t| !t.is_empty()) else {
+        if let Some(t) = saved {
+            let _ = clip.set_text(t);
+        }
+        return Ok(false);
+    };
+    let _ = clip.set().html(html_in(&text, font), Some(text.clone()));
+    xkey("ctrl+v");
+    std::thread::sleep(std::time::Duration::from_millis(crate::mechanics::YADESIGN_PASTE_MS));
+    if let Some(t) = saved {
+        let _ = clip.set_text(t);
+    }
+    Ok(true)
 }
 
 #[cfg(target_os = "windows")]

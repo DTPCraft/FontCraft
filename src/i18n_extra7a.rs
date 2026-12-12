@@ -10,7 +10,7 @@
 use crate::i18n_extra7::N8;
 
 pub const EN: [&str; N8] = [
-    "fonts only", "This app can't take a font from pasted text and can't be scripted. FontCraft turns the font on, so it appears in the app's own font list, and can put characters in it.",
+    "fonts only", "This app can't take a font from pasted text and can't be scripted. YA! Font turns the font on, so it appears in the app's own font list, and can put characters in it.",
     "{font} is on for {app}: choose it in the app's font list.", "Copied “{c}”: paste it in {app}.",
     "LIBRARIES", "FOLDERS", "In", "Libraries", "Folders", "Create", "Add", "Character Info",
     "Copy Character “{c}”", "Copy HTML ({v})", "Copy as Unicode Decimal ({v})", "Copy as Unicode Hex ({v})",
@@ -24,7 +24,7 @@ pub const EN: [&str; N8] = [
     "{n} families", "Orientation", "Columns",
 ];
 pub const ES: [&str; N8] = [
-    "solo fuentes", "Esta app no toma la fuente del texto pegado ni acepta scripts. FontCraft activa la fuente para que aparezca en la lista de fuentes de la app y puede insertar caracteres.",
+    "solo fuentes", "Esta app no toma la fuente del texto pegado ni acepta scripts. YA! Font activa la fuente para que aparezca en la lista de fuentes de la app y puede insertar caracteres.",
     "{font} está activa para {app}: elígela en la lista de fuentes de la app.", "Se copió «{c}»: pégalo en {app}.",
     "BIBLIOTECAS", "CARPETAS", "En la", "Bibliotecas", "Carpetas", "Crear", "Añadir", "Información del carácter",
     "Copiar carácter «{c}»", "Copiar HTML ({v})", "Copiar como Unicode decimal ({v})", "Copiar como Unicode hex ({v})",
@@ -38,7 +38,7 @@ pub const ES: [&str; N8] = [
     "{n} familias", "Orientación", "Columnas",
 ];
 pub const FR: [&str; N8] = [
-    "polices seulement", "Cette app ne prend pas la police du texte collé et ne se pilote pas par script. FontCraft active la police pour qu’elle apparaisse dans la liste de l’app et peut y insérer des caractères.",
+    "polices seulement", "Cette app ne prend pas la police du texte collé et ne se pilote pas par script. YA! Font active la police pour qu’elle apparaisse dans la liste de l’app et peut y insérer des caractères.",
     "{font} est active pour {app} : choisissez-la dans la liste des polices de l’app.", "« {c} » copié : collez-le dans {app}.",
     "BIBLIOTHÈQUES", "DOSSIERS", "Dans", "Bibliothèques", "Dossiers", "Créer", "Ajouter", "Infos sur le caractère",
     "Copier le caractère « {c} »", "Copier le HTML ({v})", "Copier en Unicode décimal ({v})", "Copier en Unicode hexa ({v})",
@@ -52,7 +52,7 @@ pub const FR: [&str; N8] = [
     "{n} familles", "Orientation", "Colonnes",
 ];
 pub const DE: [&str; N8] = [
-    "nur Schriften", "Diese App übernimmt keine Schrift aus eingefügtem Text und lässt sich nicht per Skript steuern. FontCraft aktiviert die Schrift, damit sie in der Schriftliste der App erscheint, und kann Zeichen einfügen.",
+    "nur Schriften", "Diese App übernimmt keine Schrift aus eingefügtem Text und lässt sich nicht per Skript steuern. YA! Font aktiviert die Schrift, damit sie in der Schriftliste der App erscheint, und kann Zeichen einfügen.",
     "{font} ist für {app} aktiv: Wähle sie in der Schriftliste der App.", "„{c}“ kopiert: In {app} einfügen.",
     "BIBLIOTHEKEN", "ORDNER", "In", "Bibliotheken", "Ordner", "Erstellen", "Hinzufügen", "Zeicheninformationen",
     "Zeichen „{c}“ kopieren", "HTML kopieren ({v})", "Als Unicode dezimal kopieren ({v})", "Als Unicode hex kopieren ({v})",
@@ -66,7 +66,7 @@ pub const DE: [&str; N8] = [
     "{n} Familien", "Ausrichtung", "Spalten",
 ];
 pub const IT: [&str; N8] = [
-    "solo font", "Questa app non prende il font dal testo incollato e non accetta script. FontCraft attiva il font così appare nell’elenco font dell’app, e può inserire caratteri.",
+    "solo font", "Questa app non prende il font dal testo incollato e non accetta script. YA! Font attiva il font così appare nell’elenco font dell’app, e può inserire caratteri.",
     "{font} è attivo per {app}: sceglilo nell’elenco font dell’app.", "«{c}» copiato: incollalo in {app}.",
     "LIBRERIE", "CARTELLE", "Nella", "Librerie", "Cartelle", "Crea", "Aggiungi", "Informazioni sul carattere",
     "Copia carattere «{c}»", "Copia HTML ({v})", "Copia come Unicode decimale ({v})", "Copia come Unicode esadecimale ({v})",
@@ -80,7 +80,7 @@ pub const IT: [&str; N8] = [
     "{n} famiglie", "Orientamento", "Colonne",
 ];
 pub const PT: [&str; N8] = [
-    "só fontes", "Este app não pega a fonte do texto colado nem aceita scripts. O FontCraft ativa a fonte para que apareça na lista de fontes do app e pode inserir caracteres.",
+    "só fontes", "Este app não pega a fonte do texto colado nem aceita scripts. O YA! Font ativa a fonte para que apareça na lista de fontes do app e pode inserir caracteres.",
     "{font} está ativa para {app}: escolha-a na lista de fontes do app.", "“{c}” copiado: cole em {app}.",
     "BIBLIOTECAS", "PASTAS", "Na", "Bibliotecas", "Pastas", "Criar", "Adicionar", "Informações do caractere",
     "Copiar caractere “{c}”", "Copiar HTML ({v})", "Copiar como Unicode decimal ({v})", "Copiar como Unicode hex ({v})",
@@ -94,7 +94,7 @@ pub const PT: [&str; N8] = [
     "{n} famílias", "Orientação", "Colunas",
 ];
 pub const NL: [&str; N8] = [
-    "alleen lettertypen", "Deze app neemt geen lettertype over uit geplakte tekst en is niet te scripten. FontCraft zet het lettertype aan zodat het in de lijst van de app staat, en kan tekens invoegen.",
+    "alleen lettertypen", "Deze app neemt geen lettertype over uit geplakte tekst en is niet te scripten. YA! Font zet het lettertype aan zodat het in de lijst van de app staat, en kan tekens invoegen.",
     "{font} staat aan voor {app}: kies het in de lettertypelijst van de app.", "‘{c}’ gekopieerd: plak het in {app}.",
     "BIBLIOTHEKEN", "MAPPEN", "In", "Bibliotheken", "Mappen", "Maak", "Voeg toe", "Tekeninformatie",
     "Kopieer teken ‘{c}’", "Kopieer HTML ({v})", "Kopieer als Unicode-decimaal ({v})", "Kopieer als Unicode-hex ({v})",
@@ -108,7 +108,7 @@ pub const NL: [&str; N8] = [
     "{n} families", "Richting", "Kolommen",
 ];
 pub const SV: [&str; N8] = [
-    "bara typsnitt", "Appen tar inte typsnittet från inklistrad text och kan inte skriptas. FontCraft aktiverar typsnittet så att det syns i appens typsnittslista och kan infoga tecken.",
+    "bara typsnitt", "Appen tar inte typsnittet från inklistrad text och kan inte skriptas. YA! Font aktiverar typsnittet så att det syns i appens typsnittslista och kan infoga tecken.",
     "{font} är aktivt för {app}: välj det i appens typsnittslista.", "”{c}” kopierat: klistra in det i {app}.",
     "BIBLIOTEK", "MAPPAR", "I", "Bibliotek", "Mappar", "Skapa", "Lägg till", "Teckeninformation",
     "Kopiera tecknet ”{c}”", "Kopiera HTML ({v})", "Kopiera som Unicode decimalt ({v})", "Kopiera som Unicode hex ({v})",
@@ -122,7 +122,7 @@ pub const SV: [&str; N8] = [
     "{n} familjer", "Riktning", "Kolumner",
 ];
 pub const DA: [&str; N8] = [
-    "kun skrifter", "Appen tager ikke skriften fra indsat tekst og kan ikke styres med scripts. FontCraft aktiverer skriften, så den vises i appens skriftliste, og kan indsætte tegn.",
+    "kun skrifter", "Appen tager ikke skriften fra indsat tekst og kan ikke styres med scripts. YA! Font aktiverer skriften, så den vises i appens skriftliste, og kan indsætte tegn.",
     "{font} er aktiv for {app}: vælg den i appens skriftliste.", "“{c}” kopieret: indsæt det i {app}.",
     "BIBLIOTEKER", "MAPPER", "I", "Biblioteker", "Mapper", "Opret", "Tilføj", "Tegninfo",
     "Kopiér tegnet “{c}”", "Kopiér HTML ({v})", "Kopiér som Unicode decimal ({v})", "Kopiér som Unicode hex ({v})",
@@ -136,7 +136,7 @@ pub const DA: [&str; N8] = [
     "{n} familier", "Retning", "Kolonner",
 ];
 pub const NB: [&str; N8] = [
-    "bare skrifter", "Appen tar ikke skriften fra innlimt tekst og kan ikke styres med skript. FontCraft aktiverer skriften så den vises i appens skriftliste, og kan sette inn tegn.",
+    "bare skrifter", "Appen tar ikke skriften fra innlimt tekst og kan ikke styres med skript. YA! Font aktiverer skriften så den vises i appens skriftliste, og kan sette inn tegn.",
     "{font} er aktiv for {app}: velg den i appens skriftliste.", "«{c}» kopiert: lim det inn i {app}.",
     "BIBLIOTEKER", "MAPPER", "I", "Biblioteker", "Mapper", "Opprett", "Legg til", "Tegninfo",
     "Kopier tegnet «{c}»", "Kopier HTML ({v})", "Kopier som Unicode desimal ({v})", "Kopier som Unicode heks ({v})",

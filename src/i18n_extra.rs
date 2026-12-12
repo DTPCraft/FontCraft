@@ -21,7 +21,7 @@ const EN: [&str; N2] = [
     "Medial Forms", "Shapes letters that sit in the middle of a word, as in Arabic.",
     "Stylistic Sets", "Groups of alternate letter designs made by the type designer.",
     "Name", "Family", "Style", "Format", "PostScript Name", "Unique Name", "Location", "Font Sets", "Font Variables", "Version",
-    "Glyph Count", "Tags", "None", "Switches change every preview in FontCraft.", "Variable", "Bold", "default {n}",
+    "Glyph Count", "Tags", "None", "Switches change every preview in YA! Font.", "Variable", "Bold", "default {n}",
 ];
 
 const ES: [&str; N2] = [
@@ -37,7 +37,7 @@ const ES: [&str; N2] = [
     "Formas mediales", "Da forma a las letras en medio de una palabra, como en árabe.",
     "Conjuntos estilísticos", "Grupos de diseños alternativos creados por el diseñador tipográfico.",
     "Nombre", "Familia", "Estilo", "Formato", "Nombre PostScript", "Nombre único", "Ubicación", "Conjuntos de fuentes", "Variables de la fuente", "Versión",
-    "Número de glifos", "Etiquetas", "Ninguno", "Los interruptores cambian todas las vistas previas de FontCraft.", "Variable", "Negrita", "predeterminado {n}",
+    "Número de glifos", "Etiquetas", "Ninguno", "Los interruptores cambian todas las vistas previas de YA! Font.", "Variable", "Negrita", "predeterminado {n}",
 ];
 
 const FR: [&str; N2] = [
@@ -53,7 +53,7 @@ const FR: [&str; N2] = [
     "Formes médianes", "Façonne les lettres au milieu d'un mot, comme en arabe.",
     "Jeux stylistiques", "Groupes de dessins de lettres alternatifs créés par le dessinateur.",
     "Nom", "Famille", "Style", "Format", "Nom PostScript", "Nom unique", "Emplacement", "Ensembles de polices", "Variables de police", "Version",
-    "Nombre de glyphes", "Étiquettes", "Aucun", "Les interrupteurs modifient tous les aperçus de FontCraft.", "Variable", "Gras", "par défaut {n}",
+    "Nombre de glyphes", "Étiquettes", "Aucun", "Les interrupteurs modifient tous les aperçus de YA! Font.", "Variable", "Gras", "par défaut {n}",
 ];
 
 const DE: [&str; N2] = [
@@ -69,7 +69,7 @@ const DE: [&str; N2] = [
     "Mittelformen", "Formt Buchstaben in der Wortmitte, etwa im Arabischen.",
     "Stilsets", "Gruppen alternativer Buchstabenentwürfe des Schriftgestalters.",
     "Name", "Familie", "Schnitt", "Format", "PostScript-Name", "Eindeutiger Name", "Speicherort", "Schriftsammlungen", "Schriftvariablen", "Version",
-    "Anzahl Glyphen", "Tags", "Keine", "Die Schalter ändern alle Vorschauen in FontCraft.", "Variabel", "Fett", "Standard {n}",
+    "Anzahl Glyphen", "Tags", "Keine", "Die Schalter ändern alle Vorschauen in YA! Font.", "Variabel", "Fett", "Standard {n}",
 ];
 
 const IT: [&str; N2] = [
@@ -85,7 +85,7 @@ const IT: [&str; N2] = [
     "Forme mediali", "Modella le lettere a metà parola, come in arabo.",
     "Set stilistici", "Gruppi di disegni alternativi creati dal type designer.",
     "Nome", "Famiglia", "Stile", "Formato", "Nome PostScript", "Nome univoco", "Posizione", "Raccolte di font", "Variabili del font", "Versione",
-    "Numero di glifi", "Tag", "Nessuno", "Gli interruttori cambiano tutte le anteprime di FontCraft.", "Variabile", "Grassetto", "predefinito {n}",
+    "Numero di glifi", "Tag", "Nessuno", "Gli interruttori cambiano tutte le anteprime di YA! Font.", "Variabile", "Grassetto", "predefinito {n}",
 ];
 
 const PT: [&str; N2] = [
@@ -101,7 +101,7 @@ const PT: [&str; N2] = [
     "Formas mediais", "Dá forma às letras no meio da palavra, como no árabe.",
     "Conjuntos estilísticos", "Grupos de desenhos alternativos criados pelo designer da fonte.",
     "Nome", "Família", "Estilo", "Formato", "Nome PostScript", "Nome único", "Local", "Conjuntos de fontes", "Variáveis da fonte", "Versão",
-    "Número de glifos", "Etiquetas", "Nenhum", "As chaves mudam todas as prévias do FontCraft.", "Variável", "Negrito", "padrão {n}",
+    "Número de glifos", "Etiquetas", "Nenhum", "As chaves mudam todas as prévias do YA! Font.", "Variável", "Negrito", "padrão {n}",
 ];
 
 const NL: [&str; N2] = [
@@ -117,7 +117,7 @@ const NL: [&str; N2] = [
     "Middenvormen", "Vormt letters midden in een woord, zoals in het Arabisch.",
     "Stijlsets", "Groepen alternatieve letterontwerpen van de ontwerper.",
     "Naam", "Familie", "Stijl", "Formaat", "PostScript-naam", "Unieke naam", "Locatie", "Lettertypesets", "Lettertypevariabelen", "Versie",
-    "Aantal glyphs", "Tags", "Geen", "De schakelaars veranderen alle voorvertoningen in FontCraft.", "Variabel", "Vet", "standaard {n}",
+    "Aantal glyphs", "Tags", "Geen", "De schakelaars veranderen alle voorvertoningen in YA! Font.", "Variabel", "Vet", "standaard {n}",
 ];
 
 const SV: [&str; N2] = [
@@ -133,7 +133,7 @@ const SV: [&str; N2] = [
     "Mittformer", "Formar bokstäver mitt i ett ord, som i arabiska.",
     "Stiluppsättningar", "Grupper av alternativa bokstavsformer från formgivaren.",
     "Namn", "Familj", "Stil", "Format", "PostScript-namn", "Unikt namn", "Plats", "Typsnittssamlingar", "Typsnittsvariabler", "Version",
-    "Antal glyfer", "Taggar", "Inga", "Reglagen ändrar alla förhandsvisningar i FontCraft.", "Variabel", "Fet", "standard {n}",
+    "Antal glyfer", "Taggar", "Inga", "Reglagen ändrar alla förhandsvisningar i YA! Font.", "Variabel", "Fet", "standard {n}",
 ];
 
 const DA: [&str; N2] = [
@@ -149,7 +149,7 @@ const DA: [&str; N2] = [
     "Midterformer", "Former bogstaver midt i et ord, som på arabisk.",
     "Stilsæt", "Grupper af alternative bogstavdesign fra designeren.",
     "Navn", "Familie", "Stil", "Format", "PostScript-navn", "Unikt navn", "Placering", "Skrifttypesæt", "Skrifttypevariabler", "Version",
-    "Antal glyffer", "Tags", "Ingen", "Kontakterne ændrer alle eksempler i FontCraft.", "Variabel", "Fed", "standard {n}",
+    "Antal glyffer", "Tags", "Ingen", "Kontakterne ændrer alle eksempler i YA! Font.", "Variabel", "Fed", "standard {n}",
 ];
 
 const NB: [&str; N2] = [
@@ -165,7 +165,7 @@ const NB: [&str; N2] = [
     "Midtformer", "Former bokstaver midt i et ord, som på arabisk.",
     "Stilsett", "Grupper av alternative bokstavdesign fra designeren.",
     "Navn", "Familie", "Stil", "Format", "PostScript-navn", "Unikt navn", "Plassering", "Skriftsett", "Skriftvariabler", "Versjon",
-    "Antall glyfer", "Tagger", "Ingen", "Bryterne endrer alle forhåndsvisninger i FontCraft.", "Variabel", "Fet", "standard {n}",
+    "Antall glyfer", "Tagger", "Ingen", "Bryterne endrer alle forhåndsvisninger i YA! Font.", "Variabel", "Fet", "standard {n}",
 ];
 
 const FI: [&str; N2] = [
@@ -181,7 +181,7 @@ const FI: [&str; N2] = [
     "Keskimuodot", "Muotoilee sanan keskellä olevat kirjaimet, kuten arabiassa.",
     "Tyylisarjat", "Suunnittelijan tekemiä vaihtoehtoisten kirjainmuotojen ryhmiä.",
     "Nimi", "Perhe", "Tyyli", "Muoto", "PostScript-nimi", "Yksilöllinen nimi", "Sijainti", "Fonttikokoelmat", "Fontin muuttujat", "Versio",
-    "Merkkien määrä", "Tunnisteet", "Ei mitään", "Kytkimet muuttavat kaikkia FontCraftin esikatseluja.", "Muuttuva", "Lihavoitu", "oletus {n}",
+    "Merkkien määrä", "Tunnisteet", "Ei mitään", "Kytkimet muuttavat kaikkia YA! Fontin esikatseluja.", "Muuttuva", "Lihavoitu", "oletus {n}",
 ];
 
 const PL: [&str; N2] = [
@@ -197,7 +197,7 @@ const PL: [&str; N2] = [
     "Formy środkowe", "Kształtuje litery w środku słowa, jak w arabskim.",
     "Zestawy stylistyczne", "Grupy alternatywnych kształtów liter od projektanta.",
     "Nazwa", "Rodzina", "Styl", "Format", "Nazwa PostScript", "Unikalna nazwa", "Lokalizacja", "Zestawy czcionek", "Zmienne czcionki", "Wersja",
-    "Liczba glifów", "Tagi", "Brak", "Przełączniki zmieniają wszystkie podglądy w FontCraft.", "Zmienna", "Pogrubiona", "domyślnie {n}",
+    "Liczba glifów", "Tagi", "Brak", "Przełączniki zmieniają wszystkie podglądy w YA! Font.", "Zmienna", "Pogrubiona", "domyślnie {n}",
 ];
 
 const CS: [&str; N2] = [
@@ -213,7 +213,7 @@ const CS: [&str; N2] = [
     "Střední tvary", "Tvaruje písmena uprostřed slova, jako v arabštině.",
     "Stylistické sady", "Skupiny alternativních tvarů písmen od autora písma.",
     "Název", "Rodina", "Řez", "Formát", "Název PostScript", "Jedinečný název", "Umístění", "Sady písem", "Proměnné písma", "Verze",
-    "Počet glyfů", "Štítky", "Žádné", "Přepínače mění všechny náhledy ve FontCraft.", "Proměnné", "Tučné", "výchozí {n}",
+    "Počet glyfů", "Štítky", "Žádné", "Přepínače mění všechny náhledy ve YA! Font.", "Proměnné", "Tučné", "výchozí {n}",
 ];
 
 const TR: [&str; N2] = [
@@ -229,7 +229,7 @@ const TR: [&str; N2] = [
     "Orta biçimler", "Arapçadaki gibi kelime ortasındaki harfleri biçimlendirir.",
     "Stil setleri", "Tasarımcının hazırladığı alternatif harf tasarımı grupları.",
     "Ad", "Aile", "Stil", "Biçim", "PostScript adı", "Benzersiz ad", "Konum", "Yazı tipi setleri", "Yazı tipi değişkenleri", "Sürüm",
-    "Glif sayısı", "Etiketler", "Yok", "Anahtarlar FontCraft'taki tüm önizlemeleri değiştirir.", "Değişken", "Kalın", "varsayılan {n}",
+    "Glif sayısı", "Etiketler", "Yok", "Anahtarlar YA! Font'taki tüm önizlemeleri değiştirir.", "Değişken", "Kalın", "varsayılan {n}",
 ];
 
 const RO: [&str; N2] = [
@@ -245,7 +245,7 @@ const RO: [&str; N2] = [
     "Forme mediale", "Modelează literele din mijlocul cuvântului, ca în arabă.",
     "Seturi stilistice", "Grupuri de forme alternative create de designerul fontului.",
     "Nume", "Familie", "Stil", "Format", "Nume PostScript", "Nume unic", "Locație", "Seturi de fonturi", "Variabile ale fontului", "Versiune",
-    "Număr de glife", "Etichete", "Niciuna", "Comutatoarele schimbă toate previzualizările din FontCraft.", "Variabil", "Aldin", "implicit {n}",
+    "Număr de glife", "Etichete", "Niciuna", "Comutatoarele schimbă toate previzualizările din YA! Font.", "Variabil", "Aldin", "implicit {n}",
 ];
 
 const HU: [&str; N2] = [
@@ -261,7 +261,7 @@ const HU: [&str; N2] = [
     "Szóközépi formák", "A szó közepén álló betűket alakítja, mint az arabban.",
     "Stíluskészletek", "A tervező alternatív betűterveinek csoportjai.",
     "Név", "Család", "Stílus", "Formátum", "PostScript-név", "Egyedi név", "Hely", "Betűtípus-készletek", "Betűtípus-változók", "Verzió",
-    "Jelek száma", "Címkék", "Nincs", "A kapcsolók a FontCraft összes előnézetét módosítják.", "Változó", "Félkövér", "alapértelmezett {n}",
+    "Jelek száma", "Címkék", "Nincs", "A kapcsolók a YA! Font összes előnézetét módosítják.", "Változó", "Félkövér", "alapértelmezett {n}",
 ];
 
 const EL: [&str; N2] = [
@@ -277,7 +277,7 @@ const EL: [&str; N2] = [
     "Μεσαίες μορφές", "Διαμορφώνει γράμματα στη μέση της λέξης, όπως στα αραβικά.",
     "Στυλιστικά σύνολα", "Ομάδες εναλλακτικών σχεδίων γραμμάτων από τον σχεδιαστή.",
     "Όνομα", "Οικογένεια", "Στυλ", "Μορφή", "Όνομα PostScript", "Μοναδικό όνομα", "Θέση", "Σύνολα γραμματοσειρών", "Μεταβλητές γραμματοσειράς", "Έκδοση",
-    "Πλήθος γλύφων", "Ετικέτες", "Κανένα", "Οι διακόπτες αλλάζουν όλες τις προεπισκοπήσεις στο FontCraft.", "Μεταβλητή", "Έντονη", "προεπιλογή {n}",
+    "Πλήθος γλύφων", "Ετικέτες", "Κανένα", "Οι διακόπτες αλλάζουν όλες τις προεπισκοπήσεις στο YA! Font.", "Μεταβλητή", "Έντονη", "προεπιλογή {n}",
 ];
 
 const RU: [&str; N2] = [
@@ -293,7 +293,7 @@ const RU: [&str; N2] = [
     "Срединные формы", "Формирует буквы в середине слова, как в арабском.",
     "Стилистические наборы", "Группы альтернативных букв, созданные автором шрифта.",
     "Название", "Семейство", "Начертание", "Формат", "Имя PostScript", "Уникальное имя", "Расположение", "Наборы шрифтов", "Переменные шрифта", "Версия",
-    "Число глифов", "Теги", "Нет", "Переключатели меняют все образцы в FontCraft.", "Вариативный", "Жирный", "по умолчанию {n}",
+    "Число глифов", "Теги", "Нет", "Переключатели меняют все образцы в YA! Font.", "Вариативный", "Жирный", "по умолчанию {n}",
 ];
 
 const UK: [&str; N2] = [
@@ -309,7 +309,7 @@ const UK: [&str; N2] = [
     "Серединні форми", "Формує літери всередині слова, як в арабській.",
     "Стилістичні набори", "Групи альтернативних літер від автора шрифту.",
     "Назва", "Родина", "Накреслення", "Формат", "Ім'я PostScript", "Унікальна назва", "Розташування", "Набори шрифтів", "Змінні шрифту", "Версія",
-    "Кількість гліфів", "Теги", "Немає", "Перемикачі змінюють усі зразки у FontCraft.", "Варіативний", "Жирний", "типово {n}",
+    "Кількість гліфів", "Теги", "Немає", "Перемикачі змінюють усі зразки у YA! Font.", "Варіативний", "Жирний", "типово {n}",
 ];
 
 const ID: [&str; N2] = [
@@ -325,7 +325,7 @@ const ID: [&str; N2] = [
     "Bentuk tengah", "Membentuk huruf di tengah kata, seperti dalam bahasa Arab.",
     "Set gaya", "Kelompok desain huruf alternatif dari perancang font.",
     "Nama", "Keluarga", "Gaya", "Format", "Nama PostScript", "Nama unik", "Lokasi", "Set font", "Variabel font", "Versi",
-    "Jumlah glif", "Tag", "Tidak ada", "Sakelar mengubah semua pratinjau di FontCraft.", "Variabel", "Tebal", "bawaan {n}",
+    "Jumlah glif", "Tag", "Tidak ada", "Sakelar mengubah semua pratinjau di YA! Font.", "Variabel", "Tebal", "bawaan {n}",
 ];
 
 const VI: [&str; N2] = [
@@ -341,7 +341,7 @@ const VI: [&str; N2] = [
     "Dạng giữa từ", "Tạo hình chữ ở giữa từ, như trong tiếng Ả Rập.",
     "Bộ kiểu", "Các nhóm thiết kế chữ thay thế do nhà thiết kế tạo.",
     "Tên", "Họ", "Kiểu", "Định dạng", "Tên PostScript", "Tên duy nhất", "Vị trí", "Bộ phông", "Biến của phông", "Phiên bản",
-    "Số glyph", "Thẻ", "Không có", "Các công tắc thay đổi mọi bản xem trước trong FontCraft.", "Biến thiên", "Đậm", "mặc định {n}",
+    "Số glyph", "Thẻ", "Không có", "Các công tắc thay đổi mọi bản xem trước trong YA! Font.", "Biến thiên", "Đậm", "mặc định {n}",
 ];
 
 const ZH_HANS: [&str; N2] = [
@@ -357,7 +357,7 @@ const ZH_HANS: [&str; N2] = [
     "词中形式", "为词中间的字母选用对应字形，如阿拉伯文。",
     "风格集", "字体设计师提供的替代字形组。",
     "名称", "字族", "样式", "格式", "PostScript 名称", "唯一名称", "位置", "字体集", "字体变量", "版本",
-    "字形数", "标签", "无", "开关会改变 FontCraft 中的所有预览。", "可变", "粗体", "默认 {n}",
+    "字形数", "标签", "无", "开关会改变 YA! Font 中的所有预览。", "可变", "粗体", "默认 {n}",
 ];
 
 const ZH_HANT: [&str; N2] = [
@@ -373,7 +373,7 @@ const ZH_HANT: [&str; N2] = [
     "詞中形式", "為詞中間的字母選用對應字符，如阿拉伯文。",
     "風格集", "字體設計師提供的替代字符組。",
     "名稱", "字族", "樣式", "格式", "PostScript 名稱", "唯一名稱", "位置", "字體集", "字體變數", "版本",
-    "字符數", "標籤", "無", "開關會改變 FontCraft 中的所有預覽。", "可變", "粗體", "預設 {n}",
+    "字符數", "標籤", "無", "開關會改變 YA! Font 中的所有預覽。", "可變", "粗體", "預設 {n}",
 ];
 
 const JA: [&str; N2] = [
@@ -389,7 +389,7 @@ const JA: [&str; N2] = [
     "語中形", "アラビア文字のように語の途中の文字を整形します。",
     "スタイルセット", "書体デザイナーが用意した異体字のグループです。",
     "名前", "ファミリー", "スタイル", "形式", "PostScript 名", "固有名", "場所", "フォントセット", "フォント変数", "バージョン",
-    "グリフ数", "タグ", "なし", "スイッチは FontCraft のすべてのプレビューに反映されます。", "バリアブル", "太字", "既定値 {n}",
+    "グリフ数", "タグ", "なし", "スイッチは YA! Font のすべてのプレビューに反映されます。", "バリアブル", "太字", "既定値 {n}",
 ];
 
 const KO: [&str; N2] = [
@@ -405,5 +405,5 @@ const KO: [&str; N2] = [
     "중간 형태", "아랍어처럼 단어 중간에 오는 글자의 모양을 만듭니다.",
     "스타일 세트", "서체 디자이너가 만든 대체 글자 디자인 묶음입니다.",
     "이름", "패밀리", "스타일", "형식", "PostScript 이름", "고유 이름", "위치", "서체 세트", "서체 변수", "버전",
-    "글리프 수", "태그", "없음", "스위치는 FontCraft의 모든 미리보기를 바꿉니다.", "가변", "굵게", "기본값 {n}",
+    "글리프 수", "태그", "없음", "스위치는 YA! Font의 모든 미리보기를 바꿉니다.", "가변", "굵게", "기본값 {n}",
 ];

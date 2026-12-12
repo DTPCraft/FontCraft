@@ -1,4 +1,4 @@
-//! The person's own libraries (FontCraft .fcl libraries and plain folders) and switching fonts on and off.
+//! The person's own libraries (YA! Font .fcl libraries and plain folders) and switching fonts on and off.
 
 use crate::fonts::{self, Source};
 use crate::i18n::{self, K};
@@ -17,7 +17,8 @@ pub struct LibSet {
     pub rel: PathBuf,
     /// How deep the list is nested (0 = top level).
     pub depth: usize,
-    /// For lists read from RightFont metadata: the font file names in it (otherwise its folder decides).
+    /// For lists read from another font manager's library data: the font file names in it
+    /// (otherwise its folder decides).
     pub files: Vec<String>,
 }
 
@@ -32,7 +33,7 @@ pub struct UserLibrary {
     pub path: PathBuf,
     /// False for a library added only for this run (automatic checks); it isn't written to disk.
     pub saved: bool,
-    /// A FontCraft library (.fcl, under "My Libraries") or a plain folder (under "My Folders").
+    /// A YA! Font library (.fcl, under "My Libraries") or a plain folder (under "My Folders").
     pub kind: LibKind,
     pub sets: Vec<LibSet>,
     /// Font file names (without extension) in the library's own order.
@@ -48,7 +49,7 @@ pub struct LibMembers {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum LibKind {
-    /// A FontCraft library: ~/FontCraft/<name>.fcl, fonts sorted into folders A–Z.
+    /// A YA! Font library: ~/YA! Font/<name>.fcl, fonts sorted into folders A–Z.
     Fcl,
     /// A folder on the computer, used where it is.
     Folder,
@@ -59,7 +60,7 @@ pub struct NewLib {
     pub path: String,
     pub use_folder_name: bool,
     pub custom: String,
-    /// Making a FontCraft library (.fcl) rather than adding a folder.
+    /// Making a YA! Font library (.fcl) rather than adding a folder.
     pub fcl: bool,
     pub(crate) preview: Option<libscan::Preview>,
     pub(crate) previewed_for: String,
@@ -70,7 +71,7 @@ impl NewLib {
     pub fn new(path: String) -> Self {
         NewLib { path, use_folder_name: true, ..Default::default() }
     }
-    /// Make a FontCraft library (My Libraries).
+    /// Make a YA! Font library (My Libraries).
     pub fn library() -> Self {
         NewLib { fcl: true, use_folder_name: true, ..Default::default() }
     }
@@ -96,7 +97,7 @@ fn write(name: &str, text: String) {
     let _ = std::fs::write(dir.join(name), text);
 }
 
-/// The lists shown under a library in the sidebar. A folder: its subfolders. A FontCraft library:
+/// The lists shown under a library in the sidebar. A folder: its subfolders. A YA! Font library:
 /// its font families by their full names, in name order (inside the .fcl the files are kept in
 /// A–Z folders, but that's only how the file is organised).
 pub(crate) fn sets_for(path: &std::path::Path, kind: LibKind) -> Vec<LibSet> {
@@ -137,7 +138,7 @@ pub(crate) fn library_from(name: String, path: PathBuf, kind: LibKind, saved: bo
 pub fn load_libraries() -> Vec<UserLibrary> {
     let text = std::fs::read_to_string(data_dir().join("libraries.txt")).unwrap_or_default();
     let mut v: Vec<UserLibrary> = Vec::new();
-    // Lines that belong to a dropped entry (RightFont libraries are no longer supported).
+    // Saved list lines of a YA! Font library: skipped, its lists are read again from its folders.
     let mut skipping = false;
     for line in text.lines() {
         let parts: Vec<&str> = line.split('\t').collect();
@@ -146,11 +147,10 @@ pub fn load_libraries() -> Vec<UserLibrary> {
         }
         skipping = false;
         match parts.as_slice() {
-            ["L", _, _, "rightfont"] => skipping = true,
             ["L", name, path, kind] => {
                 let kind = if *kind == "fcl" { LibKind::Fcl } else { LibKind::Folder };
                 let path = PathBuf::from(path);
-                // A FontCraft library's lists are its letter folders: read them again each time.
+                // A YA! Font library's lists are its letter folders: read them again each time.
                 let sets = if kind == LibKind::Fcl { sets_for(&path, kind) } else { Vec::new() };
                 skipping = kind == LibKind::Fcl;
                 v.push(UserLibrary { name: name.to_string(), path, saved: true, kind, sets, order: Vec::new() })
@@ -189,7 +189,7 @@ pub fn load_libraries() -> Vec<UserLibrary> {
             _ => {}
         }
     }
-    // FontCraft libraries other users of this computer share with this one (Settings › General).
+    // YA! Font libraries other users of this computer share with this one (Settings › General).
     for (name, path) in crate::fcl::shared_with_me() {
         if !v.iter().any(|l| l.path == path) {
             let pv = libscan::preview(&path);
@@ -197,7 +197,7 @@ pub fn load_libraries() -> Vec<UserLibrary> {
         }
     }
     // Lets the automatic checks show a library without saving it.
-    for (var, kind) in [("FONTCRAFT_TEST_LIBRARY", LibKind::Folder), ("FONTCRAFT_TEST_FCL", LibKind::Fcl)] {
+    for (var, kind) in [("YAFONT_TEST_LIBRARY", LibKind::Folder), ("YAFONT_TEST_FCL", LibKind::Fcl)] {
         if let Ok(p) = std::env::var(var) {
             let path = PathBuf::from(p);
             let pv = libscan::preview(&path);
@@ -288,7 +288,7 @@ pub fn paint_star(p: &egui::Painter, c: Pos2, filled: bool, col: Color32) {
     p.add(egui::Shape::closed_line(pts, Stroke::new(1.6_f32, col)));
 }
 
-/// A FontCraft library: three books on a shelf (one leaning).
+/// A YA! Font library: three books on a shelf (one leaning).
 pub(crate) fn paint_library(p: &egui::Painter, c: Pos2, col: Color32) {
     let st = Stroke::new(1.3_f32, col);
     let base = c.y + 6.0;
@@ -299,7 +299,7 @@ pub(crate) fn paint_library(p: &egui::Painter, c: Pos2, col: Color32) {
     p.line_segment([Pos2::new(c.x - 8.0, base + 0.8), Pos2::new(c.x + 8.5, base + 0.8)], Stroke::new(1.4_f32, col));
 }
 
-/// A font family inside a FontCraft library: "Aa" on a small page.
+/// A font family inside a YA! Font library: "Aa" on a small page.
 pub(crate) fn paint_family(p: &egui::Painter, c: Pos2, col: Color32) {
     p.rect_stroke(Rect::from_center_size(c, Vec2::new(14.0, 11.0)), 2.0, Stroke::new(1.1_f32, col), eframe::egui::StrokeKind::Inside);
     p.text(c + Vec2::new(0.0, 0.3), egui::Align2::CENTER_CENTER, "Aa", egui::FontId::proportional(9.5), col);
@@ -347,7 +347,7 @@ impl App {
         let mut members = Vec::new();
         for (li, l) in self.libraries.iter().enumerate() {
             let mut m = LibMembers::default();
-            // Font files inside the library, by file name (for lists read from RightFont metadata).
+            // Font files inside the library, by file name (for lists that name their files).
             let mut lib_paths = Vec::new();
             fonts::walk(&l.path, &mut lib_paths);
             let by_name: HashMap<String, PathBuf> = lib_paths
@@ -369,7 +369,7 @@ impl App {
                     .collect();
                 m.sets.push(fams);
             }
-            // A list also holds everything in the lists under it (RightFont's recursive query, 0x10028a4b4).
+            // A list also holds everything in the lists under it.
             for s in (0..l.sets.len()).rev() {
                 let depth = l.sets[s].depth;
                 let mut extra = HashSet::new();
@@ -478,7 +478,7 @@ impl App {
         };
     }
 
-    /// Hands the names of the fonts FontCraft can turn on (libraries and Google Fonts) to the
+    /// Hands the names of the fonts YA! Font can turn on (libraries and Google Fonts) to the
     /// font-request handler and the Missing Fonts check: each face's PostScript, full and family
     /// name, lower-case, read in the background.
     pub(crate) fn publish_font_names(&self) {
@@ -526,7 +526,7 @@ impl App {
             .map(|f| f.path.clone())
             .collect();
         let wanted: Vec<PathBuf> = self.active.iter().cloned().collect();
-        // What a crash or an earlier session left in FontCraft's user font folder goes first.
+        // What a crash or an earlier session left in YA! Font's user font folder goes first.
         if self.screenshot.is_none() {
             activate::sweep(&wanted);
         }

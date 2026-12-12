@@ -1,6 +1,6 @@
-# FontCraft en GitHub con GitHub Desktop
+# YA! Font en GitHub con GitHub Desktop
 
-La carpeta `app` (dentro de *Documentos ▸ Craft Anything ▸ FontCraft*) ya es un repositorio de Git
+La carpeta `app` (dentro de *Documentos ▸ Craft Anything ▸ YA! Font*) ya es un repositorio de Git
 publicado en GitHub. Estas instrucciones usan la app **GitHub Desktop**; sus botones aparecen aquí
 con su nombre en inglés y su traducción.
 
@@ -11,7 +11,7 @@ varios gigas), las capturas de las pruebas y los archivos `.DS_Store` del Finder
 
 ## 1. Publicar cambios
 
-Cuando FontCraft cambie (por ejemplo, después de una ronda en Craft Anything):
+Cuando YA! Font cambie (por ejemplo, después de una ronda en Craft Anything):
 
 1. Abre GitHub Desktop: en **Changes** (cambios) verás los archivos modificados.
 2. Abajo a la izquierda, escribe un resumen corto del cambio, por ejemplo `Instaladores universales`.
@@ -20,28 +20,28 @@ Cuando FontCraft cambie (por ejemplo, después de una ronda en Craft Anything):
 
 ## 2. Las compilaciones automáticas
 
-Cada vez que envías cambios, GitHub compila FontCraft con el flujo **Compilar** y crea **un
+Cada vez que envías cambios, GitHub compila YA! Font con el flujo **Compilar** y crea **un
 instalador universal por sistema**: cada uno lleva las dos versiones de su sistema e instala la del
 procesador del equipo.
 
 | Trabajo | Instalador | Para |
 | --- | --- | --- |
-| macOS (Apple Silicon e Intel) · .dmg | `FontCraft-<versión>-macOS.dmg` | todos los Mac con macOS 12 o posterior |
-| Windows (x64 y ARM64) · instalador | `FontCraft-<versión>-Windows-Setup.exe` y `…-Windows-Portable.zip` | PC con Windows 10 (22H2) u 11 de 64 bits, Intel, AMD o ARM |
-| Linux (x64 y ARM64) · .deb | `fontcraft_<versión>_all.deb` | Debian, Ubuntu y derivados, en PC o en ARM |
-| Android (ARM64 y x64) · .apk | `FontCraft-<versión>-Android.apk` | teléfonos, tabletas, Chromebooks y emuladores |
-| iPad y iPhone · .ipa | `FontCraft-<versión>-iPadOS.ipa` | iPad y iPhone con iPadOS 15 o posterior |
+| macOS (Apple Silicon e Intel) · .dmg | `YA-Font-<versión>-macOS.dmg` | todos los Mac con macOS 12 o posterior |
+| Windows (x64 y ARM64) · instalador | `YA-Font-<versión>-Windows-Setup.exe` y `…-Windows-Portable.zip` | PC con Windows 10 (22H2) u 11 de 64 bits, Intel, AMD o ARM |
+| Linux (x64 y ARM64) · .deb | `yafont_<versión>_all.deb` | Debian, Ubuntu y derivados, en PC o en ARM |
+| Android (ARM64 y x64) · .apk | `YA-Font-<versión>-Android.apk` | teléfonos, tabletas, Chromebooks y emuladores |
+| iPad y iPhone · .ipa | `YA-Font-<versión>-iPadOS.ipa` | iPad y iPhone con iPadOS 15 o posterior |
 
 Cada trabajo también **prueba su instalador**: lo instala, comprueba que eligió el programa del
-procesador del equipo y que FontCraft arranca y, en Windows y Linux, que se desinstala sin dejar
+procesador del equipo y que YA! Font arranca y, en Windows y Linux, que se desinstala sin dejar
 nada. El .deb se prueba además en un equipo ARM64 emulado, y el de Windows comprueba que no necesita
 el «Visual C++ Redistributable».
 
 1. En la página del repositorio, abre la pestaña **Actions**.
 2. Pulsa la ejecución más reciente de **Compilar**. La primera tarda entre 30 y 50 minutos; las
    siguientes, menos, porque GitHub guarda lo ya compilado.
-3. Al acabar, el apartado **Artifacts** del final tiene un archivo por sistema: **FontCraft-macOS**,
-   **FontCraft-Windows**, **FontCraft-Linux**, **FontCraft-Android** y **FontCraft-iPadOS**. Cada
+3. Al acabar, el apartado **Artifacts** del final tiene un archivo por sistema: **YA-Font-macOS**,
+   **YA-Font-Windows**, **YA-Font-Linux**, **YA-Font-Android** y **YA-Font-iPadOS**. Cada
    uno es un .zip con el instalador dentro.
 4. Para compilar sin enviar nada nuevo: **Actions ▸ Compilar ▸ Run workflow**. Después de corregir
    algo, lanza siempre una ejecución nueva: **Re-run jobs** repite la versión del proyecto que había
@@ -66,7 +66,7 @@ del repositorio (**Releases**), con su número de versión:
    **Create Tag**.
 3. Pulsa **Push origin**: envía la etiqueta.
 
-GitHub compila todo y, si todo sale bien, crea la versión **FontCraft 0.2.0** en **Releases** con
+GitHub compila todo y, si todo sale bien, crea la versión **YA! Font 0.2.0** en **Releases** con
 los instaladores y `SHA256SUMS.txt`.
 
 ## El paquete de Android y su firma
@@ -86,9 +86,9 @@ Guarda una copia de la clave fuera del ordenador: sin ella no podrás publicar a
 
 ## Problemas frecuentes
 
-- **Windows ARM64: «no se encontró VCRUNTIME140.dll»** (le pasó a PressCraft): FontCraft lleva el
+- **Windows ARM64: «no se encontró VCRUNTIME140.dll»** (le pasó a YA! Design): YA! Font lleva el
   runtime de C dentro (`.cargo/config.toml`) y la compilación comprueba que ningún programa lo pide.
-- **Windows: «Falta Inno Setup 6.3 o posterior»** (le pasó a PressCraft): el script busca Inno Setup
+- **Windows: «Falta Inno Setup 6.3 o posterior»** (le pasó a YA! Design): el script busca Inno Setup
   en cualquier carpeta «Inno Setup…», en el registro de Windows y en el PATH, lee su versión donde
   la anota su instalador (ISCC.exe dice 0.0.0.0) y, si falta, lo instala con winget, Chocolatey o
   desde las versiones de sus autores en GitHub (el enlace de jrsoftware.org daba 404).
@@ -104,5 +104,5 @@ Guarda una copia de la clave fuera del ordenador: sin ella no podrás publicar a
   el flujo pide siempre la vigente (`macos-latest`).
 - **«Publicar la versión» falla con «already exists»**: ya hay una versión con esa etiqueta. Usa un
   número nuevo (apartado 3).
-- **Archivos de más de 100 MB**: GitHub los rechaza. FontCraft no tiene ninguno; si aparece alguno,
+- **Archivos de más de 100 MB**: GitHub los rechaza. YA! Font no tiene ninguno; si aparece alguno,
   probablemente se coló algo de `target`.

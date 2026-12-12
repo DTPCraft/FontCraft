@@ -1,10 +1,13 @@
-//! Where FontCraft keeps things on each system.
+//! Where YA! Font keeps things on each system.
 //!
-//! - macOS: `~/Library/Application Support/FontCraft`, caches in `~/Library/Caches/FontCraft`.
-//! - Windows: `%APPDATA%\FontCraft`, caches in `%LOCALAPPDATA%\FontCraft\Cache`.
-//! - Linux: `$XDG_DATA_HOME/FontCraft` (`~/.local/share/FontCraft`), caches in `~/.cache/fontcraft`.
+//! - macOS: `~/Library/Application Support/YA! Font`, caches in `~/Library/Caches/YA! Font`.
+//! - Windows: `%APPDATA%\YA! Font`, caches in `%LOCALAPPDATA%\YA! Font\Cache`.
+//! - Linux: `$XDG_DATA_HOME/YA! Font` (`~/.local/share/YA! Font`), caches in `~/.cache/yafont`.
 //! - Portable copy (Windows mostly): when a file named `portable.txt` sits next to the program,
-//!   everything is kept in `FontCraftData` beside it, so the folder can travel on a USB stick.
+//!   everything is kept in `YAFontData` beside it, so the folder can travel on a USB stick.
+//!
+//! Folders made before the app was renamed (under its earlier name) are used where they exist
+//! (`brand::folder_in`), so nothing a person already has is left behind.
 
 use std::path::PathBuf;
 
@@ -21,7 +24,11 @@ pub fn home() -> PathBuf {
 pub fn portable_dir() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
-    dir.join("portable.txt").exists().then(|| dir.join("FontCraftData"))
+    if !dir.join("portable.txt").exists() {
+        return None;
+    }
+    let (new, old) = (dir.join("YAFontData"), dir.join(format!("{}Data", crate::brand::OLD_FOLDER)));
+    Some(if !new.exists() && old.exists() { old } else { new })
 }
 
 fn env_dir(var: &str) -> Option<PathBuf> {
@@ -33,13 +40,14 @@ pub fn data_dir() -> PathBuf {
     if let Some(p) = portable_dir() {
         return p;
     }
-    if cfg!(target_os = "macos") {
-        home().join("Library/Application Support/FontCraft")
+    let parent = if cfg!(target_os = "macos") {
+        home().join("Library/Application Support")
     } else if cfg!(target_os = "windows") {
-        env_dir("APPDATA").unwrap_or_else(|| home().join("AppData").join("Roaming")).join("FontCraft")
+        env_dir("APPDATA").unwrap_or_else(|| home().join("AppData").join("Roaming"))
     } else {
-        env_dir("XDG_DATA_HOME").unwrap_or_else(|| home().join(".local/share")).join("FontCraft")
-    }
+        env_dir("XDG_DATA_HOME").unwrap_or_else(|| home().join(".local/share"))
+    };
+    crate::brand::folder_in(&parent)
 }
 
 /// Files that can be made again (dragged glyph pictures).
@@ -48,11 +56,11 @@ pub fn cache_dir() -> PathBuf {
         return p.join("Cache");
     }
     if cfg!(target_os = "macos") {
-        home().join("Library/Caches/FontCraft")
+        home().join("Library/Caches").join(crate::brand::FOLDER)
     } else if cfg!(target_os = "windows") {
-        env_dir("LOCALAPPDATA").unwrap_or_else(|| home().join("AppData").join("Local")).join("FontCraft").join("Cache")
+        env_dir("LOCALAPPDATA").unwrap_or_else(|| home().join("AppData").join("Local")).join(crate::brand::FOLDER).join("Cache")
     } else {
-        env_dir("XDG_CACHE_HOME").unwrap_or_else(|| home().join(".cache")).join("fontcraft")
+        env_dir("XDG_CACHE_HOME").unwrap_or_else(|| home().join(".cache")).join(crate::brand::ID)
     }
 }
 
@@ -74,10 +82,12 @@ pub fn font_roots() -> Vec<(PathBuf, u8)> {
             (PathBuf::from("/product/fonts"), 0),
             (PathBuf::from("/storage/emulated/0/Fonts"), 2),
             (PathBuf::from("/sdcard/Fonts"), 2),
+            (PathBuf::from("/storage/emulated/0/Fonts/YA! Font"), 2),
+            (PathBuf::from("/sdcard/Fonts/YA! Font"), 2),
             (PathBuf::from("/storage/emulated/0/Fonts/FontCraft"), 2),
             (PathBuf::from("/sdcard/Fonts/FontCraft"), 2),
             (PathBuf::from("/storage/emulated/0/Download/Fonts"), 2),
-            (PathBuf::from("/storage/emulated/0/Android/media/app.fontcraft/Fonts"), 2),
+            (PathBuf::from("/storage/emulated/0/Android/media/app.yafont/Fonts"), 2),
             (h.join("fonts"), 2),
         ];
     }
@@ -101,7 +111,7 @@ pub fn font_roots() -> Vec<(PathBuf, u8)> {
     }
 }
 
-/// Every outside program FontCraft runs goes through here. On Windows it is started without a
+/// Every outside program YA! Font runs goes through here. On Windows it is started without a
 /// console window (CREATE_NO_WINDOW); otherwise each run (the app check every 1.5 s, the registry,
 /// printing…) flashed an empty terminal window open and shut.
 pub fn command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
@@ -127,9 +137,9 @@ pub fn open_external(target: &str) {
     };
 }
 
-/// Shows a file selected in the system's file manager: macOS Finder (`open -R`, RightFont's
-/// "Show in Finder"), Windows Explorer (`/select,`), Linux the file manager's ShowItems (the
-/// freedesktop FileManager1 service), else its folder.
+/// Shows a file selected in the system's file manager: macOS Finder (`open -R`), Windows Explorer
+/// (`/select,`), Linux the file manager's ShowItems (the freedesktop FileManager1 service), else
+/// its folder.
 pub fn reveal(path: &std::path::Path) {
     if cfg!(target_os = "macos") {
         let _ = command("open").arg("-R").arg(path).spawn();

@@ -3,7 +3,7 @@
 use crate::i18n_extra7::N8;
 
 pub const FI: [&str; N8] = [
-    "vain fontit", "Sovellus ei ota fonttia liitetystä tekstistä eikä sitä voi ohjata skripteillä. FontCraft ottaa fontin käyttöön, jotta se näkyy sovelluksen fonttiluettelossa, ja voi lisätä merkkejä.",
+    "vain fontit", "Sovellus ei ota fonttia liitetystä tekstistä eikä sitä voi ohjata skripteillä. YA! Font ottaa fontin käyttöön, jotta se näkyy sovelluksen fonttiluettelossa, ja voi lisätä merkkejä.",
     "{font} on käytössä sovellukselle {app}: valitse se sovelluksen fonttiluettelosta.", "”{c}” kopioitu: liitä se sovellukseen {app}.",
     "KIRJASTOT", "KANSIOT", "Kohteessa", "Kirjastot", "Kansiot", "Luo", "Lisää", "Merkin tiedot",
     "Kopioi merkki ”{c}”", "Kopioi HTML ({v})", "Kopioi Unicode-desimaalina ({v})", "Kopioi Unicode-heksana ({v})",
@@ -17,7 +17,7 @@ pub const FI: [&str; N8] = [
     "{n} perhettä", "Suunta", "Sarakkeet",
 ];
 pub const PL: [&str; N8] = [
-    "tylko fonty", "Ta aplikacja nie bierze fontu z wklejonego tekstu i nie obsługuje skryptów. FontCraft włącza font, by pojawił się na liście fontów aplikacji, i może wstawiać znaki.",
+    "tylko fonty", "Ta aplikacja nie bierze fontu z wklejonego tekstu i nie obsługuje skryptów. YA! Font włącza font, by pojawił się na liście fontów aplikacji, i może wstawiać znaki.",
     "{font} jest włączony dla {app}: wybierz go z listy fontów aplikacji.", "Skopiowano „{c}”: wklej w {app}.",
     "BIBLIOTEKI", "FOLDERY", "W", "Biblioteki", "Foldery", "Utwórz", "Dodaj", "Informacje o znaku",
     "Kopiuj znak „{c}”", "Kopiuj HTML ({v})", "Kopiuj jako Unicode dziesiętnie ({v})", "Kopiuj jako Unicode szesnastkowo ({v})",
@@ -31,7 +31,7 @@ pub const PL: [&str; N8] = [
     "{n} rodzin", "Orientacja", "Kolumny",
 ];
 pub const CS: [&str; N8] = [
-    "jen písma", "Tato aplikace nepřebírá písmo z vloženého textu a nejde ovládat skriptem. FontCraft písmo zapne, aby se objevilo v seznamu písem aplikace, a může vkládat znaky.",
+    "jen písma", "Tato aplikace nepřebírá písmo z vloženého textu a nejde ovládat skriptem. YA! Font písmo zapne, aby se objevilo v seznamu písem aplikace, a může vkládat znaky.",
     "{font} je zapnuto pro {app}: vyberte ho v seznamu písem aplikace.", "„{c}“ zkopírováno: vložte ho do {app}.",
     "KNIHOVNY", "SLOŽKY", "V", "Knihovny", "Složky", "Vytvořit", "Přidat", "Informace o znaku",
     "Kopírovat znak „{c}“", "Kopírovat HTML ({v})", "Kopírovat jako Unicode desítkově ({v})", "Kopírovat jako Unicode hex ({v})",
@@ -45,7 +45,7 @@ pub const CS: [&str; N8] = [
     "{n} rodin", "Orientace", "Sloupce",
 ];
 pub const TR: [&str; N8] = [
-    "yalnızca fontlar", "Bu uygulama yapıştırılan metinden fontu almaz ve betikle denetlenemez. FontCraft fontu etkinleştirir, böylece uygulamanın font listesinde görünür; karakter de ekleyebilir.",
+    "yalnızca fontlar", "Bu uygulama yapıştırılan metinden fontu almaz ve betikle denetlenemez. YA! Font fontu etkinleştirir, böylece uygulamanın font listesinde görünür; karakter de ekleyebilir.",
     "{font}, {app} için etkin: uygulamanın font listesinden seçin.", "“{c}” kopyalandı: {app} içine yapıştırın.",
     "KİTAPLIKLAR", "KLASÖRLER", "Konum", "Kitaplıklar", "Klasörler", "Oluştur", "Ekle", "Karakter Bilgisi",
     "“{c}” Karakterini Kopyala", "HTML’yi Kopyala ({v})", "Unicode Ondalık Olarak Kopyala ({v})", "Unicode Onaltılık Olarak Kopyala ({v})",
@@ -59,7 +59,7 @@ pub const TR: [&str; N8] = [
     "{n} aile", "Yön", "Sütunlar",
 ];
 pub const RO: [&str; N8] = [
-    "doar fonturi", "Aplicația nu preia fontul din textul lipit și nu poate fi comandată prin scripturi. FontCraft activează fontul ca să apară în lista de fonturi a aplicației și poate insera caractere.",
+    "doar fonturi", "Aplicația nu preia fontul din textul lipit și nu poate fi comandată prin scripturi. YA! Font activează fontul ca să apară în lista de fonturi a aplicației și poate insera caractere.",
     "{font} este activ pentru {app}: alege-l din lista de fonturi a aplicației.", "„{c}” copiat: lipește-l în {app}.",
     "BIBLIOTECI", "DOSARE", "În", "Biblioteci", "Dosare", "Creează", "Adaugă", "Informații despre caracter",
     "Copiază caracterul „{c}”", "Copiază HTML ({v})", "Copiază ca Unicode zecimal ({v})", "Copiază ca Unicode hex ({v})",
@@ -73,7 +73,7 @@ pub const RO: [&str; N8] = [
     "{n} familii", "Orientare", "Coloane",
 ];
 pub const HU: [&str; N8] = [
-    "csak betűtípusok", "Ez az app nem veszi át a betűtípust a beillesztett szövegből, és nem vezérelhető szkripttel. A FontCraft bekapcsolja a betűtípust, hogy megjelenjen az app listájában, és karaktereket is beilleszthet.",
+    "csak betűtípusok", "Ez az app nem veszi át a betűtípust a beillesztett szövegből, és nem vezérelhető szkripttel. A YA! Font bekapcsolja a betűtípust, hogy megjelenjen az app listájában, és karaktereket is beilleszthet.",
     "A(z) {font} be van kapcsolva ehhez: {app}. Válaszd ki az app betűtípuslistájában.", "„{c}” kimásolva: illeszd be ide: {app}.",
     "KÖNYVTÁRAK", "MAPPÁK", "Hely", "Könyvtárak", "Mappák", "Létrehozás", "Hozzáadás", "Karakterinformáció",
     "„{c}” karakter másolása", "HTML másolása ({v})", "Másolás Unicode decimálisként ({v})", "Másolás Unicode hexaként ({v})",
@@ -87,7 +87,7 @@ pub const HU: [&str; N8] = [
     "{n} család", "Tájolás", "Oszlopok",
 ];
 pub const EL: [&str; N8] = [
-    "μόνο γραμματοσειρές", "Η εφαρμογή δεν παίρνει γραμματοσειρά από επικολλημένο κείμενο ούτε δέχεται σενάρια. Το FontCraft ενεργοποιεί τη γραμματοσειρά ώστε να εμφανίζεται στη λίστα της εφαρμογής και μπορεί να εισάγει χαρακτήρες.",
+    "μόνο γραμματοσειρές", "Η εφαρμογή δεν παίρνει γραμματοσειρά από επικολλημένο κείμενο ούτε δέχεται σενάρια. Το YA! Font ενεργοποιεί τη γραμματοσειρά ώστε να εμφανίζεται στη λίστα της εφαρμογής και μπορεί να εισάγει χαρακτήρες.",
     "Η {font} είναι ενεργή για {app}: επιλέξτε τη στη λίστα γραμματοσειρών της εφαρμογής.", "Αντιγράφηκε «{c}»: επικολλήστε το στο {app}.",
     "ΒΙΒΛΙΟΘΗΚΕΣ", "ΦΑΚΕΛΟΙ", "Στη", "Βιβλιοθήκες", "Φάκελοι", "Δημιουργία", "Προσθήκη", "Πληροφορίες χαρακτήρα",
     "Αντιγραφή χαρακτήρα «{c}»", "Αντιγραφή HTML ({v})", "Αντιγραφή ως δεκαδικό Unicode ({v})", "Αντιγραφή ως δεκαεξαδικό Unicode ({v})",
@@ -101,7 +101,7 @@ pub const EL: [&str; N8] = [
     "{n} οικογένειες", "Προσανατολισμός", "Στήλες",
 ];
 pub const RU: [&str; N8] = [
-    "только шрифты", "Это приложение не берёт шрифт из вставленного текста и не управляется скриптами. FontCraft включает шрифт, чтобы он появился в списке шрифтов приложения, и может вставлять символы.",
+    "только шрифты", "Это приложение не берёт шрифт из вставленного текста и не управляется скриптами. YA! Font включает шрифт, чтобы он появился в списке шрифтов приложения, и может вставлять символы.",
     "{font} включён для {app}: выберите его в списке шрифтов приложения.", "«{c}» скопирован: вставьте его в {app}.",
     "БИБЛИОТЕКИ", "ПАПКИ", "В", "Библиотеки", "Папки", "Создать", "Добавить", "Сведения о символе",
     "Скопировать символ «{c}»", "Скопировать HTML ({v})", "Скопировать как Unicode, десятичный ({v})", "Скопировать как Unicode, шестнадцатеричный ({v})",
@@ -115,7 +115,7 @@ pub const RU: [&str; N8] = [
     "Семейств: {n}", "Ориентация", "Столбцы",
 ];
 pub const UK: [&str; N8] = [
-    "лише шрифти", "Ця програма не бере шрифт із вставленого тексту й не керується скриптами. FontCraft вмикає шрифт, щоб він з’явився в списку шрифтів програми, і може вставляти символи.",
+    "лише шрифти", "Ця програма не бере шрифт із вставленого тексту й не керується скриптами. YA! Font вмикає шрифт, щоб він з’явився в списку шрифтів програми, і може вставляти символи.",
     "{font} увімкнено для {app}: виберіть його в списку шрифтів програми.", "«{c}» скопійовано: вставте його в {app}.",
     "БІБЛІОТЕКИ", "ТЕКИ", "У", "Бібліотеки", "Теки", "Створити", "Додати", "Відомості про символ",
     "Копіювати символ «{c}»", "Копіювати HTML ({v})", "Копіювати як Unicode, десятковий ({v})", "Копіювати як Unicode, шістнадцятковий ({v})",
@@ -129,7 +129,7 @@ pub const UK: [&str; N8] = [
     "Родин: {n}", "Орієнтація", "Стовпці",
 ];
 pub const ID: [&str; N8] = [
-    "hanya font", "App ini tidak mengambil font dari teks yang ditempel dan tidak bisa diskrip. FontCraft mengaktifkan font agar muncul di daftar font app, dan bisa menyisipkan karakter.",
+    "hanya font", "App ini tidak mengambil font dari teks yang ditempel dan tidak bisa diskrip. YA! Font mengaktifkan font agar muncul di daftar font app, dan bisa menyisipkan karakter.",
     "{font} aktif untuk {app}: pilih di daftar font app.", "“{c}” disalin: tempel di {app}.",
     "PUSTAKA", "FOLDER", "Di", "Pustaka", "Folder", "Buat", "Tambah", "Info Karakter",
     "Salin Karakter “{c}”", "Salin HTML ({v})", "Salin sebagai Unicode Desimal ({v})", "Salin sebagai Unicode Hex ({v})",
@@ -143,7 +143,7 @@ pub const ID: [&str; N8] = [
     "{n} keluarga", "Orientasi", "Kolom",
 ];
 pub const VI: [&str; N8] = [
-    "chỉ phông", "Ứng dụng này không lấy phông từ văn bản được dán và không điều khiển được bằng script. FontCraft bật phông để nó hiện trong danh sách phông của ứng dụng và có thể chèn ký tự.",
+    "chỉ phông", "Ứng dụng này không lấy phông từ văn bản được dán và không điều khiển được bằng script. YA! Font bật phông để nó hiện trong danh sách phông của ứng dụng và có thể chèn ký tự.",
     "{font} đã bật cho {app}: chọn nó trong danh sách phông của ứng dụng.", "Đã sao chép “{c}”: dán vào {app}.",
     "THƯ VIỆN", "THƯ MỤC", "Trong", "Thư viện", "Thư mục", "Tạo", "Thêm", "Thông tin ký tự",
     "Sao chép ký tự “{c}”", "Sao chép HTML ({v})", "Sao chép dạng Unicode thập phân ({v})", "Sao chép dạng Unicode hex ({v})",
@@ -157,7 +157,7 @@ pub const VI: [&str; N8] = [
     "{n} họ", "Hướng", "Cột",
 ];
 pub const ZH_HANS: [&str; N8] = [
-    "仅字体", "此应用不会采用粘贴文本的字体，也不支持脚本。FontCraft 会启用字体，使其出现在应用的字体列表中，并可插入字符。",
+    "仅字体", "此应用不会采用粘贴文本的字体，也不支持脚本。YA! Font 会启用字体，使其出现在应用的字体列表中，并可插入字符。",
     "{font} 已为 {app} 启用：请在应用的字体列表中选择它。", "已拷贝“{c}”：请粘贴到 {app}。",
     "资源库", "文件夹", "位于", "资源库", "文件夹", "创建", "添加", "字符信息",
     "拷贝字符“{c}”", "拷贝 HTML（{v}）", "拷贝为 Unicode 十进制（{v}）", "拷贝为 Unicode 十六进制（{v}）",
@@ -171,7 +171,7 @@ pub const ZH_HANS: [&str; N8] = [
     "{n} 个系列", "方向", "栏数",
 ];
 pub const ZH_HANT: [&str; N8] = [
-    "僅字體", "此 App 不會採用貼上文字的字體，也不支援腳本。FontCraft 會啟用字體，使其出現在 App 的字體列表中，並可插入字元。",
+    "僅字體", "此 App 不會採用貼上文字的字體，也不支援腳本。YA! Font 會啟用字體，使其出現在 App 的字體列表中，並可插入字元。",
     "{font} 已為 {app} 啟用：請在 App 的字體列表中選擇它。", "已拷貝「{c}」：請貼到 {app}。",
     "資料庫", "檔案夾", "位於", "資料庫", "檔案夾", "建立", "加入", "字元資訊",
     "拷貝字元「{c}」", "拷貝 HTML（{v}）", "拷貝為 Unicode 十進位（{v}）", "拷貝為 Unicode 十六進位（{v}）",
@@ -185,7 +185,7 @@ pub const ZH_HANT: [&str; N8] = [
     "{n} 個系列", "方向", "欄數",
 ];
 pub const JA: [&str; N8] = [
-    "フォントのみ", "このアプリはペーストしたテキストのフォントを使わず、スクリプトにも対応していません。FontCraft はフォントを有効にしてアプリのフォント一覧に表示させ、文字を挿入できます。",
+    "フォントのみ", "このアプリはペーストしたテキストのフォントを使わず、スクリプトにも対応していません。YA! Font はフォントを有効にしてアプリのフォント一覧に表示させ、文字を挿入できます。",
     "{font} は {app} 用に有効です：アプリのフォント一覧で選択してください。", "“{c}” をコピーしました：{app} にペーストしてください。",
     "ライブラリ", "フォルダ", "場所", "ライブラリ", "フォルダ", "作成", "追加", "文字情報",
     "文字“{c}”をコピー", "HTML をコピー（{v}）", "Unicode 10進でコピー（{v}）", "Unicode 16進でコピー（{v}）",
@@ -199,7 +199,7 @@ pub const JA: [&str; N8] = [
     "{n} ファミリー", "方向", "段数",
 ];
 pub const KO: [&str; N8] = [
-    "서체만", "이 앱은 붙여넣은 텍스트의 서체를 받지 않으며 스크립트로 제어할 수 없습니다. FontCraft는 서체를 켜서 앱의 서체 목록에 나타나게 하고 문자를 삽입할 수 있습니다.",
+    "서체만", "이 앱은 붙여넣은 텍스트의 서체를 받지 않으며 스크립트로 제어할 수 없습니다. YA! Font는 서체를 켜서 앱의 서체 목록에 나타나게 하고 문자를 삽입할 수 있습니다.",
     "{font}이(가) {app}에 켜졌습니다. 앱의 서체 목록에서 선택하십시오.", "‘{c}’을(를) 복사했습니다. {app}에 붙여넣으십시오.",
     "라이브러리", "폴더", "위치", "라이브러리", "폴더", "생성", "추가", "문자 정보",
     "문자 ‘{c}’ 복사", "HTML 복사({v})", "유니코드 10진수로 복사({v})", "유니코드 16진수로 복사({v})",

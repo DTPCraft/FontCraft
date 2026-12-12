@@ -1,13 +1,13 @@
-# FontCraft for Android: the same code as the desktop app (../src), built as the library Android
+# YA! Font for Android: the same code as the desktop app (../src), built as the library Android
 # loads (NativeActivity). Built with ../packaging/android/build-apk.sh (cargo-apk).
 [package]
-name = "fontcraft-android"
+name = "yafont-android"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "fontcraft"
+name = "yafont"
 path = "../src/main.rs"
 crate-type = ["cdylib"]
 
@@ -25,7 +25,7 @@ memmap2 = "0.9"
 plist = "1"
 serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png"] }
-# FontCraft's icons are drawn from the SVG files in assets/icons/source.
+# YA! Font's icons are drawn from the SVG files in assets/icons/source.
 resvg = { version = "0.49", default-features = false }
 # Reading the fonts used in Office and OpenDocument files (Missing Fonts).
 zip = { version = "9.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
@@ -41,8 +41,8 @@ codegen-units = 1
 strip = true
 
 [package.metadata.android]
-package = "app.fontcraft"
-apk_name = "FontCraft"
+package = "app.yafont"
+apk_name = "YAFont"
 # ARM64 phones and tablets, and Intel/AMD (x86_64) devices and emulators.
 build_targets = ["aarch64-linux-android", "x86_64-linux-android"]
 resources = "res"
@@ -53,7 +53,7 @@ min_sdk_version = 31
 target_sdk_version = 35
 
 [package.metadata.android.application]
-label = "FontCraft"
+label = "YA! Font"
 icon = "@mipmap/ic_launcher"
 # Full screen: the system bar (network, battery, clock) is hidden.
 theme = "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"

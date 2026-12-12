@@ -1,4 +1,4 @@
-﻿# Installs FontCraft with its installer without questions (for this user, in a test folder), checks
+﻿# Installs YA! Font with its installer without questions (for this user, in a test folder), checks
 # that the program installed is the one made for this PC's processor, that it needs no Visual C++
 # Redistributable and that it starts, then uninstalls it.
 #
@@ -7,12 +7,12 @@ param([string]$Setup)
 $ErrorActionPreference = 'Stop'
 $App = (Resolve-Path "$PSScriptRoot\..\..").Path
 if (-not $Setup) {
-    $Setup = (Get-ChildItem "$App\target\dist\FontCraft-*-Windows-Setup.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+    $Setup = (Get-ChildItem "$App\target\dist\YA-Font-*-Windows-Setup.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
-$Dir = Join-Path $env:TEMP 'FontCraft-prueba'
+$Dir = Join-Path $env:TEMP 'YA-Font-prueba'
 $p = Start-Process -FilePath $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$Dir`"" -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "El instalador terminó con el código $($p.ExitCode)." }
-$Exe = Join-Path $Dir 'FontCraft.exe'
+$Exe = Join-Path $Dir 'YAFont.exe'
 if (-not (Test-Path $Exe)) { throw "No se instaló $Exe." }
 
 # Which processor the installed program is for: the Machine field of its PE header.
@@ -29,18 +29,18 @@ if ($built -ne $native) { throw 'El instalador eligió el programa de otro proce
 # wouldn't tell).
 . (Join-Path $PSScriptRoot 'pe-imports.ps1')
 $needs = @(Get-VcRuntimeImports $Exe)
-if ($needs.Count -gt 0) { throw "FontCraft pide $($needs -join ', '): no arrancaría en un PC sin el Visual C++ Redistributable." }
+if ($needs.Count -gt 0) { throw "YA! Font pide $($needs -join ', '): no arrancaría en un PC sin el Visual C++ Redistributable." }
 Write-Host 'No necesita el Visual C++ Redistributable.'
 
-# FontCraft is a window program: Start-Process waits for it and gives it a file for what it prints.
-$Out = Join-Path $env:TEMP 'fontcraft-version.txt'
+# YA! Font is a window program: Start-Process waits for it and gives it a file for what it prints.
+$Out = Join-Path $env:TEMP 'yafont-version.txt'
 $v = Start-Process -FilePath $Exe -ArgumentList '--version' -Wait -PassThru -NoNewWindow -RedirectStandardOutput $Out
 $Text = (Get-Content $Out -Raw).Trim()
-if ($v.ExitCode -ne 0 -or $Text -notlike 'FontCraft *') { throw "FontCraft no arrancó (código $($v.ExitCode), salida «$Text»)." }
+if ($v.ExitCode -ne 0 -or $Text -notlike 'YA! Font *') { throw "YA! Font no arrancó (código $($v.ExitCode), salida «$Text»)." }
 Write-Host "Arranca: $Text"
 
 # The uninstaller copies itself elsewhere and carries on there, so wait for the program to go.
 Start-Process -FilePath (Join-Path $Dir 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
 for ($i = 0; $i -lt 30 -and (Test-Path $Exe); $i++) { Start-Sleep -Seconds 1 }
-if (Test-Path $Exe) { throw 'El desinstalador no quitó FontCraft.' }
+if (Test-Path $Exe) { throw 'El desinstalador no quitó YA! Font.' }
 Write-Host 'Se desinstala bien. Todo correcto.'

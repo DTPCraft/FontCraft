@@ -1,4 +1,4 @@
-//! Printing the font catalog: a window with what to print and how, then FontCraft lays out the
+//! Printing the font catalog: a window with what to print and how, then YA! Font lays out the
 //! pages (on the default printer's paper), saves them as a PDF and opens the system's own print
 //! dialog for it (macOS: the standard print panel; Windows: the default PDF app's print; Linux:
 //! the default PDF viewer, which has Print).
@@ -506,7 +506,7 @@ fn lay_out(entries: &[Entry], dlg: &PrintSettings) -> Vec<Page> {
     // Page numbers.
     let n = pages.len();
     for (i, p) in pages.iter_mut().enumerate() {
-        if let Some(r) = ui_text(&format!("FontCraft  ·  {} / {}", i + 1, n), 7.5, width) {
+        if let Some(r) = ui_text(&format!("YA! Font  ·  {} / {}", i + 1, n), 7.5, width) {
             p.blit(&r, MARGIN, paper.h - MARGIN, 120);
         }
     }
@@ -596,7 +596,7 @@ fn print_pdf(done: Done) -> Result<(), String> {
     #[cfg(any(target_os = "windows", all(target_os = "linux", not(target_os = "android"))))]
     {
         let sheets: Vec<crate::printsys::Sheet> = done.pages.into_iter().map(|p| crate::printsys::Sheet { w: p.w, h: p.h, px: p.px }).collect();
-        match crate::printsys::print(sheets, done.paper.w, done.paper.h, "FontCraft") {
+        match crate::printsys::print(sheets, done.paper.w, done.paper.h, "YA! Font") {
             Ok(()) => Ok(()),
             Err(_) => open_with_viewer(&done.path),
         }
@@ -864,7 +864,7 @@ impl App {
             let out = job.clone();
             std::thread::spawn(move || {
                 let pages = lay_out(&entries, &settings);
-                let path = std::env::temp_dir().join("FontCraft Catalog.pdf");
+                let path = std::env::temp_dir().join("YA! Font Catalog.pdf");
                 let paper = settings.paper.clone();
                 let r = write_pdf(&pages, &settings.paper, &path).map(|_| Done { path, pages, paper }).map_err(|e| e.to_string());
                 *out.lock().unwrap() = Some(r);

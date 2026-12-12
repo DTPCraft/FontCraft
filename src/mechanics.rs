@@ -1,20 +1,16 @@
-//! Values taken from RightFont itself (addresses in its main program; details in MECHANICS.md).
+//! Fixed values YA! Font works with: sizes, layout, limits and timings.
 
 /// Preview size in the font list when the person never changed it.
-/// -[RFPreferencesHandler fontPreviewListViewFontSize] at 0x1000aa540 returns 16 when unset.
 pub const LIST_PREVIEW_SIZE: f32 = 16.0;
 
 /// Preview size of the sample (single font) view when never changed.
-/// -[RFPreferencesHandler fontPreviewSampleViewFontSize] at 0x1000aa494 returns 24 when unset.
 pub const SAMPLE_PREVIEW_SIZE: f32 = 24.0;
 
-/// Glyph size on the Glyphs page. RightFont's default is 24 (-[RFPreferencesHandler glyphFontSize]
-/// at 0x1000aa7d4 returns 24 when unset); the person asked for 72 points.
+/// Glyph size on the Glyphs page: 72 points, as the person asked.
 pub const GLYPH_SIZE: f32 = 72.0;
 
 /// The Glyphs page's own size buttons: ±2 points, from 56 to 128.
-/// -[RFFontGlyphViewController increaseFontSize:] at 0x1000b7388 adds 2 while the size is ≤ 126
-/// (constant at 0x100282518); decreaseFontSize: at 0x1000b7300 takes 2 while it is ≥ 58.
+/// The + button adds 2 while the size is ≤ 126; the − button takes 2 while it is ≥ 58.
 pub const GLYPH_STEP: f32 = 2.0;
 pub const GLYPH_MIN: f32 = 56.0;
 pub const GLYPH_MAX: f32 = 128.0;
@@ -23,110 +19,99 @@ pub const GLYPH_MAX: f32 = 128.0;
 pub const PANEL_PREVIEW_SIZE: f32 = 60.0;
 
 /// Bigger / smaller font size step (menu or keys): the slider value plus or minus 4,
-/// never past the slider's limit. -[RFMainWindowController increaseFontSizeNotified:] at 0x10003b4c4.
+/// never past the slider's limit.
 pub const SIZE_STEP: f32 = 4.0;
 
-/// A font row in the list (-[RFFontItemView updateTextRenderLayerFrame] at 0x100068570): the sample
-/// is drawn from 23 points below the row's top, 12 points in from each side, and ends 5 points above
-/// its bottom (frame = 12, 23, width − 24, height − 28), so a row is the sample's height + 28.
+/// A font row in the list: the sample is drawn from 23 points below the row's top, 12 points in
+/// from each side, and ends 5 points above its bottom (frame = 12, 23, width − 24, height − 28),
+/// so a row is the sample's height + 28.
 pub const ROW_SAMPLE_TOP: f32 = 23.0;
 pub const ROW_SAMPLE_BOTTOM: f32 = 5.0;
 pub const ROW_SIDE: f32 = 12.0;
-/// The row's icons sit on a line 15 points below its top (activation icon 14 × 14 at y 8,
-/// -[RFFontItemView updateLayer] at 0x100068b4c).
+/// The row's icons sit on a line 15 points below its top (activation icon 14 × 14 at y 8).
 pub const ROW_ICON_Y: f32 = 15.0;
-/// The star button: 16 × 16 at (width − 24, 8), so its centre is 16 points from the right edge
-/// (0x100068b4c).
+/// The star button: 16 × 16 at (width − 24, 8), so its centre is 16 points from the right edge.
 pub const STAR_FROM_RIGHT: f32 = 16.0;
 
-/// The style bars along a family row's foot (RightFont 5, View › Always Show Style Bars, setting
-/// style_bars_always; Previous / Next Style on the arrow keys): the room they take under the sample,
-/// each bar's thickness, the gap between bars and a bar's widest. RightFont 5 draws them with its own
-/// interface toolkit, which doesn't say their sizes; estimated.
+/// The style bars along a family row's foot (setting style_bars_always, "Always show style bars";
+/// ← and → step through the styles): the room they take under the sample, each bar's thickness,
+/// the gap between bars and a bar's widest. Estimated.
 pub const STYLE_BARS_H: f32 = 8.0;
 pub const STYLE_BAR_THICK: f32 = 3.0;
 pub const STYLE_BAR_GAP: f32 = 3.0;
 pub const STYLE_BAR_MAX_W: f32 = 24.0;
-/// In the grid's tiles (RightFont 5 shows them in its grid too, the person's view there, with
-/// style_bars_always true in its ui-state.json): centred along the foot of the sample square, at
+/// In the grid's tiles too (the person's view): centred along the foot of the sample square, at
 /// most this far in from its sides, their centre line this far above its bottom edge. Estimated.
 pub const GRID_BARS_SIDE: f32 = 14.0;
 pub const GRID_BARS_FROM_BOTTOM: f32 = 11.0;
 
-/// The local server AI assistants connect to (aiserver.rs): the first port FontCraft tries on
-/// 127.0.0.1, then the next nine. RightFont 5 serves at "http://127.0.0.1:" + its port + "/mcp" and
-/// says "Port … is in use by another app." when its port is taken (file offsets 0x12b9298, 0x12b92aa
-/// of rightfont-desktop 2026.2); its port number is in its code, not its strings, and FontCraft must
-/// not take the same one while both run, so this is FontCraft's own choice (6767 is Affinity's MCP
-/// server, which RightFont 5 connects to: "http://127.0.0.1:6767" at file offset 0x11d6e9a).
+/// The local server AI assistants connect to (aiserver.rs): the first port YA! Font tries on
+/// 127.0.0.1, then the next nine. It is YA! Font's own choice, so as not to take a port another
+/// app's server uses while both run (6767, for one, is Affinity's MCP server).
 pub const AI_PORT: u16 = 47250;
 
 /// The size slider's limits aren't in the code (they come from the window layout file); estimated.
 pub const SIZE_MIN: f32 = 10.0;
 pub const SIZE_MAX: f32 = 160.0;
 
-/// The first macOS major version FontCraft hasn't been tested on: RightFont counts a system as
-/// compatible while `NSProcessInfo.operatingSystemVersion.majorVersion < 28` (+[RFGlobals
-/// isCompatibleSystemVersion] at 0x1000e97f0, `cmp x8, #0x1c; cset w0, lt`), and otherwise shows
-/// "There may be compatibility issues with the %@ of macOS, it is recommended to upgrade to the
-/// latest version of RightFont." (string 0x100285eb3, shown from 0x100019e58).
+/// The first macOS major version YA! Font hasn't been tested on: from this version on, YA! Font
+/// says so once per system version and recommends a newer YA! Font.
 pub const UNTESTED_MACOS_MAJOR: u32 = 28;
 
 /// Going back to the menu bar from full screen: the longest wait for macOS to say the window has
 /// left full screen (windowDidExitFullScreen; its animation takes about half a second) before the
-/// window is hidden anyway. Estimated; RightFont has no full-screen window (its panel only hides).
+/// window is hidden anyway. Estimated.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const LEAVE_FULLSCREEN_MAX_S: f64 = 3.0;
 
 /// An app that reads the installed fonts only when it opens (TraceDraw: fontdb scans the font
 /// folders once, "system fonts read in 144 ms" in its log, no folder watcher, no CoreText
-/// notice) shows a font FontCraft turned on while it was open only after it is reopened: the
+/// notice) shows a font YA! Font turned on while it was open only after it is reopened: the
 /// font stays this long after the app closes, so reopening it lists the font; then it goes, as
-/// it does when FontCraft quits. Estimated.
+/// it does when YA! Font quits. Estimated.
 pub const REOPEN_GRACE_S: f64 = 60.0;
 
 /// The longest wait for DesignCraft to answer a command script over its control channel
-/// (it answered at once in the tests; a stuck app mustn't hold FontCraft's worker). Estimated.
+/// (it answered at once in the tests; a stuck app mustn't hold YA! Font's worker). Estimated.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const CHANNEL_WAIT_S: f64 = 5.0;
 
-/// PressCraft's font field, filled through Accessibility (presscraft.rs): the pause after each step
-/// (the field taking the keyboard, the family typed in, the style menu opened) for PressCraft to
+/// YA! Design's font field, filled through Accessibility (yadesign.rs): the pause after each step
+/// (the field taking the keyboard, the family typed in, the style menu opened) for YA! Design to
 /// draw a frame; the longest wait for the field to show the family after Return; how many times its
-/// interface is asked for (AccessKit sends PressCraft's widgets to macOS only after the first
+/// interface is asked for (AccessKit sends YA! Design's widgets to macOS only after the first
 /// question, a frame later), every 250 ms; and the most elements looked at. Estimated.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_STEP_MS: u64 = 220;
+pub const YADESIGN_STEP_MS: u64 = 220;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_PICK_WAIT_MS: u64 = 1500;
+pub const YADESIGN_PICK_WAIT_MS: u64 = 1500;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_TREE_TRIES: u32 = 8;
+pub const YADESIGN_TREE_TRIES: u32 = 8;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_TREE_NODES: usize = 6000;
+pub const YADESIGN_TREE_NODES: usize = 6000;
 
-/// PressCraft's font watcher (its builds from 2026-11-25: text.rs `watch_fonts`) looks at the font
-/// folders every 1.5 s and then reads them all again: a font FontCraft just turned on is counted in
-/// its list this long after it was put in ~/Library/Fonts/FontCraft (1.5 s look plus the reading,
+/// YA! Design's font watcher (its builds from 2026-11-25: text.rs `watch_fonts`) looks at the font
+/// folders every 1.5 s and then reads them all again: a font YA! Font just turned on is counted in
+/// its list this long after it was put in ~/Library/Fonts/YA! Font (1.5 s look plus the reading,
 /// estimated), and when its field still doesn't have it, it is asked once more this long later.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_RESCAN_S: f64 = 4.0;
+pub const YADESIGN_RESCAN_S: f64 = 4.0;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_RETRY_MS: u64 = 2000;
-/// A glyph pasted into PressCraft as rich text: how long its rich text stays on the clipboard for
-/// PressCraft to read it (it does on its next frame) before the person's clipboard comes back.
+pub const YADESIGN_RETRY_MS: u64 = 2000;
+/// A glyph pasted into YA! Design as rich text: how long its rich text stays on the clipboard for
+/// YA! Design to read it (it does on its next frame) before the person's clipboard comes back.
 /// Estimated.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub const PRESSCRAFT_PASTE_MS: u64 = 400;
+pub const YADESIGN_PASTE_MS: u64 = 400;
 
-/// FontCraft opened again (Finder, Dock, Launchpad, Spotlight) while it works in the menu bar
-/// shows its window, as RightFont does (-[RFAppDelegate applicationShouldHandleReopen:
-/// hasVisibleWindows:], 0x1000db7fc) — but not within this long of starting or of a trip to or
-/// from the menu bar, when macOS activates the app on its own. Estimated (RightFont gets the reopen
-/// event itself; FontCraft's window library doesn't pass it on, so the activation is watched).
+/// YA! Font opened again (Finder, Dock, Launchpad, Spotlight) while it works in the menu bar
+/// shows its window — but not within this long of starting or of a trip to or from the menu bar,
+/// when macOS activates the app on its own. Estimated (YA! Font's window library doesn't pass the
+/// reopen event on, so the activation is watched).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const REOPEN_SETTLE_MS: u64 = 2500;
 
-/// FontCraft opened again from the Finder while in the menu bar: how long macOS is left to finish
+/// YA! Font opened again from the Finder while in the menu bar: how long macOS is left to finish
 /// bringing it forward before its window comes up and goes full screen (a full-screen move started
 /// at once was given up by macOS in the test on this Mac). Estimated.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -157,7 +142,7 @@ pub fn macos_version() -> Option<String> {
     (!v.is_empty()).then_some(v)
 }
 
-/// Whether FontCraft has been tested on a macOS version (RightFont's rule above).
+/// Whether YA! Font has been tested on a macOS version (see UNTESTED_MACOS_MAJOR).
 pub fn is_compatible_macos(version: &str) -> bool {
     version.split('.').next().and_then(|m| m.parse::<u32>().ok()).is_none_or(|m| m < UNTESTED_MACOS_MAJOR)
 }

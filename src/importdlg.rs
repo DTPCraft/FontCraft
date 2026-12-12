@@ -2,7 +2,7 @@
 //! - "In": a pop-up menu offering only "Library ▸" and "Folder ▸"; nothing is chosen in advance.
 //!   Each shows the whole tree of the libraries or folders with their icons (`treemenu`), so fonts
 //!   can go straight into one of them or one of their subfolders.
-//!   "Add" copies chosen font files and/or folders there (a FontCraft library files them into A–Z
+//!   "Add" copies chosen font files and/or folders there (a YA! Font library files them into A–Z
 //!   folders itself; every library lists its fonts alphabetically).
 //! - "Create": a pop-up menu (Library / Folder) and "Add", which opens the same window as the
 //!   sidebar's "Libraries +" (a new library, or a .fcl made earlier) or "Folders +".
@@ -93,7 +93,7 @@ impl App {
                     let chosen = dlg.target.map(|i| (i, dlg.sub.clone()));
                     let libs = &self.libraries;
                     // The system's own menu where it offers one (Library ▸ / Folder ▸, each with every
-                    // library or folder and its lists), else FontCraft's tree menu.
+                    // library or folder and its lists), else YA! Font's tree menu.
                     let native_items = || {
                         use crate::nativemenu::{MIcon, NItem};
                         let mut v = Vec::new();

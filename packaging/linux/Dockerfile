@@ -1,5 +1,5 @@
-# The other processor's half of FontCraft for Linux (packaging/linux/build-deb.sh): Ubuntu 22.04
-# with that processor's C compiler and the libraries FontCraft links for it (GTK for the menu bar
+# The other processor's half of YA! Font for Linux (packaging/linux/build-deb.sh): Ubuntu 22.04
+# with that processor's C compiler and the libraries YA! Font links for it (GTK for the menu bar
 # icon and the print dialog, xdo for its menus), installed beside the computer's own packages
 # (Debian multiarch): amd64 packages come from archive.ubuntu.com, arm64 ones from
 # ports.ubuntu.com. Rust itself is the computer's, lent to the container when it runs.

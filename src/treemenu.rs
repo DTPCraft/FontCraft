@@ -33,7 +33,7 @@ fn row(ui: &mut egui::Ui, pal: &Pal, indent: f32, icon: &dyn Fn(&egui::Painter, 
 }
 
 /// The tree of every library (`kind` = Fcl) or folder (`kind` = Folder) in `order`. Returns the
-/// place chosen. In a FontCraft library the lists are its families (the library files fonts A–Z
+/// place chosen. In a YA! Font library the lists are its families (the library files fonts A–Z
 /// itself), so choosing one of them points at the library; a folder's subfolders are real places.
 pub fn tree(ui: &mut egui::Ui, pal: &Pal, libraries: &[Library], order: &[usize], kind: LibKind, chosen: Option<&Place>) -> Option<Place> {
     let mut out = None;

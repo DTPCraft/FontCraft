@@ -1272,36 +1272,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fontcraft"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "block2 0.6.2",
- "core-foundation 0.10.1",
- "eframe",
- "global-hotkey",
- "gtk",
- "image",
- "memmap2",
- "miniz_oxide 0.9.1",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "plist",
- "raw-window-handle",
- "resvg",
- "rfd",
- "serde_json",
- "trash",
- "tray-icon",
- "ttf-parser",
- "ureq",
- "winit",
- "winresource",
- "zip",
-]
-
-[[package]]
 name = "fontique"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5588,6 +5558,37 @@ name = "xml-rs"
 version = "0.8.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+
+[[package]]
+name = "yafont"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "arboard",
+ "block2 0.6.2",
+ "core-foundation 0.10.1",
+ "eframe",
+ "global-hotkey",
+ "gtk",
+ "image",
+ "memmap2",
+ "miniz_oxide 0.9.1",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "plist",
+ "raw-window-handle",
+ "resvg",
+ "rfd",
+ "serde_json",
+ "trash",
+ "tray-icon",
+ "ttf-parser",
+ "ureq",
+ "winit",
+ "winresource",
+ "zip",
+]
 
 [[package]]
 name = "yeslogic-fontconfig-sys"

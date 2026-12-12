@@ -1,6 +1,7 @@
-// No console window behind FontCraft on Windows.
+// No console window behind YA! Font on Windows.
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod brand;
 mod finder;
 mod gridview;
 mod keys;
@@ -49,7 +50,7 @@ mod gfonts;
 mod background;
 mod importdlg;
 mod autoact;
-mod presscraft;
+mod yadesign;
 mod aiserver;
 mod mechanics;
 mod langs;
@@ -196,7 +197,7 @@ struct App {
     /// The local server AI assistants connect to (Settings › General › AI Assistants).
     ai: aiserver::AiServer,
     favorites: HashSet<String>,
-    /// Font files on only until FontCraft quits ("Activate Temporarily").
+    /// Font files on only until YA! Font quits ("Activate Temporarily").
     temp_active: HashSet<PathBuf>,
     /// Sidebar sections folded away.
     folded: HashSet<String>,
@@ -236,7 +237,7 @@ struct App {
     /// Whether the left (lists) and right (font details) panels are unfolded.
     left_open: bool,
     right_open: bool,
-    /// Waiting for the keys of a new "open FontCraft" shortcut.
+    /// Waiting for the keys of a new "open YA! Font" shortcut.
     recording_hotkey: bool,
     import_dlg: Option<importdlg::ImportDlg>,
     autoact: autoact::AutoAct,
@@ -285,16 +286,15 @@ struct App {
     missing: missing::MissingState,
     /// Glyph metrics pictures (hover preview, character info), by face, glyph and pixel size.
     metrics_cache: HashMap<(usize, u16, u32), std::rc::Rc<metrics::GlyphMetrics>>,
-    /// FontCraft's icon for the sidebar, in the version for the current look (dark or light).
+    /// YA! Font's icon for the sidebar, in the version for the current look (dark or light).
     logo: Option<(bool, egui::TextureHandle)>,
     /// What the search box looks through, per family (see search_text).
     search_index: std::cell::OnceCell<Vec<String>>,
-    /// Glyphs page filter: a character typed (or U+XXXX) and a kind of character (RightFont's
-    /// "SELF.character == %@" / "SELF.unicodeCategory == %@", strings at 0x10029147c / 0x100291461).
+    /// Glyphs page filter: a character typed (or U+XXXX) and a kind of character.
     glyph_find: String,
     glyph_kind: usize,
-    /// Watches the libraries' and folders' files (RightFont's RFFileWatcher), the folders it was made
-    /// for, and when to read them again after a change (changes come in bursts while files copy).
+    /// Watches the libraries' and folders' files, the folders it was made for, and when to read
+    /// them again after a change (changes come in bursts while files copy).
     watcher: Option<watch::Watcher>,
     watched: Vec<PathBuf>,
     reread_at: Option<f64>,
@@ -362,7 +362,7 @@ fn view_symbol(view: View) -> &'static str {
     }
 }
 
-/// FontCraft's own drawing of a sidebar entry's picture, where the system has no symbol.
+/// YA! Font's own drawing of a sidebar entry's picture, where the system has no symbol.
 fn paint_view_icon(p: &egui::Painter, view: View, c: Pos2, icol: Color32) {
     let st = Stroke::new(1.3_f32, icol);
     match view {
@@ -576,9 +576,9 @@ impl App {
             cc.egui_ctx.set_embed_viewports(true);
         }
         let mut settings = Settings::load();
-        // FONTCRAFT_VIEW (test pictures): grid, samples or list, without saving it.
+        // YAFONT_VIEW (test pictures): grid, samples or list, without saving it.
         if screenshot.is_some() {
-            match std::env::var("FONTCRAFT_VIEW").as_deref() {
+            match std::env::var("YAFONT_VIEW").as_deref() {
                 Ok("grid") => settings.view_mode = settings::ViewMode::Grid,
                 Ok("samples") => settings.view_mode = settings::ViewMode::Samples,
                 Ok("list") => settings.view_mode = settings::ViewMode::List,
@@ -586,7 +586,7 @@ impl App {
             }
         }
         let libraries = libs::load_libraries();
-        // FontCraft's libraries show FontCraft's library icon in the file manager (Windows, Linux).
+        // YA! Font's libraries show YA! Font's library icon in the file manager (Windows, Linux).
         {
             let dirs: Vec<PathBuf> = libraries.iter().filter(|l| l.kind == libs::LibKind::Fcl).map(|l| l.path.clone()).collect();
             std::thread::spawn(move || dirs.iter().for_each(|d| fcl::mark_as_library(d)));
@@ -598,13 +598,13 @@ impl App {
             .unwrap_or_default();
         let mut selected = if lib.families.is_empty() { None } else { Some(Row::Family(0)) };
         // Lets the automatic checks open a particular family.
-        if let Ok(name) = std::env::var("FONTCRAFT_SELECT") {
+        if let Ok(name) = std::env::var("YAFONT_SELECT") {
             if let Some(i) = lib.families.iter().position(|f| f.name == name) {
                 selected = Some(Row::Family(i));
             }
         }
         // Lets the automatic checks open a particular list.
-        let view = match std::env::var("FONTCRAFT_VIEW").as_deref() {
+        let view = match std::env::var("YAFONT_VIEW").as_deref() {
             Ok("serif") => View::Class(fonts::Class::Serif),
             Ok("sans") => View::Class(fonts::Class::Sans),
             Ok("script") => View::Class(fonts::Class::Script),
@@ -616,13 +616,13 @@ impl App {
             Ok("set") if libraries.last().is_some_and(|l| !l.sets.is_empty()) => View::LibSet(libraries.len() - 1, 0),
             _ => View::All,
         };
-        let new_lib = std::env::var("FONTCRAFT_NEW_LIBRARY")
+        let new_lib = std::env::var("YAFONT_NEW_LIBRARY")
             .ok()
             .map(libs::NewLib::new)
-            .or_else(|| std::env::var("FONTCRAFT_NEW_FCL").ok().map(|_| libs::NewLib::library()));
+            .or_else(|| std::env::var("YAFONT_NEW_FCL").ok().map(|_| libs::NewLib::library()));
         let share_choice = fcl::ShareWith::from_setting(&settings.share);
         let start_hidden = screenshot.is_none() && std::env::args().any(|a| a == "--background");
-        // "Keep FontCraft in the menu bar" on (or started at login): FontCraft starts in the
+        // "Keep YA! Font in the menu bar" on (or started at login): YA! Font starts in the
         // background, only its menu bar asterisk showing, until the asterisk is clicked.
         let hide_at_start = starts_in_background(&settings, screenshot.is_some());
         let bg = background::Background::default();
@@ -638,11 +638,11 @@ impl App {
             notice: None,
             members: Vec::new(),
             lib_collapsed: HashSet::new(),
-            gf: gfonts::GState { open: std::env::var("FONTCRAFT_GOOGLE").is_ok(), ..Default::default() },
-            left_open: !cfg!(target_os = "android") && std::env::var("FONTCRAFT_LEFT").as_deref() != Ok("closed"),
-            right_open: !cfg!(target_os = "android") && std::env::var("FONTCRAFT_RIGHT").as_deref() != Ok("closed"),
+            gf: gfonts::GState { open: std::env::var("YAFONT_GOOGLE").is_ok(), ..Default::default() },
+            left_open: !cfg!(target_os = "android") && std::env::var("YAFONT_LEFT").as_deref() != Ok("closed"),
+            right_open: !cfg!(target_os = "android") && std::env::var("YAFONT_RIGHT").as_deref() != Ok("closed"),
             recording_hotkey: false,
-            import_dlg: if std::env::var("FONTCRAFT_IMPORT_FONTS").is_ok() { Some(importdlg::ImportDlg::default()) } else { None },
+            import_dlg: if std::env::var("YAFONT_IMPORT_FONTS").is_ok() { Some(importdlg::ImportDlg::default()) } else { None },
             autoact: autoact::AutoAct::default(),
             bg,
             start_hidden,
@@ -674,7 +674,7 @@ impl App {
             logo: None,
             search_index: std::cell::OnceCell::new(),
             // Lets the automatic checks show the glyph filter and the search filled in.
-            glyph_find: std::env::var("FONTCRAFT_GLYPH_FIND").unwrap_or_default(),
+            glyph_find: std::env::var("YAFONT_GLYPH_FIND").unwrap_or_default(),
             glyph_kind: 0,
             watcher: None,
             watched: Vec::new(),
@@ -683,7 +683,7 @@ impl App {
             scan_again: false,
             icon_dark: None,
             icon_checked: -10.0,
-            search: std::env::var("FONTCRAFT_SEARCH").unwrap_or_default(),
+            search: std::env::var("YAFONT_SEARCH").unwrap_or_default(),
             preview: settings.default_preview.clone(),
             size: settings.default_size,
             selected,
@@ -692,11 +692,11 @@ impl App {
             ai: Default::default(),
             favorites,
             temp_active: HashSet::new(),
-            // FONTCRAFT_UNFOLD (test pictures): every sidebar section open, without saving it.
-            folded: if std::env::var("FONTCRAFT_UNFOLD").is_ok() { HashSet::new() } else { std::fs::read_to_string(folded_path()).map(|s| s.lines().filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default() },
+            // YAFONT_UNFOLD (test pictures): every sidebar section open, without saving it.
+            folded: if std::env::var("YAFONT_UNFOLD").is_ok() { HashSet::new() } else { std::fs::read_to_string(folded_path()).map(|s| s.lines().filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default() },
             smart_extra: load_smart_extra(),
             cache: HashMap::new(),
-            detail_tab: match std::env::var("FONTCRAFT_PANEL").as_deref() {
+            detail_tab: match std::env::var("YAFONT_PANEL").as_deref() {
                 Ok("sizes") => panel::DetailTab::Sizes,
                 Ok("glyphs") => panel::DetailTab::Glyphs,
                 Ok("features") => panel::DetailTab::Features,
@@ -704,7 +704,7 @@ impl App {
                 _ => panel::DetailTab::Preview,
             },
             features: HashMap::new(),
-            feature_open: std::env::var("FONTCRAFT_OPEN_FEATURES")
+            feature_open: std::env::var("YAFONT_OPEN_FEATURES")
                 .map(|v| v.split(',').map(String::from).collect())
                 .unwrap_or_default(),
             glyph_sel: None,
@@ -715,8 +715,8 @@ impl App {
             shot_started: None,
             shot_asked_at: 0.0,
             shot_image: Default::default(),
-            settings_open: std::env::var("FONT_SHELF_OPEN_SETTINGS").is_ok(),
-            settings_tab: match std::env::var("FONT_SHELF_SETTINGS_TAB").as_deref() {
+            settings_open: std::env::var("YAFONT_OPEN_SETTINGS").is_ok(),
+            settings_tab: match std::env::var("YAFONT_SETTINGS_TAB").as_deref() {
                 Ok("general") => SettingsTab::General,
                 Ok("library") => SettingsTab::Library,
                 Ok("autoact") => SettingsTab::AutoActivation,
@@ -725,7 +725,7 @@ impl App {
             pal: Pal::light(0),
             settings,
         };
-        // A FontCraft library opened from the Finder / file manager (passed as an argument).
+        // A YA! Font library opened from the Finder / file manager (passed as an argument).
         let mut opened = false;
         for a in std::env::args().skip(1).filter(|a| a.to_lowercase().ends_with(".fcl")) {
             let p = std::fs::canonicalize(&a).unwrap_or_else(|_| PathBuf::from(&a));
@@ -752,11 +752,11 @@ impl App {
             app.selected = app.rows().first().copied();
         }
         app.restore_active();
-        if std::env::var("FONTCRAFT_PRINT").is_ok() {
+        if std::env::var("YAFONT_PRINT").is_ok() {
             app.open_print();
         }
         // Lets the automatic checks show a switched-on font without saving anything.
-        if let Ok(p) = std::env::var("FONTCRAFT_TEST_ACTIVE") {
+        if let Ok(p) = std::env::var("YAFONT_TEST_ACTIVE") {
             let p = PathBuf::from(p);
             if activate::set(&p, true) {
                 app.active.insert(p);
@@ -780,12 +780,12 @@ impl App {
         if app.hide_at_start {
             background::see_through_until_put_away();
         }
-        // FONTCRAFT_TEST_MENUBAR=<log file>: the menu bar trips, timed, on this Mac (a developer
-        // check; FONTCRAFT_TEST_SWITCH_TO names the app the switch step brings forward).
+        // YAFONT_TEST_MENUBAR=<log file>: the menu bar trips, timed, on this Mac (a developer
+        // check; YAFONT_TEST_SWITCH_TO names the app the switch step brings forward).
         #[cfg(target_os = "macos")]
         if app.screenshot.is_none() {
-            if let Ok(log) = std::env::var("FONTCRAFT_TEST_MENUBAR") {
-                let probe = std::env::var("FONTCRAFT_TEST_SWITCH_TO").unwrap_or_else(|_| "com.apple.finder".into());
+            if let Ok(log) = std::env::var("YAFONT_TEST_MENUBAR") {
+                let probe = std::env::var("YAFONT_TEST_SWITCH_TO").unwrap_or_else(|_| "com.apple.finder".into());
                 background::menu_bar_selftest(PathBuf::from(log), probe);
             }
         }
@@ -793,7 +793,7 @@ impl App {
     }
 
     /// Back to the menu bar (the menu bar asterisk, the shortcut, or closing the window while
-    /// FontCraft keeps running there). macOS: AppKit's own calls, at once (`background::hide_app`):
+    /// YA! Font keeps running there). macOS: AppKit's own calls, at once (`background::hide_app`):
     /// a full-screen window first leaves full screen, see-through, and is put away when macOS says
     /// that is over. Elsewhere: the window library's commands.
     fn go_to_menu_bar(&mut self, ctx: &egui::Context) {
@@ -808,9 +808,9 @@ impl App {
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
     }
 
-    /// Fonts added or removed in a library or folder outside FontCraft appear by themselves: the
-    /// folders are watched (RightFont's RFFileWatcher, 0x10000c420) and read again a moment after the
-    /// last change (so a big copy is read once, at the end).
+    /// Fonts added or removed in a library or folder outside YA! Font appear by themselves: the
+    /// folders are watched and read again a moment after the last change (so a big copy is read
+    /// once, at the end).
     /// Keeps the app icon (macOS Dock, the window's icon elsewhere) in step with the system's light
     /// or dark look, checked every 2 seconds.
     fn follow_icon_look(&mut self, ctx: &egui::Context) {
@@ -863,8 +863,7 @@ impl App {
         }
     }
 
-    /// Opens or closes a family's styles in the list, and remembers it (RightFont keeps its open
-    /// families under ExpandedFontFamilies, key "<library>-<family>", 0x1001081a8).
+    /// Opens or closes a family's styles in the list, and remembers it.
     fn toggle_expanded(&mut self, family: usize) {
         if !self.expanded.remove(&family) {
             self.expanded.insert(family);
@@ -887,8 +886,7 @@ impl App {
     }
 
     /// After the fonts or libraries are read again (and at start): open the families and fold the
-    /// libraries that were open/folded before, found by name and path (RightFont's
-    /// -[RFFontListViewController restoreExpandedState], 0x1001082a0, does this after each reload).
+    /// libraries that were open/folded before, found by name and path.
     pub(crate) fn restore_open_state(&mut self) {
         let names: HashSet<&str> = self.settings.expanded.iter().map(String::as_str).collect();
         self.expanded = (0..self.lib.families.len()).filter(|&i| names.contains(self.lib.families[i].name.as_str())).collect();
@@ -896,7 +894,7 @@ impl App {
         self.lib_collapsed = (0..self.libraries.len()).filter(|&i| paths.contains(&self.libraries[i].path.display().to_string())).collect();
     }
 
-    /// Settings › General › Apply: shares ~/FontCraft as chosen, right away.
+    /// Settings › General › Apply: shares ~/YA! Font as chosen, right away.
     fn apply_share(&mut self) {
         let lang = self.settings.lang;
         let t = move |k: K| i18n::tr(lang, k);
@@ -916,7 +914,7 @@ impl App {
                 ));
             }
             Err(e) => {
-                // A folder the system protects: open its settings so FontCraft can be allowed.
+                // A folder the system protects: open its settings so YA! Font can be allowed.
                 if e.contains("not permitted") {
                     fcl::open_security(fcl::Pane::Files);
                 }
@@ -987,9 +985,9 @@ impl App {
         in_view && (self.search.is_empty() || self.search_text(i).contains(&self.search.to_lowercase()))
     }
 
-    /// What the search box looks through for one family, like RightFont's search (query at
-    /// 0x100285208: name, full name, display name, family group, style, manufacturer, designer,
-    /// copyright, license — each "LIKE '%text%'"). Built on the first search, kept until fonts are read again.
+    /// What the search box looks through for one family: name, full name, display name, family
+    /// group, style, manufacturer, designer, copyright, license (the text typed may be anywhere in
+    /// them). Built on the first search, kept until fonts are read again.
     fn search_text(&self, family: usize) -> &str {
         let index = self.search_index.get_or_init(|| {
             use ttf_parser::name_id;
@@ -1034,8 +1032,8 @@ impl App {
 
     fn rows(&self) -> Vec<Row> {
         let mut fams: Vec<usize> = (0..self.lib.families.len()).filter(|&i| self.family_matches(i, self.view)).collect();
-        // RightFont lists a library's fonts by name like everywhere else (its lists, not its fonts,
-        // follow the library's own creation order), so families stay in name order here too.
+        // A library's families stay in name order, like everywhere else (its lists follow the
+        // library's own creation order; its fonts don't).
         let _ = &mut fams;
         let mut out = Vec::new();
         for i in fams {
@@ -1266,7 +1264,7 @@ impl App {
                         ui.add_space(6.0);
                         ui.separator();
                         ui.add_space(6.0);
-                        // Share ~/FontCraft (FontCraft's libraries) with everyone or one user; Apply makes it so now.
+                        // Share ~/YA! Font (YA! Font's libraries) with everyone or one user; Apply makes it so now.
                         egui::Grid::new("share").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
                             heading(ui, t(K::ShareWith));
                             ui.vertical(|ui| {
@@ -1301,7 +1299,7 @@ impl App {
                                 note(ui, &t(K::ShareNote).replace("{dir}", &fcl::home_dir().display().to_string()));
                             });
                             ui.end_row();
-                            // What FontCraft needs from the system, with a way to the system's own settings.
+                            // What YA! Font needs from the system, with a way to the system's own settings.
                             heading(ui, t(K::PermissionsHead));
                             ui.vertical(|ui| {
                                 let ok = autoact::trusted();
@@ -1519,7 +1517,7 @@ impl App {
                             ui.add_space(28.0);
                             note(ui, t(K::AdobeHint));
                         });
-                        // RightFont's ShowStarredFonts / ShowSmartFilters (on by default).
+                        // Whether the sidebar shows Favorites and the Smart Lists (on by default).
                         ui.add_space(6.0);
                         let smart = {
                             let low = t(K::SmartListsHead).to_lowercase();
@@ -1623,7 +1621,7 @@ impl App {
             sections.push((
                 t(K::SmartListsHead),
                 vec![
-                    // RightFont's order (its classes 1–9, 0x10030f048): sans serif, serif, slab serif,
+                    // The smart lists' order: sans serif, serif, slab serif,
                     // script, blackletter, display, symbols, monospaced.
                     (View::Class(fonts::Class::Sans), t(K::SansList)),
                     (View::Class(fonts::Class::Serif), t(K::SerifList)),
@@ -1740,7 +1738,7 @@ impl App {
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // 6. The icons at the right edge, as they were: settings, print, light/dark, the app
-                //    FontCraft works with, and the sample size.
+                //    YA! Font works with, and the sample size.
                 let (r, resp) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
                 if resp.hovered() || self.settings_open {
                     ui.painter().rect_filled(r, 6.0, pal.hover);
@@ -1767,7 +1765,7 @@ impl App {
                     self.settings.theme = if dark { settings::ThemeChoice::Light } else { settings::ThemeChoice::Dark };
                     self.settings.save();
                 }
-                // The app FontCraft works with (Auto Activation): click to use the font there.
+                // The app YA! Font works with (Auto Activation): click to use the font there.
                 self.target_button(ui);
                 ui.separator();
                 ui.label(egui::RichText::new(format!("{} px", self.size.round())).color(pal.ink).monospace());
@@ -1789,7 +1787,7 @@ impl App {
                     self.settings.view_mode = settings::ViewMode::List;
                     self.settings.save();
                 }
-                // Samples (in the middle, as Font Book places its sample view): each family's sample
+                // Samples (the button in the middle): each family's sample
                 // in a row, drawn as a large "A" beside lines of text.
                 let samples_tip = if es { "Muestras" } else { "Samples" };
                 if view_button(ui, &pal, mode == settings::ViewMode::Samples, samples_tip, |p, c, col| {
@@ -1853,7 +1851,7 @@ impl App {
         self.row_style.get(&family).copied().filter(|f| fam.faces.contains(f)).unwrap_or(fam.default_face)
     }
 
-    /// The previous (-1) or next (+1) style of a family, as RightFont 5's Previous Style / Next Style.
+    /// The previous (-1) or next (+1) style of a family.
     fn step_style(&mut self, family: usize, delta: i32) {
         let faces = self.lib.families[family].faces.clone();
         if faces.len() < 2 {
@@ -1877,9 +1875,8 @@ impl App {
     }
 
     fn list(&mut self, ui: &mut egui::Ui) {
-        // ← and →: the selected family's previous and next style (RightFont 5's View › Previous
-        // Style / Next Style, keys arrow-left and arrow-right), in every view, while no field takes
-        // the keys.
+        // ← and →: the selected family's previous and next style, in every view, while no field
+        // takes the keys.
         if let Some(Row::Family(f)) = self.selected {
             if !ui.ctx().egui_wants_keyboard_input() {
                 let (left, right) = ui.input(|i| (i.key_pressed(egui::Key::ArrowLeft), i.key_pressed(egui::Key::ArrowRight)));
@@ -1910,7 +1907,7 @@ impl App {
         }
         let pad = self.settings.row_padding();
         // Where the sample starts below the row's top, and the space left under it.
-        // RightFont's row (0x100068570): sample from 23 pt below the top to 5 pt above the bottom;
+        // The sample runs from 23 pt below the top to 5 pt above the bottom;
         // the row-spacing setting adds or takes room around it.
         let img_off = mechanics::ROW_SAMPLE_TOP + (pad - 40.0) / 2.0;
         let bottom_gap = mechanics::ROW_SAMPLE_BOTTOM + (pad - 40.0) / 2.0;
@@ -1949,7 +1946,7 @@ impl App {
                     Row::Family(f) => (f, self.family_face(f), 0.0),
                     Row::Face(f, face) => (f, face, 28.0),
                 };
-                // The style bars (RightFont 5): one bar per style along the row's foot; the pointer
+                // The style bars: one bar per style along the row's foot; the pointer
                 // over them shows that style in the row, a click keeps it.
                 let bar_faces: Vec<usize> = match *row {
                     Row::Family(f) if self.lib.families[f].faces.len() > 1 => self.lib.families[f].faces.clone(),
@@ -2332,11 +2329,11 @@ impl App {
 }
 
 impl eframe::App for App {
-    /// Test pictures: FONTCRAFT_TEST_HOVER="x,y" keeps the pointer there (read once).
+    /// Test pictures: YAFONT_TEST_HOVER="x,y" keeps the pointer there (read once).
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
         static HOVER: std::sync::OnceLock<Option<egui::Pos2>> = std::sync::OnceLock::new();
         let at = HOVER.get_or_init(|| {
-            let v: Vec<f32> = std::env::var("FONTCRAFT_TEST_HOVER").ok()?.split(',').filter_map(|s| s.trim().parse().ok()).collect();
+            let v: Vec<f32> = std::env::var("YAFONT_TEST_HOVER").ok()?.split(',').filter_map(|s| s.trim().parse().ok()).collect();
             match v[..] {
                 [x, y] => Some(egui::pos2(x, y)),
                 _ => None,
@@ -2347,7 +2344,7 @@ impl eframe::App for App {
         }
     }
 
-    /// When FontCraft quits: the "turn off when FontCraft quits" options.
+    /// When YA! Font quits: the "turn off when YA! Font quits" options.
     #[cfg(not(target_os = "android"))]
     fn on_exit(&mut self) {
         self.ai_quit();
@@ -2355,18 +2352,18 @@ impl eframe::App for App {
     }
 
     /// Runs before every pass, and alone while the window is put away in the menu bar or covered
-    /// by other windows (eframe 0.37 runs no ui then): FontCraft keeps working in the background —
+    /// by other windows (eframe 0.37 runs no ui then): YA! Font keeps working in the background —
     /// the menu bar asterisk, turning fonts off when their app or document closes, and the Missing
     /// Fonts window, which is drawn even then (RequestPaintWhileHidden).
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if self.screenshot.is_some() {
-            // Test pictures of the AI assistants settings (FONTCRAFT_TEST_AI): the server runs.
-            if std::env::var_os("FONTCRAFT_TEST_AI").is_some() {
+            // Test pictures of the AI assistants settings (YAFONT_TEST_AI): the server runs.
+            if std::env::var_os("YAFONT_TEST_AI").is_some() {
                 self.ai_tick(ctx);
             }
             return;
         }
-        // Menu bar icon and "open FontCraft" shortcut.
+        // Menu bar icon and "open YA! Font" shortcut.
         let keep = self.settings.background || self.start_hidden;
         self.bg.sync(ctx, keep, &self.settings.hotkey);
         // Background start: put away the window eframe shows after its first frame.
@@ -2426,7 +2423,7 @@ impl eframe::App for App {
         self.autoact_quit();
     }
 
-    /// eframe 0.37 hands the app its window's root `Ui`; FontCraft lays out its panels in it.
+    /// eframe 0.37 hands the app its window's root `Ui`; YA! Font lays out its panels in it.
     fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = &root.ctx().clone();
         {
@@ -2455,7 +2452,7 @@ impl eframe::App for App {
             // About 120 frames, or 4 seconds when the window draws slowly (covered, or not in
             // front): a covered window on macOS gets few frames, and waiting for 120 of them took
             // longer than the check allows. A picture asked for and not delivered within 3 s is
-            // asked for again; after 60 s FontCraft gives up and quits.
+            // asked for again; after 60 s YA! Font gives up and quits.
             let ready = (self.frame >= 120 || (now - started >= 4.0 && self.frame >= 10)) && !waiting;
             if self.shot_requested && now - self.shot_asked_at > 3.0 {
                 self.shot_requested = false;
@@ -2498,7 +2495,7 @@ impl eframe::App for App {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma)) {
             self.settings_open = !self.settings_open;
         }
-        // ⌘+ / ⌘− change the preview size by RightFont's step, within the slider's limits.
+        // ⌘+ / ⌘− change the preview size by one step, within the slider's limits.
         let bigger = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Equals) || i.consume_key(egui::Modifiers::COMMAND, egui::Key::Plus));
         let smaller = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Minus));
         if bigger {
@@ -2510,13 +2507,13 @@ impl eframe::App for App {
 
         self.google_sync(ctx);
 
-        // The menu bar icon and the "open FontCraft" shortcut are looked after in `logic`, which
+        // The menu bar icon and the "open YA! Font" shortcut are looked after in `logic`, which
         // also runs while the window is put away.
         self.autoact_start();
         self.autoact_tick(ctx);
-        // First start: when FontCraft isn't allowed to work with other apps yet, macOS shows its
+        // First start: when YA! Font isn't allowed to work with other apps yet, macOS shows its
         // own request (nothing opens when it already is). Apple Events permission is asked by
-        // macOS itself the first time FontCraft talks to each app.
+        // macOS itself the first time YA! Font talks to each app.
         if self.screenshot.is_none() && self.frame == 30 && !self.settings.asked_access {
             self.settings.asked_access = true;
             self.settings.save();
@@ -2525,8 +2522,7 @@ impl eframe::App for App {
                 let _ = autoact::trusted_or_ask();
             }
         }
-        // A macOS newer than the ones FontCraft was tested on: said once per system version, as
-        // RightFont warns (+[RFGlobals isCompatibleSystemVersion], 0x1000e97f0).
+        // A macOS newer than the ones YA! Font was tested on: said once per system version.
         if self.screenshot.is_none() && self.frame == 40 {
             if let Some(v) = mechanics::macos_version().filter(|v| !mechanics::is_compatible_macos(v)) {
                 let seen = paths::data_dir().join("untested-system.txt");
@@ -2684,8 +2680,8 @@ impl eframe::App for App {
                             img.write_to(&mut out, image::ImageFormat::Png).ok().map(|_| out.into_inner())
                         })
                     };
-                    // Like RightFont (0x1000b68c8 writes the dragged glyph into the Caches folder), the
-                    // drag also carries a picture file of the glyph, for apps that take images.
+                    // The drag also carries a picture file of the glyph (written into the Caches
+                    // folder), for apps that take images.
                     let file = png.as_ref().and_then(|bytes| {
                         let dir = paths::cache_dir();
                         std::fs::create_dir_all(&dir).ok()?;
@@ -2729,9 +2725,9 @@ impl eframe::App for App {
         self.confirm_window(ctx);
         self.missing_tick();
         self.native_menu_wait(ctx);
-        // FONTCRAFT_MENU_BENCH (test runs): how long the font menu takes to put together.
+        // YAFONT_MENU_BENCH (test runs): how long the font menu takes to put together.
         #[cfg(any(target_os = "macos", target_os = "windows"))]
-        if self.screenshot.is_some() && self.frame == 60 && std::env::var("FONTCRAFT_MENU_BENCH").is_ok() {
+        if self.screenshot.is_some() && self.frame == 60 && std::env::var("YAFONT_MENU_BENCH").is_ok() {
             if let Some(row) = self.rows().first().copied() {
                 let t0 = std::time::Instant::now();
                 let (items, _) = self.font_menu_native(row);
@@ -2773,13 +2769,13 @@ impl eframe::App for App {
 #[cfg_attr(target_os = "android", allow(dead_code))]
 fn main() -> eframe::Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    // `FontCraft --version`: its name and version, then quit (the installers' checks run it).
+    // `YAFont --version`: its name and version, then quit (the installers' checks run it).
     if args.iter().any(|a| a == "--version" || a == "-V") {
-        println!("FontCraft {}", env!("CARGO_PKG_VERSION"));
+        println!("{} {}", brand::NAME, env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
-    // `FontCraft --mcp`: AI assistants that start a program (Claude Desktop) talk to the running
-    // FontCraft through this, over standard input and output (aiserver.rs).
+    // `YAFont --mcp`: AI assistants that start a program (Claude Desktop) talk to the running
+    // YA! Font through this, over standard input and output (aiserver.rs).
     if args.iter().any(|a| a == "--mcp") {
         aiserver::stdio_bridge();
         return Ok(());
@@ -2789,21 +2785,21 @@ fn main() -> eframe::Result<()> {
         background::set_login_item(args.get(i + 1).map(|v| v == "on").unwrap_or(false));
         return Ok(());
     }
-    // Developer aid: FontCraft's PhotoCraft channel against a headless PhotoCraft, then quit.
+    // Developer aid: YA! Font's PhotoCraft channel against a headless PhotoCraft, then quit.
     if let Some(i) = args.iter().position(|a| a == "--test-photocraft-channel") {
         if let (Some(port), Some(token)) = (args.get(i + 1), args.get(i + 2)) {
             autoact::photocraft::selftest(port, token);
         }
         return Ok(());
     }
-    // Developer aid: PressCraft's font field through Accessibility (a running PressCraft), then quit.
-    if let Some(i) = args.iter().position(|a| a == "--test-presscraft-field") {
-        presscraft::selftest(args.get(i + 1).map(String::as_str));
+    // Developer aid: YA! Design's font field through Accessibility (a running YA! Design), then quit.
+    if let Some(i) = args.iter().position(|a| a == "--test-yadesign-field") {
+        yadesign::selftest(args.get(i + 1).map(String::as_str));
         return Ok(());
     }
-    if let Some(i) = args.iter().position(|a| a == "--test-presscraft-apply") {
+    if let Some(i) = args.iter().position(|a| a == "--test-yadesign-apply") {
         if let Some(family) = args.get(i + 1) {
-            presscraft::selftest_apply(family, args.get(i + 2).map(String::as_str));
+            yadesign::selftest_apply(family, args.get(i + 2).map(String::as_str));
         }
         return Ok(());
     }
@@ -2894,13 +2890,15 @@ fn main() -> eframe::Result<()> {
         .position(|a| a == "--screenshot")
         .and_then(|i| args.get(i + 1))
         .map(PathBuf::from);
-    // Test pictures of something tall (the General settings): FONTCRAFT_SHOT_HEIGHT makes the
+    // Test pictures of something tall (the General settings): YAFONT_SHOT_HEIGHT makes the
     // window taller than its usual 800 points.
-    let tall = screenshot.as_ref().and_then(|_| std::env::var("FONTCRAFT_SHOT_HEIGHT").ok()?.parse::<f32>().ok()).unwrap_or(800.0).clamp(560.0, 2000.0);
+    let tall = screenshot.as_ref().and_then(|_| std::env::var("YAFONT_SHOT_HEIGHT").ok()?.parse::<f32>().ok()).unwrap_or(800.0).clamp(560.0, 2000.0);
     let mut viewport = egui::ViewportBuilder::default()
         .with_inner_size([1280.0, tall])
         .with_min_inner_size([900.0, 560.0])
-        .with_title("FontCraft")
+        .with_title(brand::NAME)
+        // Linux: the window's app id (Wayland) and class (X11), as its .desktop file names it.
+        .with_app_id(brand::ID)
         .with_icon(std::sync::Arc::new(appicon::window_icon(appicon::system_is_dark())));
     // --screenshot (the automatic checks): the window opens without taking focus, so a check never
     // gets in the way of what the person is doing; on Windows also behind the other windows (a
@@ -2914,7 +2912,7 @@ fn main() -> eframe::Result<()> {
     }
     #[allow(unused_mut)]
     let mut options = eframe::NativeOptions { viewport, ..Default::default() };
-    // The graphics device asks only for what FontCraft draws with (2D textures up to what the GPU
+    // The graphics device asks only for what YA! Font draws with (2D textures up to what the GPU
     // offers, at most 8192): small GPUs (Raspberry Pi, other ARM boards) refused the default
     // request ("max_texture_dimension_3d requested 2048, allowed 512").
     #[cfg(not(target_os = "android"))]
@@ -2926,14 +2924,13 @@ fn main() -> eframe::Result<()> {
                 let base = if adapter.get_info().backend == wgpu::Backend::Gl { wgpu::Limits::downlevel_webgl2_defaults() } else { wgpu::Limits::downlevel_defaults() };
                 let mut limits = base.using_resolution(have.clone()).using_alignment(have.clone());
                 limits.max_texture_dimension_2d = have.max_texture_dimension_2d.min(8192);
-                wgpu::DeviceDescriptor { label: Some("FontCraft"), required_limits: limits, ..Default::default() }
+                wgpu::DeviceDescriptor { label: Some(brand::NAME), required_limits: limits, ..Default::default() }
             }),
             ..WgpuSetupCreateNew::without_display_handle()
         });
     }
     // macOS: the app doesn't come to the front either. Started in the background (the menu bar
-    // asterisk kept): only in the menu bar, out of the Dock, until the asterisk is clicked, as
-    // RightFont at login (Accessory, 0x1000bee24).
+    // asterisk kept): only in the menu bar, out of the Dock, until the asterisk is clicked.
     #[cfg(target_os = "macos")]
     {
         let hidden = starts_in_background(&Settings::load(), screenshot.is_some());
@@ -2947,7 +2944,7 @@ fn main() -> eframe::Result<()> {
             }));
         }
     }
-    eframe::run_native("FontCraft", options, Box::new(move |cc| Ok(Box::new(App::new(cc, screenshot)))))
+    eframe::run_native(brand::NAME, options, Box::new(move |cc| Ok(Box::new(App::new(cc, screenshot)))))
 }
 
 /// Where a family row's style bars are: one bar per style along the row's foot, from `x0`, each as
@@ -2986,7 +2983,7 @@ fn style_bars_layout(x0: f32, x_max: f32, y: f32, n: usize) -> StyleBars {
     StyleBars { x0, w, step, n, y, end: x0 + step * n as f32 - gap }
 }
 
-/// FontCraft starts in the background, only its menu bar asterisk showing, when "Keep FontCraft in
+/// YA! Font starts in the background, only its menu bar asterisk showing, when "Keep YA! Font in
 /// the menu bar" is on or it was started at login (--background); never for test pictures, and not
 /// on Android or iPadOS (no menu bar there).
 fn starts_in_background(settings: &Settings, screenshot: bool) -> bool {
@@ -2996,7 +2993,7 @@ fn starts_in_background(settings: &Settings, screenshot: bool) -> bool {
 }
 
 /// Android: the entry point the system calls (built as a library by `android/` and
-/// `packaging/android/build-apk.sh`). FontCraft's data goes in the app's private folder; the fonts shown are the
+/// `packaging/android/build-apk.sh`). YA! Font's data goes in the app's private folder; the fonts shown are the
 /// system's (/system/fonts), libraries, folders and Google Fonts.
 #[cfg(target_os = "android")]
 #[no_mangle]
@@ -3008,7 +3005,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         android_app: Some(app),
         ..Default::default()
     };
-    if let Err(e) = eframe::run_native("FontCraft", options, Box::new(|cc| Ok(Box::new(App::new(cc, None))))) {
-        eprintln!("FontCraft Android error: {e}");
+    if let Err(e) = eframe::run_native(brand::NAME, options, Box::new(|cc| Ok(Box::new(App::new(cc, None))))) {
+        eprintln!("YA! Font Android error: {e}");
     }
 }

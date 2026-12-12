@@ -1,11 +1,11 @@
-//! The host system's own menus for FontCraft's right-click menus: macOS NSMenu and Windows' Win32
+//! The host system's own menus for YA! Font's right-click menus: macOS NSMenu and Windows' Win32
 //! pop-up menu, through muda (the menu library the menu bar icon uses). They look, behave and draw
-//! their arrows, separators and colours exactly as the system does; the items carry FontCraft's own
+//! their arrows, separators and colours exactly as the system does; the items carry YA! Font's own
 //! icons (the SVGs in assets/icons/ui, the same as the sidebar's), line icons as template images
 //! that the system tints like its own, the activation asterisk in its colour.
 //! The chosen item comes back as a menu event; `take` hands it to the menu that asked.
-//! Linux (whose native menus need a GTK window FontCraft doesn't have) and Android keep
-//! FontCraft's own menus.
+//! Linux (whose native menus need a GTK window YA! Font doesn't have) and Android keep
+//! YA! Font's own menus.
 
 /// One entry of a native menu (built everywhere; shown only where the system has native menus).
 #[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
@@ -15,7 +15,7 @@ pub enum NItem {
     Sub { label: String, icon: Option<MIcon>, items: Vec<NItem> },
 }
 
-/// One of FontCraft's icons (uiicons) for a menu item: a line icon the system tints (template), or
+/// One of YA! Font's icons (uiicons) for a menu item: a line icon the system tints (template), or
 /// one kept in its colour.
 #[derive(Clone, Copy)]
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
@@ -60,7 +60,7 @@ mod imp {
 
     pub fn available() -> bool {
         // TEMP-TEST-RCLICK
-        if std::env::var("FONTCRAFT_TEST_NO_NATIVE_MENU").is_ok() {
+        if std::env::var("YAFONT_TEST_NO_NATIVE_MENU").is_ok() {
             return false;
         }
         WINDOW.load(std::sync::atomic::Ordering::Relaxed) != 0
@@ -128,7 +128,7 @@ mod imp {
         item.set_icon(image(ic));
     }
 
-    /// Builds the menu without showing it, for timing (FONTCRAFT_MENU_BENCH).
+    /// Builds the menu without showing it, for timing (YAFONT_MENU_BENCH).
     pub fn build_only(owner: &str, items: Vec<NItem>) {
         let menu = Menu::new();
         build(owner, items, &|i| {
@@ -148,7 +148,7 @@ mod imp {
         // The menu opens at the pointer, like any context menu of the system.
         // TEMP-TEST-RCLICK: closes the menu by itself after a moment (crash test only).
         #[cfg(target_os = "macos")]
-        if let Ok(ms) = std::env::var("FONTCRAFT_TEST_MENU_CANCEL_MS") {
+        if let Ok(ms) = std::env::var("YAFONT_TEST_MENU_CANCEL_MS") {
             use objc2::{msg_send, sel, class};
             use objc2::runtime::AnyObject;
             let secs = ms.parse::<f64>().unwrap_or(1000.0) / 1000.0;
@@ -160,7 +160,7 @@ mod imp {
                     let _: () = msg_send![modes, addObject: &*s];
                 }
                 let nil: *const AnyObject = std::ptr::null();
-                if let Some(i) = std::env::var("FONTCRAFT_TEST_MENU_PICK").ok().and_then(|s| s.parse::<isize>().ok()) {
+                if let Some(i) = std::env::var("YAFONT_TEST_MENU_PICK").ok().and_then(|s| s.parse::<isize>().ok()) {
                     let item: *mut AnyObject = msg_send![m, itemAtIndex: i];
                     let target: *mut AnyObject = msg_send![item, target];
                     let action: objc2::runtime::Sel = msg_send![item, action];
@@ -175,8 +175,8 @@ mod imp {
             #[cfg(target_os = "macos")]
             menu.show_context_menu_for_nsview(handle as *const std::ffi::c_void, None);
             #[cfg(target_os = "macos")]
-            if std::env::var("FONTCRAFT_TEST_MENU_CANCEL_MS").is_ok() {
-                eprintln!("TEST: menu closed, back in FontCraft");
+            if std::env::var("YAFONT_TEST_MENU_CANCEL_MS").is_ok() {
+                eprintln!("TEST: menu closed, back in YA! Font");
             }
             #[cfg(target_os = "windows")]
             {
@@ -241,7 +241,7 @@ pub fn available() -> bool {
 }
 
 /// Shows a native menu at the pointer for `owner`; false where the system has none to offer
-/// (then FontCraft's own menu is used).
+/// (then YA! Font's own menu is used).
 pub fn popup(owner: &str, items: Vec<NItem>) -> bool {
     imp::popup(owner, items)
 }

@@ -1,20 +1,19 @@
 //! Turning a font file on or off for every app (the font file stays where it is;
 //! macOS is told to load or unload it).
 //!
-//! RightFont registers fonts with the persistent scope (2, -[RFFontActivator
-//! activateFontByName:andURL:andEnabled:] at 0x10004b974), so they stay on in the system after it
-//! quits and after logging out. The person asked that FontCraft never leave fonts on in the system:
-//! FontCraft uses the session scope (3) instead, so nothing outlives the login session even if
-//! FontCraft is stopped abruptly, and it turns every font it turned on off again when the document
-//! closes, the app quits or FontCraft quits (`App::autoact_quit`); fonts the person keeps on are
-//! turned on again the next time FontCraft opens. A font already registered with another scope
+//! The persistent scope (2) keeps a font on in the system after the app that registered it
+//! quits and after logging out. The person asked that YA! Font never leave fonts on in the system:
+//! YA! Font uses the session scope (3) instead, so nothing outlives the login session even if
+//! YA! Font is stopped abruptly, and it turns every font it turned on off again when the document
+//! closes, the app quits or YA! Font quits (`App::autoact_quit`); fonts the person keeps on are
+//! turned on again the next time YA! Font opens. A font already registered with another scope
 //! (persistent, from earlier versions) is unregistered from it first; turning off unregisters with
 //! whatever scope the font has.
 //!
 //! macOS apps that read the font folders themselves instead of asking CoreText (the ArtCraft apps,
 //! which use fontdb; Inkscape, Scribus, GIMP and Krita, which use fontconfig) never see a font only
-//! registered with CoreText, which is all RightFont does. So while a font is on, FontCraft also
-//! keeps its file in ~/Library/Fonts/FontCraft (a hard link on the same disk, else a copy: those
+//! registered with CoreText. So while a font is on, YA! Font also
+//! keeps its file in ~/Library/Fonts/YA! Font (a hard link on the same disk, else a copy: those
 //! apps skip symbolic links, and so does macOS) and registers that file, not the original: one
 //! registration (no duplicate in the font menus), at once for CoreText apps, and in a folder every
 //! other app reads. Turning off unregisters it and takes the file out; at start, anything a crash
@@ -29,10 +28,10 @@ mod mac {
     use core_foundation::url::{CFURLRef, CFURL};
     use std::path::Path;
 
-    /// kCTFontManagerScopeSession: on until FontCraft turns it off, at the latest until logout.
+    /// kCTFontManagerScopeSession: on until YA! Font turns it off, at the latest until logout.
     #[allow(dead_code)]
     const SCOPE_SESSION: u32 = 3;
-    /// kCTFontManagerScopePersistent (RightFont's, 0x10004b974): what earlier FontCraft versions used.
+    /// kCTFontManagerScopePersistent: what earlier YA! Font versions used.
     const SCOPE_PERSISTENT: u32 = 2;
     #[allow(dead_code)]
     const SCOPE_NONE: u32 = 0;
@@ -59,11 +58,11 @@ mod mac {
         }
     }
 
-    /// User fonts folder: ~/Library/Fonts/FontCraft on macOS; Documents/Fonts on iOS.
+    /// User fonts folder: ~/Library/Fonts/YA! Font on macOS; Documents/Fonts on iOS.
     pub fn folder() -> std::path::PathBuf {
         #[cfg(target_os = "macos")]
         {
-            crate::paths::home().join("Library/Fonts/FontCraft")
+            crate::paths::home().join("Library/Fonts/YA! Font")
         }
         #[cfg(target_os = "ios")]
         {
@@ -74,10 +73,10 @@ mod mac {
     pub fn set(path: &Path, on: bool) -> bool {
         let dir = folder();
         if on {
-            // The original is registered with CoreText right away, as RightFont does (0x10004b974)
-            // and as FontCraft did when Affinity and the Apple apps took the font at once; a link
-            // in the user's font folder is left beside it for the apps that only read the font
-            // folders (ArtCraft's fontdb, fontconfig apps), which macOS also picks up by itself.
+            // The original is registered with CoreText right away, as YA! Font did when Affinity
+            // and the Apple apps took the font at once; a link in the user's font folder is left
+            // beside it for the apps that only read the font folders (ArtCraft's fontdb,
+            // fontconfig apps), which macOS also picks up by itself.
             super::place_in(&dir, path);
             return register(path, true);
         }
@@ -90,9 +89,21 @@ mod mac {
         register(path, false) && ok
     }
 
-    /// Everything in ~/Library/Fonts/FontCraft that isn't one of `keep` (by file name and size)
+    /// Everything in ~/Library/Fonts/YA! Font that isn't one of `keep` (by file name and size)
     /// goes: unregistered and taken out (what a crash or an earlier session left there).
     pub fn sweep(keep: &[std::path::PathBuf]) {
+        // The folder under the app's earlier name: all of it is from earlier sessions.
+        #[cfg(target_os = "macos")]
+        {
+            let old = crate::paths::home().join("Library/Fonts").join(crate::brand::OLD_FOLDER);
+            if let Ok(rd) = std::fs::read_dir(&old) {
+                for e in rd.flatten() {
+                    register(&e.path(), false);
+                    let _ = std::fs::remove_file(e.path());
+                }
+                let _ = std::fs::remove_dir(&old);
+            }
+        }
         let Ok(rd) = std::fs::read_dir(folder()) else { return };
         let wanted: Vec<(std::ffi::OsString, u64)> = keep.iter().filter_map(|p| Some((p.file_name()?.to_os_string(), std::fs::metadata(p).ok()?.len()))).collect();
         for e in rd.flatten() {
@@ -119,7 +130,7 @@ mod mac {
                     return true;
                 }
                 if current != SCOPE_NONE {
-                    // Registered some other way: take it off that scope first, as RightFont does.
+                    // Registered some other way: take it off that scope first.
                     unsafe { CTFontManagerUnregisterFontsForURL(u, current, std::ptr::null_mut()) };
                 }
                 let ok = unsafe { CTFontManagerRegisterFontsForURL(u, SCOPE_SESSION, &mut err) } != 0;
@@ -170,7 +181,7 @@ mod mac {
 }
 
 /// Fonts earlier versions left on for good in the system (macOS persistent scope) are taken off;
-/// FontCraft turns on what it should itself. Other systems keep nothing on after a session.
+/// YA! Font turns on what it should itself. Other systems keep nothing on after a session.
 pub fn clear_leftovers(paths: &[std::path::PathBuf]) {
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     for p in paths {
@@ -182,22 +193,48 @@ pub fn clear_leftovers(paths: &[std::path::PathBuf]) {
     let _ = paths;
 }
 
-/// The file FontCraft keeps in ~/Library/Fonts/FontCraft while this font is on (macOS), if it is
-/// there: apps that read the font folders themselves (PressCraft) see the font through it.
+/// The file YA! Font keeps in ~/Library/Fonts/YA! Font while this font is on (macOS), if it is
+/// there: apps that read the font folders themselves (YA! Design) see the font through it.
 #[cfg(target_os = "macos")]
 pub fn placed(path: &Path) -> Option<std::path::PathBuf> {
     slot(&mac::folder(), path).filter(|p| p.exists())
 }
 
 /// At start, before the fonts kept on are turned on again: what an earlier session or a crash left
-/// in FontCraft's user font folder (macOS/Android) goes, except the files of `keep`.
+/// in YA! Font's user font folder (macOS/Android) goes, except the files of `keep`.
 pub fn sweep(keep: &[std::path::PathBuf]) {
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     mac::sweep(keep);
     #[cfg(target_os = "android")]
     android::sweep(keep);
     #[cfg(all(not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
-    let _ = keep;
+    {
+        let _ = keep;
+        sweep_old_folder();
+    }
+}
+
+/// Linux and Windows: the font folder the app used under its earlier name is emptied and removed
+/// (what it holds are the app's own links and copies from earlier sessions); the fonts kept on are
+/// then turned on again in the current folder.
+#[cfg(all(not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+fn sweep_old_folder() {
+    #[cfg(target_os = "windows")]
+    let old = std::env::var_os("LOCALAPPDATA").map(|l| Path::new(&l).join("Microsoft").join("Windows").join("Fonts").join(crate::brand::OLD_FOLDER));
+    #[cfg(not(target_os = "windows"))]
+    let old = Some(crate::paths::home().join(".local/share/fonts").join(crate::brand::OLD_FOLDER));
+    let Some(old) = old else { return };
+    let Ok(rd) = std::fs::read_dir(&old) else { return };
+    // Only copies (Windows) or links (Linux) are kept there; the system has the originals.
+    for e in rd.flatten() {
+        let _ = std::fs::remove_file(e.path());
+    }
+    let _ = std::fs::remove_dir(&old);
+    #[cfg(not(target_os = "windows"))]
+    {
+        let parent = crate::paths::home().join(".local/share/fonts");
+        let _ = crate::paths::command("fc-cache").arg("-f").arg(&parent).status();
+    }
 }
 
 #[cfg(target_os = "android")]
@@ -207,18 +244,18 @@ mod android {
     /// Folders where Android apps read fonts:
     /// 1. Standard external font directory (/storage/emulated/0/Fonts and /sdcard/Fonts)
     ///    used by Phonto, PixelLab, ArtCraft apps, Canva, video editors, etc.
-    /// 2. FontCraft subfolder in Fonts (/storage/emulated/0/Fonts/FontCraft).
+    /// 2. YA! Font subfolder in Fonts (/storage/emulated/0/Fonts/YA! Font).
     /// 3. Download/Fonts (scoped-storage compatible).
-    /// 4. Android media folder (/storage/emulated/0/Android/media/app.fontcraft/Fonts).
+    /// 4. Android media folder (/storage/emulated/0/Android/media/app.yafont/Fonts).
     /// 5. App private fonts directory as fallback.
     pub fn font_dirs() -> Vec<PathBuf> {
         let mut dirs = vec![
-            PathBuf::from("/storage/emulated/0/Fonts/FontCraft"),
+            PathBuf::from("/storage/emulated/0/Fonts/YA! Font"),
             PathBuf::from("/storage/emulated/0/Fonts"),
-            PathBuf::from("/sdcard/Fonts/FontCraft"),
+            PathBuf::from("/sdcard/Fonts/YA! Font"),
             PathBuf::from("/sdcard/Fonts"),
             PathBuf::from("/storage/emulated/0/Download/Fonts"),
-            PathBuf::from("/storage/emulated/0/Android/media/app.fontcraft/Fonts"),
+            PathBuf::from("/storage/emulated/0/Android/media/app.yafont/Fonts"),
         ];
         let h = crate::paths::home();
         if !h.as_os_str().is_empty() {
@@ -264,7 +301,7 @@ mod android {
 
     /// Broadcasts font activation/deactivation event to ArtCraft suite and other Android apps.
     fn notify_apps(path: &Path, on: bool) {
-        let action = if on { "app.fontcraft.FONT_ACTIVATED" } else { "app.fontcraft.FONT_DEACTIVATED" };
+        let action = if on { "app.yafont.FONT_ACTIVATED" } else { "app.yafont.FONT_DEACTIVATED" };
         let p = path.to_string_lossy();
         let _ = crate::paths::command("am")
             .args(["broadcast", "-a", action, "--es", "font_path", &p])
@@ -273,10 +310,22 @@ mod android {
 
     /// Removes leftover activated fonts on startup, keeping only the desired ones.
     pub fn sweep(keep: &[PathBuf]) {
+        // The folders under the app's earlier name and id: all of it is from earlier sessions.
+        for old in ["/storage/emulated/0/Fonts/FontCraft", "/sdcard/Fonts/FontCraft", "/storage/emulated/0/Android/media/app.fontcraft/Fonts"] {
+            let Ok(rd) = std::fs::read_dir(old) else { continue };
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.is_file() {
+                    let _ = std::fs::remove_file(&p);
+                    notify_file(&p, false);
+                }
+            }
+            let _ = std::fs::remove_dir(old);
+        }
         let fc_dirs = [
-            PathBuf::from("/storage/emulated/0/Fonts/FontCraft"),
-            PathBuf::from("/sdcard/Fonts/FontCraft"),
-            PathBuf::from("/storage/emulated/0/Android/media/app.fontcraft/Fonts"),
+            PathBuf::from("/storage/emulated/0/Fonts/YA! Font"),
+            PathBuf::from("/sdcard/Fonts/YA! Font"),
+            PathBuf::from("/storage/emulated/0/Android/media/app.yafont/Fonts"),
         ];
         let wanted: Vec<std::ffi::OsString> = keep.iter().filter_map(|p| p.file_name().map(|n| n.to_os_string())).collect();
         for dir in &fc_dirs {
@@ -300,16 +349,16 @@ pub fn set(path: &Path, on: bool) -> bool {
     }
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
     {
-        // Linux: the file in ~/.local/share/fonts/FontCraft, then fontconfig reads it again. A hard
+        // Linux: the file in ~/.local/share/fonts/YA! Font, then fontconfig reads it again. A hard
         // link (a real file there) when the font is on the same disk, so apps that read the font
         // folders themselves and skip links (the ArtCraft apps) see it too; else a symbolic link.
-        let dir = crate::paths::home().join(".local/share/fonts/FontCraft");
+        let dir = crate::paths::home().join(".local/share/fonts/YA! Font");
         let ok = if on { place_in(&dir, path) } else { take_from(&dir, path) };
         // Open apps notice new fonts when fontconfig's cache and the font folders' times change:
         // GNOME's settings daemon watches the font folders and tells GTK apps (and LibreOffice's
         // GTK/KDE front ends) through the Fontconfig/Timestamp setting; others check the folders'
         // times with FcConfigUptoDate. So the cache is rebuilt for the whole user font folder and
-        // its time is brought up to date, not only FontCraft's subfolder.
+        // its time is brought up to date, not only YA! Font's subfolder.
         let parent = crate::paths::home().join(".local/share/fonts");
         let _ = crate::paths::command("fc-cache").arg("-f").arg(&parent).status();
         let _ = crate::paths::command("touch").arg(&parent).arg(&dir).status();
@@ -395,11 +444,11 @@ mod win {
 
     /// Windows: the font is added for this session (every app), then apps are told fonts changed.
     /// Its file also goes into the user's font folder (%LOCALAPPDATA%\\Microsoft\\Windows\\Fonts\\
-    /// FontCraft), without registering it there, for apps that read that folder themselves (the
+    /// YA! Font), without registering it there, for apps that read that folder themselves (the
     /// ArtCraft apps); Windows itself only loads the fonts registered for it.
     pub fn set(path: &Path, on: bool) -> bool {
         if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-            let dir = Path::new(&local).join("Microsoft").join("Windows").join("Fonts").join("FontCraft");
+            let dir = Path::new(&local).join("Microsoft").join("Windows").join("Fonts").join("YA! Font");
             if on {
                 super::place_in(&dir, path);
             } else {
@@ -423,18 +472,18 @@ mod win {
 
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
-    /// A font turned on is registered and linked into ~/Library/Fonts/FontCraft, and its link
+    /// A font turned on is registered and linked into ~/Library/Fonts/YA! Font, and its link
     /// comes out again when turned off. Uses a downloaded Google font when there is one.
     #[test]
     fn on_and_off_through_the_user_font_folder() {
         let gf = crate::gfonts::dir().join("Open Sans");
         let Some(src) = std::fs::read_dir(&gf).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|x| x == "ttf"))) else { return };
-        let tmp = std::env::temp_dir().join(format!("fontcraft-act-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("yafont-act-{}", std::process::id()));
         std::fs::create_dir_all(&tmp).unwrap();
-        let font = tmp.join("FontCraftTest-Probe.ttf");
+        let font = tmp.join("YAFontTest-Probe.ttf");
         std::fs::copy(&src, &font).unwrap();
         assert!(super::set(&font, true), "turned on");
-        let placed = super::mac::folder().join("FontCraftTest-Probe.ttf");
+        let placed = super::mac::folder().join("YAFontTest-Probe.ttf");
         assert!(placed.exists(), "placed in the user font folder");
         assert!(super::set(&font, false), "turned off");
         assert!(!placed.exists(), "taken out again");

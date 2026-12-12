@@ -1,5 +1,5 @@
-//! FontCraft's own icons, made from the person's drawings in `assets/icons/source` (the app: an
-//! "A" with a butterfly and FontCraft's green asterisk; the .fcl document: a page with the asterisk
+//! YA! Font's own icons, made from the person's drawings in `assets/icons/source` (the app: an
+//! "A" with a butterfly and YA! Font's green asterisk; the .fcl document: a page with the asterisk
 //! and an "FCL" band), each in a light and a dark version. They are drawn at any size with resvg.
 //! `--make-icons <folder>` writes every size plus the macOS .icns, the Windows .ico and the Linux
 //! theme PNGs; `--make-android-icons` the Android launcher icons (adaptive, with a night version).
@@ -313,7 +313,7 @@ pub fn window_icon_styled(dark: bool, style: WidgetStyle, accent_idx: usize) -> 
     eframe::egui::IconData { rgba: render_styled(Kind::App, s, dark, style, accent_idx), width: s as u32, height: s as u32 }
 }
 
-/// Puts the light or dark tile in the Dock while FontCraft runs (macOS: NSApp's application icon
+/// Puts the light or dark tile in the Dock while YA! Font runs (macOS: NSApp's application icon
 /// image; eframe sets it once at start and winit can't change it afterwards). Main thread only.
 #[cfg(target_os = "macos")]
 #[allow(dead_code)]
@@ -388,7 +388,7 @@ fn ico(pictures: &[(usize, Vec<u8>)]) -> Vec<u8> {
 pub fn make_all(dir: &Path) -> std::io::Result<Vec<String>> {
     let mut made = Vec::new();
     let sizes = [16usize, 32, 48, 64, 128, 256, 512, 1024];
-    for (kind, base) in [(Kind::App, "fontcraft"), (Kind::Document, "fontcraft-library")] {
+    for (kind, base) in [(Kind::App, "yafont"), (Kind::Document, "yafont-library")] {
         for dark in [false, true] {
             let suffix = if dark { "-dark" } else { "" };
             let png_dir = dir.join("png");

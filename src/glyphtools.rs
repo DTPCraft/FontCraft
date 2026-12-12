@@ -346,7 +346,7 @@ impl App {
     }
 
     /// The floating window with characters shaped like the chosen one, at 96 points. Clicking one
-    /// closes the window and puts it into the app FontCraft works with (or copies it).
+    /// closes the window and puts it into the app YA! Font works with (or copies it).
     pub(crate) fn similar_window(&mut self, ctx: &egui::Context) {
         let Some(sim) = &self.similar else { return };
         let pal = self.pal;

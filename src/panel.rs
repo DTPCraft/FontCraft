@@ -119,8 +119,8 @@ impl App {
             let r = Rect::from_min_size(bar.min + Vec2::new(seg * i as f32, 0.0), Vec2::new(seg, 30.0)).shrink(3.0);
             let resp = ui.interact(r, ui.scope_id().with(("tab", i)), Sense::click());
             let on = self.detail_tab == *tab;
-            // Pill-shaped, as RightFont's -[RFTabButton drawRect:] (0x1000be314) draws them: corner
-            // radius = height × 0.5, the system accent behind the chosen one with white text.
+            // Pill-shaped: corner radius = height × 0.5, the system accent behind the chosen one
+            // with white text.
             let pill = r.height() * 0.5;
             if on {
                 ui.painter().rect_filled(r, pill, pal.accent);
@@ -221,9 +221,9 @@ impl App {
 
     fn page_glyphs(&mut self, ui: &mut egui::Ui, face: usize) {
         // Lets the automatic checks open the glyph tools without a right-click:
-        // FONTCRAFT_TEST_GLYPH=<glyph>[,info|mark|similar].
+        // YAFONT_TEST_GLYPH=<glyph>[,info|mark|similar].
         if self.frame == 8 {
-            if let Ok(v) = std::env::var("FONTCRAFT_TEST_GLYPH") {
+            if let Ok(v) = std::env::var("YAFONT_TEST_GLYPH") {
                 let mut parts = v.split(',');
                 if let Some(gid) = parts.next().and_then(|g| g.parse::<u16>().ok()) {
                     self.glyph_sel = Some(gid);
@@ -277,14 +277,14 @@ impl App {
         p.text(Pos2::new(x, card.top() + 106.0), Align2::LEFT_CENTER, uni, FontId::monospace(13.0), pal.ink);
         ui.add_space(6.0);
         ui.label(egui::RichText::new(t(K::GlyphsCount).replace("{n}", &n.to_string())).size(12.0).color(pal.muted));
-        // How to put a glyph into the app FontCraft works with.
+        // How to put a glyph into the app YA! Font works with.
         let target = self.target_app();
         let hint = match target {
             Some(app) => t(K::DragGlyphHint).replace("{app}", self.autoact.apps[app].def_name()),
             None => t(K::NoTargetApp).to_string(),
         };
         ui.add(egui::Label::new(egui::RichText::new(hint).size(11.5).color(pal.muted)).wrap());
-        // RightFont's glyph size buttons: ±2 pt between 56 and 128 (0x1000b7388 / 0x1000b7300).
+        // The glyph size buttons: ±2 pt between 56 and 128.
         ui.horizontal(|ui| {
             use crate::mechanics::{GLYPH_MAX, GLYPH_MIN, GLYPH_STEP};
             if ui.add_enabled(self.glyph_px >= GLYPH_MIN + GLYPH_STEP, egui::Button::new("−")).clicked() {
@@ -297,8 +297,8 @@ impl App {
         });
         ui.add_space(4.0);
 
-        // RightFont's glyph filter (0x1000b7050): the character typed ("SELF.character == %@") and/or
-        // a kind of character ("SELF.unicodeCategory == %@"). Also accepts U+0041 or 0041.
+        // The glyph filter: the character typed and/or a kind of character.
+        // Also accepts U+0041 or 0041.
         ui.horizontal(|ui| {
             crate::oslook::field(ui, egui::TextEdit::singleline(&mut self.glyph_find).hint_text("A · U+0041").desired_width(110.0).margin(egui::Margin::symmetric(8, 4)));
             let kinds = [t(K::CatAll), t(K::Uppercase), t(K::Lowercase), t(K::Numbers), t(K::Punctuation), t(K::SymbolList), t(K::NotMapped)];
@@ -363,8 +363,8 @@ impl App {
                         let sense = if cfg!(target_os = "android") { Sense::click() } else { Sense::click_and_drag() };
                         let (rect, resp) = ui.allocate_exact_size(Vec2::splat(cell), sense);
                         let on = gid == sel;
-                        // As RightFont's -[RFFontGlyphView updateLayer] (0x1000670f4): corner radius 8,
-                        // the accent at 8% for the chosen glyph, the text colour at 2.5% under the pointer.
+                        // Corner radius 8; the accent at 8% behind the chosen glyph and the text
+                        // colour at 2.5% under the pointer.
                         if on {
                             ui.painter().rect_filled(rect.shrink(2.0), crate::metrics::CELL_RADIUS, pal.accent.gamma_multiply(crate::metrics::SELECTED_TINT));
                         } else if resp.hovered() {
@@ -381,8 +381,7 @@ impl App {
                             self.glyph_sel = Some(gid);
                         }
                         // Double-click: insert into the target app. Drag: drop it on the app's icon.
-                        // Double-click: into the app FontCraft works with; with none, copied, as RightFont
-                        // does (its double-click runs copy:, 0x1000b6504 → 0x1000b7208).
+                        // Double-click: into the app YA! Font works with; with none, it is copied.
                         if resp.double_clicked() {
                             if let Some(app) = target {
                                 self.insert_glyph(app, face, gid);
@@ -399,7 +398,7 @@ impl App {
                         // after the half-second wait of ordinary tooltips); not while the glyph is
                         // dragged, nor in the frame a right-click menu opens or while it is open: the
                         // preview and egui's own menu are the same pop-up of the glyph, and showing
-                        // both in one frame stopped FontCraft (egui: "changed layer_id during the
+                        // both in one frame stopped YA! Font (egui: "changed layer_id during the
                         // frame", Tooltip → Foreground).
                         let menu_now = resp.secondary_clicked() || resp.context_menu_opened() || ui.ctx().input(|i| i.pointer.secondary_down());
                         if resp.hovered() && !resp.dragged() && !menu_now {

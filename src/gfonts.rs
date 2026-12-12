@@ -125,7 +125,7 @@ fn style_name(weight: u16, italic: bool) -> String {
 }
 
 /// Downloads a page as text / a file as bytes (Google Fonts). The `net` feature (on by default) can be
-/// left out to check the rest of FontCraft for a system whose C libraries aren't on this computer.
+/// left out to check the rest of YA! Font for a system whose C libraries aren't on this computer.
 #[cfg(feature = "net")]
 fn get_text(url: &str) -> Result<String, String> {
     let mut resp = agent().get(url).call().map_err(|e| e.to_string())?;

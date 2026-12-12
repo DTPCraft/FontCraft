@@ -1,4 +1,4 @@
-//! Dragging a glyph out of FontCraft into another app (macOS): a real system drag session that
+//! Dragging a glyph out of YA! Font into another app (macOS): a real system drag session that
 //! carries the character as plain text and as rich text in its font, so dropping it into a text
 //! document puts the character there in that font. Anything AppKit refuses is caught (no crash).
 
@@ -12,7 +12,7 @@ mod mac {
     define_class!(
         // SAFETY: NSObject has no subclassing requirements; no Drop.
         #[unsafe(super(NSObject))]
-        #[name = "FontCraftGlyphDragSource"]
+        #[name = "YA! FontGlyphDragSource"]
         struct DragSource;
 
         impl DragSource {

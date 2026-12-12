@@ -1,55 +1,68 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
-//! PressCraft (app.presscraft), the person's layout, illustration and photo app (Rust, eframe/egui
-//! 0.37 with AccessKit). What FontCraft does with it comes from PressCraft's own code (the person's
-//! project, read only from here; details in MECHANICS.md, "PressCraft"):
+//! YA! Design (formerly PressCraft), the person's layout, illustration and photo app (Rust,
+//! eframe/egui 0.37 with AccessKit). What YA! Font does with it comes from YA! Design's own code
+//! (the person's project, read only from here). It is recognised under its new name and its
+//! earlier one: as an app (its bundle id or its name) and as the program run on its own during
+//! development (its file name), so both builds keep working with YA! Font:
 //!
 //! - It reads the font folders when it opens (text.rs `scan_system`, a thread started in
 //!   `App::new`): /System/Library/Fonts, /Library/Fonts and ~/Library/Fonts, four folders deep, so
-//!   the fonts FontCraft keeps on in ~/Library/Fonts/FontCraft are in its list. Its builds from
+//!   the fonts YA! Font keeps on in ~/Library/Fonts/YA! Font are in its list. Its builds from
 //!   2026-11-25 on also watch those folders (text.rs `watch_fonts`: a look every 1.5 s, and the
 //!   folders read again when they changed, with the notice "Fuentes nuevas disponibles"), so a font
-//!   FontCraft turns on shows up in it a moment later; older builds only see it when reopened.
+//!   YA! Font turns on shows up in it a moment later; older builds only see it when reopened.
 //! - Those builds also paste rich text with its fonts (richtext.rs: RTF from the clipboard; the
-//!   font named as a family, or a family followed by a style, `resolve_font`): a glyph FontCraft
+//!   font named as a family, or a family followed by a style, `resolve_font`): a glyph YA! Font
 //!   puts there arrives in its face, at the text cursor or as a new text.
 //! - The selected text's font: its text options have a "Fuente" field (studio2.rs `font_picker`, an
 //!   egui TextEdit with that placeholder). What is typed there keeps the families starting with it
 //!   first (`find_fonts`), Return chooses the first one, and `format_text` puts it on the selected
-//!   text, the caret's paragraph or the selected text frames. PressCraft has no script and no control
-//!   channel, and it pastes plain text only, so FontCraft fills that field through Accessibility
+//!   text, the caret's paragraph or the selected text frames. YA! Design has no script and no control
+//!   channel, and it pastes plain text only, so YA! Font fills that field through Accessibility
 //!   (AccessKit gives egui's fields to macOS: AXPlaceholderValue, and AXFocused and AXValue can be
 //!   set) and presses Return; the style comes from the style menu beside the field.
 //! - Its documents are PDFs that carry the editable document (a zip holding document.json, fileio.rs
 //!   `pdf_document_bytes`); older ones are that zip alone (.presscraft). Missing Fonts reads the
-//!   families there. The window title names the front document ("Cartel — PressCraft", app.rs) and
-//!   PressCraft's recent list (settings.json "recent") has its full path.
+//!   families there. The window title names the front document ("Cartel — YA! Design", app.rs) and
+//!   YA! Design's recent list (settings.json "recent") has its full path.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+/// The key YA! Font keeps it under: the bundle id it had as PressCraft (and may keep).
 pub const BUNDLE: &str = "app.presscraft";
+/// The name YA! Font shows for it.
+pub const NAME: &str = "YA! Design";
+/// Bundle ids it may have.
+pub const BUNDLES: &[&str] = &["app.presscraft", "app.yadesign", "app.ya-design"];
+/// Names it may show as an app (its name, its .app folder, the end of its window titles).
+pub const NAMES: &[&str] = &["YA! Design", "PressCraft"];
+/// File names of its program run on its own, without an app bundle (development builds).
+pub const PROGRAMS: &[&str] = &["YADesign", "YA-Design", "ya-design", "yadesign", "YA_Design", "YA! Design", "PressCraft", "presscraft"];
+/// What the first file of its documents' zip says they are.
+const DOC_TYPES: &[&[u8]] = &[b"application/x-yadesign", b"application/x-ya-design", b"application/x-presscraft"];
 /// The text options' font field, found by its placeholder (studio2.rs `font_picker`:
 /// `hint_text("Fuente")`).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 const FONT_FIELD: &str = "Fuente";
 
-/// What PressCraft did with a font FontCraft set in its field.
+/// What YA! Design did with a font YA! Font set in its field.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub enum Answer {
-    /// The text took the family (and the style, when PressCraft has it).
+    /// The text took the family (and the style, when YA! Design has it).
     Done,
-    /// PressCraft doesn't list that family (it reads the fonts when it opens): nothing changed.
+    /// YA! Design doesn't list that family (it reads the fonts when it opens): nothing changed.
     NotInList,
     /// No font field showing: no text tool, and no text selected or being edited.
     NoField,
-    /// Accessibility can't reach PressCraft (closed, or FontCraft not allowed).
+    /// Accessibility can't reach YA! Design (closed, or YA! Font not allowed).
     Unreachable,
 }
 
-/// The editable document inside a PressCraft PDF: the zip whose first file is "mimetype" holding
-/// application/x-presscraft, up to the end of its central directory (the way PressCraft itself
-/// finds it when another program rewrote the PDF, fileio.rs `pdf_document_bytes`). An older
-/// .presscraft file is that zip from its first byte.
+/// The editable document inside a YA! Design PDF: the zip whose first file is "mimetype" holding
+/// one of `DOC_TYPES`, up to the end of its central directory (the way YA! Design itself finds it
+/// when another program rewrote the PDF, fileio.rs `pdf_document_bytes`). An older document file
+/// (.presscraft) is that zip from its first byte.
 pub fn document_zip(bytes: &[u8]) -> Option<&[u8]> {
     let find = |hay: &[u8], needle: &[u8], from: usize| -> Option<usize> {
         (from < hay.len()).then(|| hay[from..].windows(needle.len()).position(|w| w == needle).map(|i| i + from)).flatten()
@@ -57,7 +70,7 @@ pub fn document_zip(bytes: &[u8]) -> Option<&[u8]> {
     let mut from = 0;
     while let Some(z) = find(bytes, b"PK\x03\x04", from) {
         let head = &bytes[z..(z + 120).min(bytes.len())];
-        if bytes.get(z + 30..z + 38) == Some(b"mimetype".as_slice()) && find(head, b"application/x-presscraft", 0).is_some() {
+        if bytes.get(z + 30..z + 38) == Some(b"mimetype".as_slice()) && DOC_TYPES.iter().any(|t| find(head, t, 0).is_some()) {
             let eocd = find(bytes, b"PK\x05\x06", z)?;
             let comment = bytes.get(eocd + 20..eocd + 22).map(|c| u16::from_le_bytes([c[0], c[1]]) as usize).unwrap_or(0);
             return bytes.get(z..eocd + 22 + comment);
@@ -67,7 +80,7 @@ pub fn document_zip(bytes: &[u8]) -> Option<&[u8]> {
     None
 }
 
-/// Every font family a PressCraft document names (its text formats, character styles and
+/// Every font family a YA! Design document names (its text formats, character styles and
 /// tables: the "family" fields of document.json), sorted.
 pub fn families(bytes: &[u8]) -> Vec<String> {
     use std::io::Read;
@@ -100,12 +113,12 @@ pub fn families(bytes: &[u8]) -> Vec<String> {
     out.into_iter().collect()
 }
 
-/// How long until PressCraft lists this font file, in seconds: 0 when it has it now; for a file put
+/// How long until YA! Design lists this font file, in seconds: 0 when it has it now; for a file put
 /// in its folders after it opened, the time left until its font watcher has read it again
-/// (`PRESSCRAFT_RESCAN_S` after it was put there); None when only reopening PressCraft would read it
+/// (`YADESIGN_RESCAN_S` after it was put there); None when only reopening YA! Design would read it
 /// (a build without the watcher, or a file in none of the folders it reads). The file itself counts
-/// when it is in those folders, and so does FontCraft's copy of it in ~/Library/Fonts/FontCraft.
-/// Some(0) when PressCraft isn't open (it reads everything when it opens) and outside macOS.
+/// when it is in those folders, and so does YA! Font's copy of it in ~/Library/Fonts/YA! Font.
+/// Some(0) when YA! Design isn't open (it reads everything when it opens) and outside macOS.
 pub fn listed_in(file: &Path) -> Option<f64> {
     #[cfg(target_os = "macos")]
     {
@@ -128,7 +141,7 @@ pub fn listed_in(file: &Path) -> Option<f64> {
             let wait = if put <= opened {
                 Some(0.0)
             } else if watches {
-                Some((put + crate::mechanics::PRESSCRAFT_RESCAN_S - now).max(0.0))
+                Some((put + crate::mechanics::YADESIGN_RESCAN_S - now).max(0.0))
             } else {
                 None
             };
@@ -146,7 +159,7 @@ pub fn listed_in(file: &Path) -> Option<f64> {
     }
 }
 
-/// Whether the PressCraft of this computer is a build from 2026-11-25 on: it watches the font
+/// Whether the YA! Design of this computer is a build from 2026-11-25 on: it watches the font
 /// folders and pastes rich text with its fonts. Its program carries the notice its watcher shows
 /// ("Fuentes nuevas disponibles", app.rs); the answer is kept until the program file changes.
 /// True where it can't be told (not installed, other systems): newer builds are assumed.
@@ -178,19 +191,20 @@ pub fn watches_fonts() -> bool {
     }
 }
 
-/// PressCraft's program: the running one's (the app, or the plain program Craft Anything's Play
-/// starts, app/target/debug/PressCraft), else the one in Applications.
+/// YA! Design's program: the running one's (the app, or the program run on its own during
+/// development), else the one in Applications (under its new name first).
 #[cfg(target_os = "macos")]
 fn program() -> Option<PathBuf> {
     crate::autoact::running_app(BUNDLE).and_then(|r| r.2).or_else(|| {
-        [PathBuf::from("/Applications"), crate::paths::home().join("Applications")]
-            .into_iter()
-            .map(|d| d.join("PressCraft.app/Contents/MacOS/PressCraft"))
-            .find(|p| p.is_file())
+        let places = [PathBuf::from("/Applications"), crate::paths::home().join("Applications")];
+        NAMES.iter().flat_map(|n| places.iter().map(move |d| d.join(format!("{n}.app")))).find_map(|app| {
+            let exe = plist::Value::from_file(app.join("Contents/Info.plist")).ok()?.as_dictionary()?.get("CFBundleExecutable")?.as_string()?.to_string();
+            Some(app.join("Contents/MacOS").join(exe)).filter(|p| p.is_file())
+        })
     })
 }
 
-/// The running PressCraft (the app, or its plain program): its process id and when it opened
+/// The running YA! Design (the app, or its plain program): its process id and when it opened
 /// (seconds since 1970), from the system.
 #[cfg(target_os = "macos")]
 fn running() -> Option<(i32, f64)> {
@@ -207,8 +221,8 @@ fn running() -> Option<(i32, f64)> {
     Some((pid, at))
 }
 
-/// The document in front in PressCraft: its window title ("Cartel — PressCraft", "Cartel (editado)
-/// — PressCraft") names it, and PressCraft's recent list has the file (opened or saved documents).
+/// The document in front in YA! Design: its window title ("Cartel — YA! Design", "Cartel (editado)
+/// — YA! Design") names it, and YA! Design's recent list has the file (opened or saved documents).
 pub fn front_document() -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     {
@@ -225,21 +239,28 @@ pub fn front_document() -> Option<PathBuf> {
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn document_for_title(title: &str) -> Option<PathBuf> {
-    let name = title.trim().trim_end_matches("PressCraft").trim_end().trim_end_matches('—').trim_end();
+    let mut name = title.trim();
+    for n in NAMES {
+        name = name.trim_end_matches(n);
+    }
+    let name = name.trim_end().trim_end_matches('—').trim_end();
     let name = name.trim_end_matches("(editado)").trim();
     if name.is_empty() {
         return None;
     }
-    let settings = crate::paths::home().join("Library/Application Support/PressCraft/settings.json");
-    let json: serde_json::Value = serde_json::from_slice(&std::fs::read(settings).ok()?).ok()?;
-    json.get("recent")?
-        .as_array()?
-        .iter()
-        .filter_map(|p| p.as_str().map(PathBuf::from))
-        .find(|p| p.file_stem().is_some_and(|s| s.to_string_lossy() == name) && p.is_file())
+    // Its settings (with the recent list) under its new name or its earlier one.
+    let support = crate::paths::home().join("Library/Application Support");
+    NAMES.iter().chain(["YADesign"].iter()).find_map(|folder| {
+        let json: serde_json::Value = serde_json::from_slice(&std::fs::read(support.join(folder).join("settings.json")).ok()?).ok()?;
+        json.get("recent")?
+            .as_array()?
+            .iter()
+            .filter_map(|p| p.as_str().map(PathBuf::from))
+            .find(|p| p.file_stem().is_some_and(|s| s.to_string_lossy() == name) && p.is_file())
+    })
 }
 
-/// Whether PressCraft shows its font field now (its text tools, or text selected or being edited).
+/// Whether YA! Design shows its font field now (its text tools, or text selected or being edited).
 pub fn field_showing() -> bool {
     #[cfg(target_os = "macos")]
     {
@@ -251,10 +272,10 @@ pub fn field_showing() -> bool {
     }
 }
 
-/// Puts `family` (and `style`, when given and PressCraft has it) on PressCraft's selected text with
-/// its own font field. PressCraft must be in front (Return goes to the app in front).
+/// Puts `family` (and `style`, when given and YA! Design has it) on YA! Design's selected text with
+/// its own font field. YA! Design must be in front (Return goes to the app in front).
 ///
-/// PressCraft's interface from 2026-12-02 on keeps the Selección tool's «Carácter» options folded
+/// YA! Design's interface from 2026-12-02 on keeps the Selección tool's «Carácter» options folded
 /// (selopts.rs: `fold_section(… "Carácter", false …)`), so with a text frame chosen with that tool
 /// the font field isn't there. Its Texto tool (key T, tools.rs) shows «Carácter» open (palettes.rs)
 /// and keeps what is chosen (app.rs `set_tool`), and the field's font goes to the chosen frames
@@ -262,10 +283,10 @@ pub fn field_showing() -> bool {
 pub fn set_font(family: &str, style: Option<&str>) -> Answer {
     #[cfg(target_os = "macos")]
     {
-        use crate::mechanics::PRESSCRAFT_STEP_MS;
+        use crate::mechanics::YADESIGN_STEP_MS;
         use std::time::Duration;
         let started = std::time::Instant::now();
-        let timing = std::env::var_os("FONTCRAFT_TEST_TIMING").is_some();
+        let timing = std::env::var_os("YAFONT_TEST_TIMING").is_some();
         let mark = |what: &str| {
             if timing {
                 eprintln!("  {what}: {} ms", started.elapsed().as_millis());
@@ -278,14 +299,14 @@ pub fn set_font(family: &str, style: Option<&str>) -> Answer {
             return set_in_field(&app, found, family, style);
         }
         mark("no field showing");
-        // Only on PressCraft's own window, with no field taking the keys: a dialog in front (a new
+        // Only on YA! Design's own window, with no field taking the keys: a dialog in front (a new
         // document's name) or a field being typed in would get the letters instead.
         if app.window_count() != 1 || app.focus_takes_typing() {
             return Answer::NoField;
         }
-        // kVK_ANSI_T and kVK_ANSI_V: PressCraft's Texto and Selección tools.
+        // kVK_ANSI_T and kVK_ANSI_V: YA! Design's Texto and Selección tools.
         ax::key(17, false);
-        std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        std::thread::sleep(Duration::from_millis(YADESIGN_STEP_MS));
         let found = ax::font_field_and_menu(&app);
         mark("field after the Texto tool");
         let answer = match found {
@@ -293,7 +314,7 @@ pub fn set_font(family: &str, style: Option<&str>) -> Answer {
             None => Answer::NoField,
         };
         mark("font set");
-        std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        std::thread::sleep(Duration::from_millis(YADESIGN_STEP_MS));
         ax::key(9, false);
         answer
     }
@@ -304,18 +325,18 @@ pub fn set_font(family: &str, style: Option<&str>) -> Answer {
     }
 }
 
-/// The font typed into PressCraft's font field (and its style chosen in the menu beside it).
+/// The font typed into YA! Design's font field (and its style chosen in the menu beside it).
 #[cfg(target_os = "macos")]
 fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &str, style: Option<&str>) -> Answer {
     {
-        use crate::mechanics::{PRESSCRAFT_PICK_WAIT_MS, PRESSCRAFT_STEP_MS};
+        use crate::mechanics::{YADESIGN_PICK_WAIT_MS, YADESIGN_STEP_MS};
         use std::time::Duration;
         let app = app.clone();
-        let step = || std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        let step = || std::thread::sleep(Duration::from_millis(YADESIGN_STEP_MS));
         let shown = |f: &ax::El| f.string("AXValue").unwrap_or_default();
         let before = shown(&field);
-        // The field takes the keyboard (PressCraft opens its list and selects the name in it), then
-        // the family is typed in. A space after it keeps PressCraft from reading the name it shows
+        // The field takes the keyboard (YA! Design opens its list and selects the name in it), then
+        // the family is typed in. A space after it keeps YA! Design from reading the name it shows
         // as "nothing typed" (its list would then start at A); its search ignores the space.
         if !field.set_bool("AXFocused", true) {
             return Answer::Unreachable;
@@ -326,16 +347,16 @@ fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &
             return Answer::Unreachable;
         }
         step();
-        // Return chooses the first family of PressCraft's list.
+        // Return chooses the first family of YA! Design's list.
         ax::key(36, false);
         let mut now = String::new();
         let mut waited = 0;
         let mut field = field;
-        while waited < PRESSCRAFT_PICK_WAIT_MS {
+        while waited < YADESIGN_PICK_WAIT_MS {
             std::thread::sleep(Duration::from_millis(50));
             waited += 50;
             // The same field (its widget keeps its place in AccessKit's tree); looked for again
-            // only if PressCraft's interface changed under it.
+            // only if YA! Design's interface changed under it.
             now = match field.string("AXValue") {
                 Some(v) => v,
                 None => match ax::font_field(&app) {
@@ -352,7 +373,7 @@ fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &
         }
         if !now.eq_ignore_ascii_case(family) {
             if now == format!("{family} ") {
-                // Nothing of that name in PressCraft's list: its field is left as it was.
+                // Nothing of that name in YA! Design's list: its field is left as it was.
                 ax::key(53, false);
             } else if !now.is_empty() && now != before {
                 // Another family that starts the same way was chosen: taken back (Undo, ⌘Z).
@@ -360,10 +381,10 @@ fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &
             }
             return Answer::NotInList;
         }
-        if std::env::var_os("FONTCRAFT_TEST_TIMING").is_some() {
+        if std::env::var_os("YAFONT_TEST_TIMING").is_some() {
             eprintln!("  family taken");
         }
-        // The style, from the menu beside the field (PressCraft chose the family's usual one).
+        // The style, from the menu beside the field (YA! Design chose the family's usual one).
         if let (Some(style), Some(menu)) = (style.filter(|s| !s.is_empty()), menu.as_ref()) {
             ax::choose_style(&app, menu, style);
         }
@@ -371,14 +392,14 @@ fn set_in_field(app: &ax::El, (field, menu): (ax::El, Option<ax::El>), family: &
     }
 }
 
-/// Developer check (`FontCraft --test-presscraft-field [family]`) against a running PressCraft: its
+/// Developer check (`YAFont --test-yadesign-field [family]`) against a running YA! Design: its
 /// front document, its font field as Accessibility shows it, and, with a family, that family typed
 /// into the field (without Return, so nothing changes in the document).
 pub fn selftest(family: Option<&str>) {
     #[cfg(target_os = "macos")]
     {
-        println!("PressCraft program: {:?}; watches the font folders and pastes rich text: {}", program(), watches_fonts());
-        // A PressCraft just started shows in the system's list a moment later.
+        println!("YA! Design program: {:?}; watches the font folders and pastes rich text: {}", program(), watches_fonts());
+        // A YA! Design just started shows in the system's list a moment later.
         let mut found = running();
         for _ in 0..50 {
             if found.is_some() {
@@ -388,16 +409,16 @@ pub fn selftest(family: Option<&str>) {
             found = running();
         }
         let Some((pid, opened)) = found else {
-            println!("PressCraft: not running");
+            println!("YA! Design: not running");
             return;
         };
-        println!("PressCraft: pid {pid}, opened at {opened:.3}; Accessibility allowed: {}", crate::autoact::trusted());
+        println!("YA! Design: pid {pid}, opened at {opened:.3}; Accessibility allowed: {}", crate::autoact::trusted());
         println!("front document: {:?}", front_document());
         let Some(app) = ax::El::app(pid) else { return };
         ax::describe(&app);
-        // FONTCRAFT_TEST_TEXT_TOOL: PressCraft's Texto tool (T) chosen first, as `set_font` does when
+        // YAFONT_TEST_TEXT_TOOL: YA! Design's Texto tool (T) chosen first, as `set_font` does when
         // the field is folded away, and Selección (V) again at the end.
-        let text_tool = std::env::var_os("FONTCRAFT_TEST_TEXT_TOOL").is_some();
+        let text_tool = std::env::var_os("YAFONT_TEST_TEXT_TOOL").is_some();
         if text_tool {
             crate::autoact::bring_front(BUNDLE);
             std::thread::sleep(std::time::Duration::from_millis(500));
@@ -426,7 +447,7 @@ pub fn selftest(family: Option<&str>) {
     #[cfg(not(target_os = "macos"))]
     {
         let _ = family;
-        println!("PressCraft's field is reached through macOS Accessibility only.");
+        println!("YA! Design's field is reached through macOS Accessibility only.");
     }
 }
 
@@ -440,7 +461,7 @@ impl<F: FnMut()> Drop for Defer<F> {
     }
 }
 
-/// Developer check (`FontCraft --test-presscraft-apply family [style]`): a running PressCraft is
+/// Developer check (`YAFont --test-yadesign-apply family [style]`): a running YA! Design is
 /// brought to the front and the font put on its selected text, then its field and style are read.
 pub fn selftest_apply(family: &str, style: Option<&str>) {
     #[cfg(target_os = "macos")]
@@ -450,7 +471,7 @@ pub fn selftest_apply(family: &str, style: Option<&str>) {
         let started = std::time::Instant::now();
         let answer = match set_font(family, style) {
             Answer::Done => "done",
-            Answer::NotInList => "not in PressCraft's list",
+            Answer::NotInList => "not in YA! Design's list",
             Answer::NoField => "no font field",
             Answer::Unreachable => "unreachable",
         };
@@ -466,11 +487,11 @@ pub fn selftest_apply(family: &str, style: Option<&str>) {
     }
 }
 
-/// Accessibility (the AX API of ApplicationServices) for PressCraft's window: AccessKit gives
+/// Accessibility (the AX API of ApplicationServices) for YA! Design's window: AccessKit gives
 /// macOS egui's widgets as elements with roles, values and placeholders.
 #[cfg(target_os = "macos")]
 mod ax {
-    use crate::mechanics::{PRESSCRAFT_STEP_MS, PRESSCRAFT_TREE_NODES, PRESSCRAFT_TREE_TRIES};
+    use crate::mechanics::{YADESIGN_STEP_MS, YADESIGN_TREE_NODES, YADESIGN_TREE_TRIES};
     use core_foundation::array::{CFArrayGetCount, CFArrayGetTypeID, CFArrayGetValueAtIndex, CFArrayRef};
     use core_foundation::base::{CFGetTypeID, CFType, CFTypeRef, TCFType};
     use core_foundation::boolean::CFBoolean;
@@ -498,7 +519,7 @@ mod ax {
         fn CFRelease(p: *const c_void);
     }
 
-    /// One element of PressCraft's interface.
+    /// One element of YA! Design's interface.
     #[derive(Clone)]
     pub struct El(CFType);
 
@@ -524,7 +545,7 @@ mod ax {
                 return None;
             }
             let el = El(unsafe { CFType::wrap_under_create_rule(r) });
-            // A busy PressCraft never holds FontCraft's worker for long.
+            // A busy YA! Design never holds YA! Font's worker for long.
             unsafe { AXUIElementSetMessagingTimeout(el.0.as_CFTypeRef(), 1.0) };
             Some(el)
         }
@@ -548,8 +569,8 @@ mod ax {
             self.get(attribute).map(|v| elements_of(&v)).unwrap_or_default()
         }
 
-        /// Its role and its children in one question to PressCraft (each question waits for
-        /// PressCraft's main thread, so a walk asks as few as it can).
+        /// Its role and its children in one question to YA! Design (each question waits for
+        /// YA! Design's main thread, so a walk asks as few as it can).
         fn role_and_children(&self) -> (String, Vec<El>) {
             let names = core_foundation::array::CFArray::from_CFTypes(&[CFString::new("AXRole"), CFString::new("AXChildren")]);
             let mut out: CFArrayRef = std::ptr::null();
@@ -615,14 +636,14 @@ mod ax {
         }
     }
 
-    /// Breadth first through PressCraft's windows, each element asked as it is reached (egui gives
+    /// Breadth first through YA! Design's windows, each element asked as it is reached (egui gives
     /// macOS a new tree whenever its interface changes, and an element of an older one no longer
     /// answers): the first one `want` takes, how many were looked at, and how many didn't answer.
     fn search(app: &El, mut want: impl FnMut(&El, &str) -> bool) -> (Option<El>, usize, usize) {
         let (mut seen, mut silent) = (0, 0);
         let mut queue: std::collections::VecDeque<El> = app.list("AXWindows").into();
         while let Some(e) = queue.pop_front() {
-            if seen >= PRESSCRAFT_TREE_NODES {
+            if seen >= YADESIGN_TREE_NODES {
                 break;
             }
             seen += 1;
@@ -638,7 +659,7 @@ mod ax {
         (None, seen, silent)
     }
 
-    /// For the developer check: how many elements PressCraft shows and which kinds.
+    /// For the developer check: how many elements YA! Design shows and which kinds.
     pub fn describe(app: &El) {
         let mut kinds: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
         let (_, seen, silent) = search(app, |e, role| {
@@ -654,11 +675,11 @@ mod ax {
     /// The text options' font field: the text field with the style menu right beside it, on its
     /// row (studio2.rs `font_picker` draws them together); its placeholder "Fuente" only shows
     /// while it is empty (AccessKit gives a placeholder for empty fields only). AccessKit hands
-    /// PressCraft's widgets to macOS only after the first question, and an interface that just
+    /// YA! Design's widgets to macOS only after the first question, and an interface that just
     /// changed may not answer, so it is looked for a few times. With it, its style menu.
     pub fn font_field_and_menu(app: &El) -> Option<(El, Option<El>)> {
         type Frame = (f64, f64, f64, f64);
-        for attempt in 0..PRESSCRAFT_TREE_TRIES {
+        for attempt in 0..YADESIGN_TREE_TRIES {
             if attempt > 0 {
                 std::thread::sleep(Duration::from_millis(250));
             }
@@ -705,7 +726,7 @@ mod ax {
     /// the list is closed again either way. The list opens right below the menu, so its entries are
     /// found by asking what is at points down from there (one question each, not a whole walk).
     pub fn choose_style(app: &El, menu: &El, style: &str) {
-        let pause = || std::thread::sleep(Duration::from_millis(PRESSCRAFT_STEP_MS));
+        let pause = || std::thread::sleep(Duration::from_millis(YADESIGN_STEP_MS));
         let Some((cx, cy, cw, ch)) = menu.frame() else { return };
         if menu.string("AXValue").is_some_and(|v| v.trim().eq_ignore_ascii_case(style)) {
             return;
@@ -750,7 +771,7 @@ mod ax {
                 }
                 return;
             }
-            if waited >= crate::mechanics::PRESSCRAFT_PICK_WAIT_MS {
+            if waited >= crate::mechanics::YADESIGN_PICK_WAIT_MS {
                 return;
             }
         }
@@ -779,7 +800,7 @@ mod ax {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn families_from_a_presscraft_pdf() {
+    fn families_from_a_yadesign_pdf() {
         use std::io::Write;
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         let stored = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);

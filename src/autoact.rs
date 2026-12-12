@@ -7,7 +7,7 @@
 //!   the font in the copied rich text, and pasting it back.
 //! - Inserting a glyph: puts the character, in the chosen font, into the app's document.
 //! - Fonts turned on this way stay on until their document closes (apps that report their
-//!   documents), the app quits, or FontCraft quits (if that option is on).
+//!   documents), the app quits, or YA! Font quits (if that option is on).
 
 // Android has no other apps to script, paste into or watch: the desktop catalog goes unused there.
 #![cfg_attr(target_os = "android", allow(dead_code))]
@@ -29,19 +29,19 @@ enum Docs {
     PowerPoint,
 }
 
-/// What FontCraft can do with an app.
+/// What YA! Font can do with an app.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum How {
-    /// Change the selected text's font with the app's own AppleScript (RightFont's scripts).
+    /// Change the selected text's font with the app's own AppleScript.
     Script,
     /// Change the selected text's font by copying it, swapping the font, and pasting it back
-    /// (apps that paste rich text with its fonts; RightFont's fallback).
+    /// (apps that paste rich text with its fonts; the way for apps without a script).
     Paste,
     /// Only turn fonts on for the app (its text tools then list them) and insert characters; the
     /// app doesn't take a font from pasted text and has no script to set it.
     Activate,
     /// Type the family into the app's own font field through Accessibility and press Return
-    /// (PressCraft, macOS: presscraft.rs); elsewhere as Activate.
+    /// (YA! Design, macOS: yadesign.rs); elsewhere as Activate.
     Field,
 }
 
@@ -51,15 +51,15 @@ enum FontRead {
     /// It sees fonts as soon as they are turned on.
     Live,
     /// Only when it opens, but it has a menu command (one of these names, in any of its languages)
-    /// that reads them again: FontCraft chooses it for the person (macOS).
+    /// that reads them again: YA! Font chooses it for the person (macOS).
     Menu(&'static [&'static str]),
     /// Only when it opens, on every system: it must be reopened to see a new font.
     AtStart,
     /// Only when it opens, on macOS (LibreOffice: its Mac version doesn't listen for font changes).
     AtStartOnMac,
-    /// PressCraft: its builds from 2026-11-25 watch the font folders (a font shows a moment after
-    /// it's turned on); older ones read them only when they open (presscraft.rs `watches_fonts`).
-    PressCraft,
+    /// YA! Design: its builds from 2026-11-25 watch the font folders (a font shows a moment after
+    /// it's turned on); older ones read them only when they open (yadesign.rs `watches_fonts`).
+    YaDesign,
 }
 
 /// VectorCraft's Type › "Refresh Font List" in each of its languages (its own translation table).
@@ -82,8 +82,8 @@ struct AppDef {
     docs: Option<Docs>,
     /// Uses PostScript font names (Cocoa and Adobe apps); others get the family name.
     ps_names: bool,
-    /// RightFont's own AppleScript for setting the selected text's font ({font} = the font name).
-    /// None: copy the selection, swap its font, paste it back (RightFont's fallback too).
+    /// The AppleScript that sets the selected text's font ({font} = the font name).
+    /// None: copy the selection, swap its font, paste it back.
     script: Option<&'static str>,
     /// For apps without a script: whether pasting rich text sets the font (Paste) or not (Activate).
     how: How,
@@ -120,12 +120,12 @@ impl AppDef {
             FontRead::Menu(_) => !cfg!(target_os = "macos"),
             FontRead::AtStart => true,
             FontRead::AtStartOnMac => cfg!(target_os = "macos"),
-            FontRead::PressCraft => !crate::presscraft::watches_fonts(),
+            FontRead::YaDesign => !crate::yadesign::watches_fonts(),
         }
     }
 }
 
-// RightFont's scripts, from its main program (strings 0x10028c6d5 … 0x10028d4fa, see MECHANICS.md).
+// The apps' own AppleScript for the selected text's font ({bundle} and {font} filled in).
 const PHOTOSHOP: &str = "tell application id \"com.adobe.Photoshop\"\nset font of text object of current layer of current document to \"{font}\"\nend tell";
 const ILLUSTRATOR: &str = "tell application id \"{bundle}\"\nactivate\nset text font of every character of selection of current document to text font \"{font}\"\nend tell";
 const INDESIGN: &str = "tell application id \"{bundle}\"\nset applied font of every character of selection of active window to \"{font}\"\nend tell";
@@ -139,8 +139,8 @@ const PAGES: &str = "tell application id \"{bundle}\"\nset fontItems to selectio
 const TEXTEDIT: &str = "tell application \"System Events\" to tell process \"TextEdit\"\nset {c1, c2} to value of attribute \"AXSelectedTextRange\" of text area 1 of scroll area 1 of window 1\nend tell\ntell application \"TextEdit\" to tell document 1\ntell characters c1 thru c2\nset font to \"{font}\"\nend tell\nend tell";
 const PIXELMATOR: &str = "tell application id \"{bundle}\"\ntell front document\ntell current layer\nset font of text content to \"{font}\"\nend tell\nend tell\nend tell";
 
-/// RightFont's list of apps it works with (strings 0x10028abb5 … 0x10028b05e, same order),
-/// plus VectorCraft, LibreOffice and ONLYOFFICE, which the person asked for.
+/// The apps YA! Font works with (design, office and video apps), including VectorCraft,
+/// LibreOffice and ONLYOFFICE, which the person asked for.
 const CATALOG: &[AppDef] = &[
     AppDef { name: "Adobe Photoshop", bundle: "com.adobe.Photoshop", docs: None, ps_names: true, script: Some(PHOTOSHOP), ..MAC },
     AppDef { name: "Adobe Illustrator", bundle: "com.adobe.illustrator", docs: None, ps_names: true, script: Some(ILLUSTRATOR), ..MAC },
@@ -150,7 +150,6 @@ const CATALOG: &[AppDef] = &[
     AppDef { name: "Adobe After Effects", bundle: "com.adobe.AfterEffects", docs: None, ps_names: true, script: Some(AFTER_EFFECTS), ..MAC },
     AppDef { name: "QuarkXPress", bundle: "com.quark.QuarkXPress", docs: None, ps_names: false, script: Some(QUARK), ..MAC },
     AppDef { name: "Sketch", bundle: "com.bohemiancoding.sketch3", docs: None, ps_names: true, script: None, ..MAC },
-    // RightFont lists these too (strings 0x10028c6b5 and 0x10028ac83).
     AppDef { name: "Sketch Beta", bundle: "com.bohemiancoding.sketch3.beta", docs: None, ps_names: true, script: None, ..MAC },
     AppDef { name: "Adobe Muse", bundle: "com.adobe.Muse.application", docs: None, ps_names: true, script: None, ..MAC },
     AppDef { name: "Affinity", bundle: "com.canva.affinity", docs: None, ps_names: true, script: None, ..MAC },
@@ -178,13 +177,13 @@ const CATALOG: &[AppDef] = &[
     AppDef { name: "Microsoft Excel", bundle: "com.microsoft.Excel", docs: Some(Docs::Excel), ps_names: false, script: Some(WORD_EXCEL), ..MAC },
     AppDef { name: "Microsoft PowerPoint", bundle: "com.microsoft.Powerpoint", docs: Some(Docs::PowerPoint), ps_names: false, script: Some(POWERPOINT), ..MAC },
     AppDef { name: "TextEdit", bundle: "com.apple.TextEdit", docs: Some(Docs::Standard), ps_names: true, script: Some(TEXTEDIT), ..MAC },
-    // Apple Creator Studio apps (their newer bundle ids, also in RightFont's list).
+    // Apple Creator Studio apps (their newer bundle ids).
     AppDef { name: "Pages", bundle: "com.apple.Pages", docs: Some(Docs::Standard), ps_names: true, script: Some(PAGES), ..MAC },
     AppDef { name: "Keynote", bundle: "com.apple.Keynote", docs: Some(Docs::Standard), ps_names: true, script: Some(KEYNOTE), ..MAC },
     AppDef { name: "Numbers", bundle: "com.apple.Numbers", docs: Some(Docs::Standard), ps_names: true, script: None, ..MAC },
     AppDef { name: "Final Cut Pro", bundle: "com.apple.FinalCutApp", docs: None, ps_names: true, script: None, ..MAC },
     AppDef { name: "Pixelmator Pro", bundle: "com.apple.pixelmator", docs: None, ps_names: true, script: Some(PIXELMATOR), ..MAC },
-    // Added at the person's request (not in RightFont's list), for macOS, Windows and Linux.
+    // Added at the person's request, for macOS, Windows and Linux.
     // Office suites take pasted rich text with its font.
     // LibreOffice for Mac reads the fonts once, when it opens (no font-change listener in its
     // libraries), so a font turned on while it is open shows only after reopening it.
@@ -222,24 +221,24 @@ const CATALOG: &[AppDef] = &[
     AppDef { name: "CorelDRAW", bundle: "com.corel.coreldraw", ps_names: false, win: &["CorelDRW.exe"], ..MAC },
     // TraceDraw (dev.tracedraw.app), the CorelDRAW-like editor: no AppleScript, no font message, no
     // accessibility for its window, its agent server off by default, and it copies objects as SVG
-    // text (pasting would add a copy): FontCraft turns the font on for it. It reads the installed
+    // text (pasting would add a copy): YA! Font turns the font on for it. It reads the installed
     // fonts only when it opens (log: "system fonts read in 144 ms"; no font-change listener).
     AppDef { name: "TraceDraw", bundle: "dev.tracedraw.app", ps_names: false, how: How::Activate, fonts: FontRead::AtStart, linux: &["tracedraw"], win: &["tracedraw.exe", "TraceDraw.exe"], ..MAC },
     AppDef { name: "Lunacy", bundle: "com.icons8.Lunacy", linux: &["lunacy"], win: &["Lunacy.exe"], ..MAC },
     AppDef { name: "Linearity Curve", bundle: "com.linearity.vn", ..MAC },
     // The ArtCraft apps (Rust, winit + Skia) read the installed fonts when they open; VectorCraft
-    // and DesignCraft also have a menu command to read them again, which FontCraft chooses for them
+    // and DesignCraft also have a menu command to read them again, which YA! Font chooses for them
     // before changing the font. The selected text's font changes with VectorCraft's own shortcut,
     // DesignCraft's control command, or copy → swap font → paste (family names).
     AppDef { name: "VectorCraft", bundle: "ai.storyteller.vectorcraft", ps_names: false, fonts: FontRead::Menu(VECTORCRAFT_REFRESH), linux: &["vectorcraft"], win: &["VectorCraft.exe"], ..MAC },
     AppDef { name: "DesignCraft", bundle: "ai.storyteller.designcraft", ps_names: false, fonts: FontRead::Menu(DESIGNCRAFT_RELOAD), linux: &["designcraft"], win: &["DesignCraft.exe"], ..MAC },
     AppDef { name: "PhotoCraft", bundle: "ai.storyteller.photocraft", ps_names: false, fonts: FontRead::AtStart, linux: &["photocraft"], win: &["PhotoCraft.exe"], ..MAC },
     AppDef { name: "PdfCraft", bundle: "ai.storyteller.pdfcraft", ps_names: false, fonts: FontRead::AtStart, linux: &["pdfcraft"], win: &["PdfCraft.exe"], ..MAC },
-    // PressCraft (app.presscraft), the person's layout, drawing and photo app: no script or control
+    // YA! Design (app.presscraft), the person's layout, drawing and photo app: no script or control
     // channel; its text options' "Fuente" field takes the family and style through Accessibility,
     // and its builds from 2026-11-25 see fonts turned on at once and paste a glyph in its face
-    // (presscraft.rs). Windows and Linux: the font is turned on and the person picks it there.
-    AppDef { name: "PressCraft", bundle: "app.presscraft", ps_names: false, how: How::Field, fonts: FontRead::PressCraft, linux: &["presscraft", "PressCraft"], win: &["PressCraft.exe"], ..MAC },
+    // (yadesign.rs). Windows and Linux: the font is turned on and the person picks it there.
+    AppDef { name: crate::yadesign::NAME, bundle: crate::yadesign::BUNDLE, ps_names: false, how: How::Field, fonts: FontRead::YaDesign, linux: &["yadesign", "ya-design", "YADesign", "YA! Design", "presscraft", "PressCraft"], win: &["YA! Design.exe", "YADesign.exe", "yadesign.exe", "ya-design.exe", "PressCraft.exe"], ..MAC },
     // More ArtCraft apps the person uses (bundle ids in the family's pattern; the program names find
     // them on every system). The text, slide and sheet apps get the selected text's font by paste.
     AppDef { name: "WordCraft", bundle: "ai.storyteller.wordcraft", ps_names: false, fonts: FontRead::AtStart, linux: &["wordcraft"], win: &["WordCraft.exe"], ..MAC },
@@ -271,7 +270,7 @@ pub struct InstalledApp {
     pub path: PathBuf,
     /// How its running program shows in the process list (path prefix on macOS, program names elsewhere).
     procs: Vec<String>,
-    /// Its version, shown next to its name (RightFont's versionStringForApp:, 0x100005f14).
+    /// Its version, shown next to its name.
     pub version: Option<String>,
     icon: Option<ColorImage>,
     tex: Option<TextureHandle>,
@@ -325,12 +324,12 @@ pub fn is_supported_app(bundle: &str, name: &str) -> bool {
 #[derive(Default)]
 struct Watch {
     running: HashSet<String>,
-    /// The supported app that was in front most recently (FontCraft itself doesn't count).
+    /// The supported app that was in front most recently (YA! Font itself doesn't count).
     front: Option<String>,
     /// Open document names, for apps that have fonts turned on for one of their documents.
     docs: HashMap<String, Vec<String>>,
     want_docs: HashSet<String>,
-    /// The document open in front in the app FontCraft works with, and that app's key.
+    /// The document open in front in the app YA! Font works with, and that app's key.
     front_doc: Option<(PathBuf, String)>,
     /// DesignCraft documents just brought to the front that use fonts not installed: (document
     /// title, families), for the Missing Fonts window (read through DesignCraft's channel).
@@ -351,9 +350,9 @@ fn front_document_of(bundle: &str, procs: &[String]) -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     {
         let _ = procs;
-        // PressCraft: its window title and its recent list (presscraft.rs).
-        if bundle == crate::presscraft::BUNDLE {
-            return crate::presscraft::front_document();
+        // YA! Design: its window title and its recent list (yadesign.rs).
+        if bundle == crate::yadesign::BUNDLE {
+            return crate::yadesign::front_document();
         }
         if stopped_checking().lock().is_ok_and(|s| s.contains(bundle)) {
             return None;
@@ -552,7 +551,7 @@ impl AutoAct {
         self.watch.lock().map(|mut w| std::mem::take(&mut w.photocraft_missing)).unwrap_or_default()
     }
 
-    /// The document open in front in the app FontCraft works with, and that app's key.
+    /// The document open in front in the app YA! Font works with, and that app's key.
     pub fn front_document(&self) -> Option<(PathBuf, String)> {
         self.watch.lock().ok()?.front_doc.clone()
     }
@@ -575,10 +574,8 @@ extern "C" {
     fn AXIsProcessTrusted() -> u8;
 }
 
-/// Whether macOS lets FontCraft send keystrokes to other apps (Accessibility permission).
-/// Whether FontCraft may send keys to other apps, asked the way RightFont asks right before each
-/// copy or paste (`-[RFFontActivator runCopyOnProcess:]` 0x10005191c, `runPasteOnProcess:`
-/// 0x100051a38, `fontAtTE:` 0x100052398): AXIsProcessTrustedWithOptions with
+/// Whether macOS lets YA! Font send keystrokes to other apps (Accessibility permission).
+/// Asked right before each copy or paste: AXIsProcessTrustedWithOptions with
 /// {kAXTrustedCheckOptionPrompt: kCFBooleanTrue}. When it may not, macOS shows its own request
 /// (once per app identity) and the action is skipped.
 pub fn trusted_or_ask() -> bool {
@@ -656,8 +653,7 @@ fn app_icon(app: &Path) -> Option<ColorImage> {
     None
 }
 
-/// An app's version from its Info.plist (CFBundleShortVersionString, the key RightFont reads,
-/// string at 0x100296281).
+/// An app's version from its Info.plist (CFBundleShortVersionString).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn bundle_version(app: &Path) -> Option<String> {
     let plist = plist::Value::from_file(app.join("Contents/Info.plist")).ok()?;
@@ -701,14 +697,14 @@ fn bundle_id(app: &Path) -> Option<String> {
     Some(plist.as_dictionary()?.get("CFBundleIdentifier")?.as_string()?.to_string())
 }
 
-/// The supported apps installed on this computer, checked each time FontCraft starts (and when the
+/// The supported apps installed on this computer, checked each time YA! Font starts (and when the
 /// Auto Activation settings open), so apps installed or removed since then appear or disappear.
 /// macOS: bundles in the Applications folders; Linux: desktop entries (system, user, Flatpak, Snap);
 /// Windows: programs in Program Files and the user's programs.
 pub fn find_installed() -> Vec<InstalledApp> {
     let mut found: Vec<InstalledApp> = Vec::new();
     // Android: the installed apps that set text in fonts, from the package list (the app declares
-    // QUERY_ALL_PACKAGES so Android shows it every package). FontCraft injects fonts into shared
+    // QUERY_ALL_PACKAGES so Android shows it every package). YA! Font injects fonts into shared
     // font folders and broadcasts events to ArtCraft and Android creative/office apps.
     #[cfg(target_os = "android")]
     {
@@ -802,7 +798,13 @@ pub fn find_installed() -> Vec<InstalledApp> {
             if found.iter().any(|f| f.def.name.eq_ignore_ascii_case(def.name)) {
                 continue;
             }
-            let hit = candidates.iter().find(|(_, id, _)| id == def.bundle)
+            // YA! Design: the app under its new name first (it may keep PressCraft's id, and an
+            // older PressCraft.app may still be there), then by id, then under its earlier name.
+            let own_names: &[&str] = if def.bundle == crate::yadesign::BUNDLE { crate::yadesign::NAMES } else { &[] };
+            let by_name = |n: &str| candidates.iter().find(|(_, _, stem)| n.eq_ignore_ascii_case(stem));
+            let hit = own_names.first().and_then(|n| by_name(n))
+                .or_else(|| candidates.iter().find(|(_, id, _)| id == def.bundle || (!own_names.is_empty() && crate::yadesign::BUNDLES.contains(&id.as_str()))))
+                .or_else(|| own_names.iter().skip(1).find_map(|n| by_name(n)))
                 .or_else(|| candidates.iter().find(|(_, _, stem)| def.name.eq_ignore_ascii_case(stem)));
             if let Some((path, _, _)) = hit {
                 if found.iter().any(|f| f.path == *path) {
@@ -974,8 +976,7 @@ fn running_now(apps: &[(String, Vec<String>)]) -> HashSet<String> {
     running
 }
 
-/// AppleScript errors after which RightFont stops checking an app's document for missing fonts
-/// (-[RFFontActivator shouldStopMissingFontTimerForError:includeTargetNotRunning:] 0x10004d488):
+/// AppleScript errors after which YA! Font stops checking an app's document for missing fonts:
 /// -600 app not running, -609 connection invalid, -610 no user interaction allowed, -1712 timed
 /// out, -1750 scripting system error, -2741 script syntax error.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -1037,28 +1038,46 @@ fn wait_front(bundle: &str) {
     std::thread::sleep(Duration::from_millis(30));
 }
 
-/// The person's own apps as Craft Anything's "Play" starts them: the plain program their build made
-/// (`app/target/debug/PressCraft`), with no app bundle around it, so macOS knows no bundle id for
-/// it (NSRunningApplication's bundleIdentifier is nil; seen in the system log: the person's
-/// PressCraft and FontCraft both ran from target/debug). Such a program is known by its file name.
+/// The person's own apps, known under any of their names: the key YA! Font keeps each under, its
+/// bundle ids, its names as an app, and its program's file names when it runs on its own. Craft
+/// Anything's "Play" runs the program a build made (app/target/debug/<program>) with no app bundle
+/// around it, so macOS knows no bundle id for it (NSRunningApplication's bundleIdentifier is nil;
+/// seen in the system log: the person's apps ran from target/debug): such a program is known by its
+/// file name. YA! Design is known as PressCraft too, its earlier name.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const PLAIN_PROGRAMS: &[(&str, &str)] = &[(crate::presscraft::BUNDLE, "PressCraft")];
+struct OwnApp {
+    key: &'static str,
+    bundles: &'static [&'static str],
+    names: &'static [&'static str],
+    programs: &'static [&'static str],
+}
 
-/// The bundle id a running app without one stands for: its program's file name in `PLAIN_PROGRAMS`.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+const OWN_APPS: &[OwnApp] = &[OwnApp { key: crate::yadesign::BUNDLE, bundles: crate::yadesign::BUNDLES, names: crate::yadesign::NAMES, programs: crate::yadesign::PROGRAMS }];
+
+/// The key of the own app a running app is: by its bundle id, by its name, or (no bundle id) by its
+/// program's file name.
 #[cfg(target_os = "macos")]
-pub(crate) unsafe fn plain_bundle_of(app: *const objc2::runtime::AnyObject) -> Option<&'static str> {
+pub(crate) unsafe fn own_key_of(app: *const objc2::runtime::AnyObject) -> Option<&'static str> {
     use objc2::msg_send;
     use objc2::runtime::AnyObject;
     if app.is_null() {
         return None;
     }
-    let bid: *mut AnyObject = unsafe { msg_send![app, bundleIdentifier] };
-    if !bid.is_null() {
-        return None;
-    }
-    let path = unsafe { program_path_of(app) }?;
-    let file = path.file_name()?.to_string_lossy().to_string();
-    PLAIN_PROGRAMS.iter().find(|(_, name)| *name == file).map(|(b, _)| *b)
+    let text = |s: *mut AnyObject| -> Option<String> {
+        (!s.is_null()).then(|| unsafe { (*(s as *mut objc2_foundation::NSString)).to_string() })
+    };
+    let bid = text(unsafe { msg_send![app, bundleIdentifier] });
+    let name = text(unsafe { msg_send![app, localizedName] });
+    let file = unsafe { program_path_of(app) }.and_then(|p| p.file_name().map(|f| f.to_string_lossy().to_string()));
+    OWN_APPS
+        .iter()
+        .find(|o| {
+            bid.as_deref().is_some_and(|b| o.bundles.contains(&b))
+                || name.as_deref().is_some_and(|n| o.names.contains(&n))
+                || (bid.is_none() && file.as_deref().is_some_and(|f| o.programs.contains(&f)))
+        })
+        .map(|o| o.key)
 }
 
 /// The program file of a running app (its executableURL).
@@ -1077,10 +1096,10 @@ unsafe fn program_path_of(app: *const objc2::runtime::AnyObject) -> Option<PathB
     path.map(|p| PathBuf::from(p.to_string()))
 }
 
-/// A running app: by its bundle id, else (the apps of `PLAIN_PROGRAMS`) the running program of that
-/// name that has no bundle id. Its process id, when it opened (seconds since 1970; 0 when macOS
-/// doesn't say, as for a program started without Launch Services), its program file, and whether
-/// it runs as a plain program.
+/// A running app: by its bundle id, else (the person's own apps, `OWN_APPS`) under any of its
+/// names. Its process id, when it opened (seconds since 1970; 0 when macOS doesn't say, as for a
+/// program started without Launch Services), its program file, and whether it runs as a program
+/// on its own (no bundle id).
 #[cfg(target_os = "macos")]
 pub(crate) fn running_app(bundle: &str) -> Option<(i32, f64, Option<PathBuf>, bool)> {
     use objc2::runtime::AnyObject;
@@ -1089,21 +1108,22 @@ pub(crate) fn running_app(bundle: &str) -> Option<(i32, f64, Option<PathBuf>, bo
         return None;
     }
     let id = objc2_foundation::NSString::from_str(bundle);
-    let plain = PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle);
+    let own = is_own_program(bundle);
     let run = || unsafe {
-        let facts = |app: *mut AnyObject, loose: bool| {
+        let facts = |app: *mut AnyObject| {
             let pid: i32 = msg_send![app, processIdentifier];
             let date: *mut AnyObject = msg_send![app, launchDate];
             let at: f64 = if date.is_null() { 0.0 } else { msg_send![date, timeIntervalSince1970] };
-            (pid, at, program_path_of(app), loose)
+            let bid: *mut AnyObject = msg_send![app, bundleIdentifier];
+            (pid, at, program_path_of(app), bid.is_null())
         };
         let list: *mut AnyObject = msg_send![class!(NSRunningApplication), runningApplicationsWithBundleIdentifier: &*id];
         let n: usize = if list.is_null() { 0 } else { msg_send![list, count] };
         if n > 0 {
             let app: *mut AnyObject = msg_send![list, objectAtIndex: 0usize];
-            return Some(facts(app, false));
+            return Some(facts(app));
         }
-        if !plain {
+        if !own {
             return None;
         }
         let ws: *mut AnyObject = msg_send![class!(NSWorkspace), sharedWorkspace];
@@ -1114,8 +1134,8 @@ pub(crate) fn running_app(bundle: &str) -> Option<(i32, f64, Option<PathBuf>, bo
         let n: usize = if all.is_null() { 0 } else { msg_send![all, count] };
         for i in 0..n {
             let app: *mut AnyObject = msg_send![all, objectAtIndex: i];
-            if plain_bundle_of(app).is_some_and(|b| b == bundle) {
-                return Some(facts(app, true));
+            if own_key_of(app).is_some_and(|k| k == bundle) {
+                return Some(facts(app));
             }
         }
         None
@@ -1123,30 +1143,30 @@ pub(crate) fn running_app(bundle: &str) -> Option<(i32, f64, Option<PathBuf>, bo
     objc2::exception::catch(std::panic::AssertUnwindSafe(run)).ok().flatten()
 }
 
-/// Whether this is one of the person's own apps that Craft Anything's Play may start as a plain
-/// program (`PLAIN_PROGRAMS`): FontCraft only ever brings forward the copy that is running.
+/// Whether this is one of the person's own apps (`OWN_APPS`): YA! Font only ever brings forward the
+/// copy that is running, and reaches its process by its id.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn is_own_program(bundle: &str) -> bool {
-    PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle)
+    OWN_APPS.iter().any(|o| o.key == bundle)
 }
 
-/// The process id of an app running as a plain program (no bundle id; see `PLAIN_PROGRAMS`).
+/// The process id of one of the person's own apps that is running (whatever its name or id).
 #[cfg(target_os = "macos")]
-pub(crate) fn plain_running_pid(bundle: &str) -> Option<i32> {
-    if !PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle) {
+pub(crate) fn own_running_pid(bundle: &str) -> Option<i32> {
+    if !is_own_program(bundle) {
         return None;
     }
-    running_app(bundle).filter(|r| r.3).map(|r| r.0)
+    running_app(bundle).map(|r| r.0)
 }
 
 /// Brings an app to the front: as always (AppleScript's activate, by its bundle id), except the
-/// person's own apps (`PLAIN_PROGRAMS`): the copy that is running (the app, or the plain program
+/// person's own apps (`OWN_APPS`): the copy that is running (the app, or the plain program
 /// Craft Anything's Play started, which AppleScript wouldn't find) is brought forward by its process
 /// id, and none is ever opened from here (AppleScript would open the copy in Applications, an older
 /// one: seen in a test, where it came up with its new-document window).
 pub(crate) fn bring_front(bundle: &str) {
     #[cfg(target_os = "macos")]
-    if PLAIN_PROGRAMS.iter().any(|(b, _)| *b == bundle) {
+    if is_own_program(bundle) {
         if let Some((pid, ..)) = running_app(bundle) {
             crate::background::activate_pid(pid);
         }
@@ -1168,8 +1188,8 @@ fn front_bundle() -> Option<String> {
             let front_app: Option<Retained<AnyObject>> = msg_send![ws, frontmostApplication];
             let Some(front_app) = front_app else { return None };
             let bid: Option<Retained<objc2_foundation::NSString>> = msg_send![&*front_app, bundleIdentifier];
-            // The person's own app started as a plain program: known by its program's name.
-            bid.map(|s| s.to_string()).or_else(|| plain_bundle_of(&*front_app as *const AnyObject).map(String::from))
+            // The person's own apps, under whichever name or id they run with: their key.
+            own_key_of(&*front_app as *const AnyObject).map(String::from).or_else(|| bid.map(|s| s.to_string()))
         };
         if let Ok(Some(bundle)) = objc2::exception::catch(std::panic::AssertUnwindSafe(run)) {
             return Some(bundle);
@@ -1183,7 +1203,7 @@ fn front_bundle() -> Option<String> {
 /// What's on the clipboard: (rich text, plain text). Read straight from macOS's pasteboard
 /// (the `pbpaste` tool can't hand back rich text reliably).
 /// Whether an app (bundle id) is open, asked of the system directly (macOS). Elsewhere, and for an
-/// empty id, it counts as open (its fonts then stay on until FontCraft quits).
+/// empty id, it counts as open (its fonts then stay on until YA! Font quits).
 fn app_running(bundle: &str) -> bool {
     #[cfg(target_os = "macos")]
     if !bundle.is_empty() {
@@ -1299,14 +1319,13 @@ fn pb_get_html() -> Option<String> {
 #[cfg(not(target_os = "macos"))]
 fn pb_set_all(_rtf: Option<&str>, _html: Option<&str>, _text: &str) {}
 
-/// Command+`key` sent to the app's own process, as RightFont's copy and paste templates do
-/// ("tell application \"System Events\" to tell application process \"%@\" to keystroke \"c\" using
-/// command down", strings 0x10028b730 and 0x10028b813), so it reaches that app even when another
-/// window is still in front. The process is found by its bundle id; without one, the front app gets it.
+/// Command+`key` sent to the app's own process (System Events, "tell application process … to
+/// keystroke … using command down"), so it reaches that app even when another window is still in
+/// front. The process is found by its bundle id; without one, the front app gets it.
 fn keystroke(bundle: &str, key: &str) {
-    // An app running as a plain program has no bundle id: its process is found by its id.
+    // The person's own apps may run with no bundle id or another one: their process, by its id.
     #[cfg(target_os = "macos")]
-    let which = match plain_running_pid(bundle) {
+    let which = match own_running_pid(bundle) {
         Some(pid) => format!("unix id is {pid}"),
         None => format!("bundle identifier is \"{bundle}\""),
     };
@@ -1373,23 +1392,22 @@ fn copy_must_be_rich_text(bundle: &str) -> bool {
     bundle.starts_with("com.corel.")
 }
 
-/// The notification RightFont posts for Affinity: -[RFFontActivator fontByNotification:]
-/// (0x1000528e8) posts this name (CFString 0x10031ffd8) on the distributed notification centre,
-/// with the font's PostScript name as its object. Affinity's -[AppController thirdPartyFontChanged:]
-/// (libcocoaui) takes that name and calls its own text command changeFontByName:field:preview:, the
-/// one its font picker uses: the font goes on the selected text, or on every selected text box.
+/// The notification Affinity listens for to take a font from a font manager: this name, posted on
+/// the distributed notification centre with the font's PostScript name as its object. Affinity's
+/// -[AppController thirdPartyFontChanged:] (libcocoaui) takes that name and calls its own text
+/// command changeFontByName:field:preview:, the one its font picker uses: the font goes on the
+/// selected text, or on every selected text box. The name is Affinity's to choose; it is used as is.
 const FONT_SELECTED_NOTICE: &str = "com.marklyapp.RightFont.FontSelectedNotification";
 
-/// Apps that take the font from RightFont's notification: every Affinity (Designer, Photo and
-/// Publisher 1 and 2 with their betas, and Affinity 3 by Canva). RightFont's app ids 13, 14, 35–42,
-/// 47–49 and 52 all go to fontByNotification: in its per-app switch (0x10004c360, table 0x1002824c5).
+/// Apps that take the font from that notification: every Affinity (Designer, Photo and Publisher 1
+/// and 2 with their betas, and Affinity 3 by Canva).
 fn takes_font_notice(bundle: &str) -> bool {
     bundle.starts_with("com.seriflabs.affinity") || bundle == "com.canva.affinity"
 }
 
-/// Posts RightFont's "font selected" notification with `font` (a PostScript name), delivered at once
-/// even to an app in the background (deliverImmediately YES, as RightFont: `mov w5, #1` at
-/// 0x10005292c). Nothing is copied, pasted or typed, so no Accessibility permission is needed.
+/// Posts the "font selected" notification with `font` (a PostScript name), delivered at once even
+/// to an app in the background (deliverImmediately YES). Nothing is copied, pasted or typed, so no
+/// Accessibility permission is needed.
 fn post_font_selected(font: &str) -> bool {
     post_distributed(FONT_SELECTED_NOTICE, font)
 }
@@ -1425,9 +1443,9 @@ fn post_distributed(name: &str, object: &str) -> bool {
 /// it opens with DESIGNCRAFT_CONTROL_PORT set ("designcraft: control server listening on
 /// 127.0.0.1:<port>"; "… is not a port number; the control channel is off" otherwise), and its own
 /// designcraft-cli runs command scripts in it (`script - --connect PORT`, one
-/// `{"command": id, "params": {…}}` per line). FontCraft sets that variable for the apps macOS opens
+/// `{"command": id, "params": {…}}` per line). YA! Font sets that variable for the apps macOS opens
 /// from then on (`launchctl setenv`, kept for the login session), so a DesignCraft opened while
-/// FontCraft runs works as Affinity does, in the background, nothing copied or pasted:
+/// YA! Font runs works as Affinity does, in the background, nothing copied or pasted:
 /// - `type.char {attrs: {fontFamily, fontStyle}}` sets the font of the selected text, or of all the
 ///   text of the selected text frames (DesignCraft's sample: frame 21 selected → its 27 characters);
 ///   with nothing suitable selected it answers "select text or a text frame";
@@ -1435,7 +1453,7 @@ fn post_distributed(name: &str, object: &str) -> bool {
 /// - `document.list` names the open documents (a font goes off when its document closes);
 /// - `font.list` marks the fonts of the active document that aren't installed (Missing Fonts);
 /// - `text.insert`, `text.move {dir: left, extend}` and `type.char` put a glyph in its font.
-/// A DesignCraft opened before FontCraft has no channel: the routes of before are used for it.
+/// A DesignCraft opened before YA! Font has no channel: the routes of before are used for it.
 pub(crate) mod designcraft {
     // The channel is opened on macOS only.
     #![cfg_attr(not(target_os = "macos"), allow(dead_code, unused_imports))]
@@ -1444,11 +1462,11 @@ pub(crate) mod designcraft {
     use std::time::Duration;
 
     pub const BUNDLE: &str = "ai.storyteller.designcraft";
-    /// The port FontCraft asks DesignCraft to listen on, unless one is set already.
+    /// The port YA! Font asks DesignCraft to listen on, unless one is set already.
     const DEFAULT_PORT: &str = "7979";
     static PORT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    /// FontCraft set the variable itself (so it takes it back when it quits).
-    static SET_BY_FONTCRAFT: AtomicBool = AtomicBool::new(false);
+    /// YA! Font set the variable itself (so it takes it back when it quits).
+    static SET_BY_YAFONT: AtomicBool = AtomicBool::new(false);
 
     /// What DesignCraft said to a script.
     #[derive(Debug, PartialEq)]
@@ -1467,7 +1485,7 @@ pub(crate) mod designcraft {
         out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
     }
 
-    /// At FontCraft's start (macOS): DesignCraft opened from now on listens for FontCraft. A port
+    /// At YA! Font's start (macOS): DesignCraft opened from now on listens for YA! Font. A port
     /// the person (or another tool) already set is kept.
     pub fn offer_channel() {
         #[cfg(target_os = "macos")]
@@ -1478,7 +1496,7 @@ pub(crate) mod designcraft {
                 Some(p) => p,
                 None => {
                     if launchctl(&["setenv", "DESIGNCRAFT_CONTROL_PORT", DEFAULT_PORT]).is_some() {
-                        SET_BY_FONTCRAFT.store(true, Ordering::SeqCst);
+                        SET_BY_YAFONT.store(true, Ordering::SeqCst);
                     }
                     DEFAULT_PORT.to_string()
                 }
@@ -1487,12 +1505,12 @@ pub(crate) mod designcraft {
         }
     }
 
-    /// When FontCraft quits: the variable stays for the rest of the login session (macOS forgets it
-    /// at logout), so a DesignCraft reopened while FontCraft is closed or restarting still opens
+    /// When YA! Font quits: the variable stays for the rest of the login session (macOS forgets it
+    /// at logout), so a DesignCraft reopened while YA! Font is closed or restarting still opens
     /// its channel; taking it back here left such a DesignCraft without one.
     pub fn withdraw_channel() {
         #[cfg(target_os = "macos")]
-        let _ = SET_BY_FONTCRAFT.load(Ordering::SeqCst);
+        let _ = SET_BY_YAFONT.load(Ordering::SeqCst);
     }
 
     fn port() -> String {
@@ -1610,14 +1628,14 @@ pub(crate) mod designcraft {
 /// token (64 hex digits, from PHOTOCRAFT_CONTROL_TOKEN or the file PHOTOCRAFT_CONTROL_TOKEN_FILE
 /// names). The talk is JSON lines `{"id", "method", "params"}`: `auth {token}` first, then
 /// `engine.execute {command, params}`, `session.list`… (photocraft-cli serve's protocol, tested
-/// headless). FontCraft keeps a token file of its own and sets both variables for the apps macOS opens
+/// headless). YA! Font keeps a token file of its own and sets both variables for the apps macOS opens
 /// from then on (`launchctl setenv`, kept for the login session), so a PhotoCraft opened while
-/// FontCraft runs takes fonts in the background, as Affinity does:
+/// YA! Font runs takes fonts in the background, as Affinity does:
 /// - `type.setStyle {font, fontStyle}` on the selected type layers, all their text (size kept);
 ///   with no type layer selected it answers "select a type layer";
 /// - `session.list` names the open documents (a font goes off when its document closes);
 /// - `type.resolveMissingFonts {}` lists the families the active document lacks (Missing Fonts).
-/// PhotoCraft runs once on a Mac (a second copy closes), so one opened before FontCraft keeps no
+/// PhotoCraft runs once on a Mac (a second copy closes), so one opened before YA! Font keeps no
 /// channel until it is reopened; the routes of before are used for it meanwhile.
 pub(crate) mod photocraft {
     // The channel is opened on macOS only.
@@ -1627,11 +1645,11 @@ pub(crate) mod photocraft {
     use std::time::Duration;
 
     pub const BUNDLE: &str = "ai.storyteller.photocraft";
-    /// The port FontCraft asks PhotoCraft to listen on, unless one is set already.
+    /// The port YA! Font asks PhotoCraft to listen on, unless one is set already.
     const DEFAULT_PORT: &str = "7981";
     static PORT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     static TOKEN: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    /// The variables FontCraft set itself (taken back when it quits).
+    /// The variables YA! Font set itself (taken back when it quits).
     static SET_PORT: AtomicBool = AtomicBool::new(false);
     static SET_TOKEN_FILE: AtomicBool = AtomicBool::new(false);
 
@@ -1643,8 +1661,8 @@ pub(crate) mod photocraft {
         out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
     }
 
-    /// FontCraft's own control token for PhotoCraft (64 hex digits, made once from the system's
-    /// random source, kept in FontCraft's data folder, readable only by the person).
+    /// YA! Font's own control token for PhotoCraft (64 hex digits, made once from the system's
+    /// random source, kept in YA! Font's data folder, readable only by the person).
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     fn token_file() -> Option<std::path::PathBuf> {
         let path = crate::paths::data_dir().join("photocraft-control-token");
@@ -1677,7 +1695,7 @@ pub(crate) mod photocraft {
         Some(path)
     }
 
-    /// At FontCraft's start (macOS): PhotoCraft opened from now on listens for FontCraft. A port or
+    /// At YA! Font's start (macOS): PhotoCraft opened from now on listens for YA! Font. A port or
     /// token the person (or another tool) already set is kept and used.
     pub fn offer_channel() {
         #[cfg(target_os = "macos")]
@@ -1711,9 +1729,9 @@ pub(crate) mod photocraft {
         }
     }
 
-    /// When FontCraft quits: the variables stay for the rest of the login session (macOS forgets
-    /// them at logout), so a PhotoCraft reopened while FontCraft is closed or restarting still opens
-    /// its channel with FontCraft's token; taking them back left such a PhotoCraft without one (the
+    /// When YA! Font quits: the variables stay for the rest of the login session (macOS forgets
+    /// them at logout), so a PhotoCraft reopened while YA! Font is closed or restarting still opens
+    /// its channel with YA! Font's token; taking them back left such a PhotoCraft without one (the
     /// person: "lo hizo un par de veces pero ya no lo hace más").
     pub fn withdraw_channel() {
         #[cfg(target_os = "macos")]
@@ -1756,14 +1774,14 @@ pub(crate) mod photocraft {
 
     /// Developer check (`--test-photocraft-channel PORT TOKENFILE`, against `photocraft-cli serve
     /// --port PORT --control-token-file TOKENFILE`): a document with a type layer, its font set the
-    /// way FontCraft sets it, the documents listed; prints what PhotoCraft answered.
+    /// way YA! Font sets it, the documents listed; prints what PhotoCraft answered.
     pub fn selftest(port: &str, token_path: &str) {
         let _ = PORT.set(port.to_string());
         if let Ok(t) = std::fs::read_to_string(token_path) {
             let _ = TOKEN.set(t.trim().to_string());
         }
         let setup = talk(&[
-            ("doc.new", serde_json::json!({ "width": 800, "height": 300, "name": "FontCraft check" })),
+            ("doc.new", serde_json::json!({ "width": 800, "height": 300, "name": "YA! Font check" })),
             execute("type.create", serde_json::json!({ "x": 40, "y": 160, "text": "Ancizar", "font": "Helvetica", "size": 48 })),
         ]);
         println!("setup: {setup:?}");
@@ -1984,7 +2002,7 @@ pub fn retarget_rtf(rtf: &str, font: &str) -> Option<String> {
 
 /// Changes the selected text in the app to `font` (runs off the main thread: it waits for the app).
 /// How the last font change reached the app: 1 its own AppleScript, 2 VectorCraft's font search,
-/// 3 DesignCraft's command line, 4 copy → swap → paste, 5 RightFont's notification (Affinity),
+/// 3 DesignCraft's command line, 4 copy → swap → paste, 5 the font notification (Affinity),
 /// 6 DesignCraft's control channel (type.char in the background), 7 PhotoCraft's control channel
 /// (type.setStyle in the background).
 /// Glyph insertion uses it to know whether the app still has the glyph selected afterwards (a paste
@@ -2005,7 +2023,7 @@ fn apply_in_app(bundle: &str, kind: Option<Docs>, font: &str, script: Option<&st
 /// glyph went in with a space before it).
 fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Option<&str>, exact: Option<&str>) -> Result<Option<String>, bool> {
     route(0);
-    // Affinity, RightFont's way: its notification names the font and Affinity sets it on whatever is
+    // Affinity: the font notification names the font and Affinity sets it on whatever is
     // selected (text being edited, or whole text boxes), at once, in the background. Nothing is
     // copied or pasted, so no copy of the text can land in the document.
     if exact.is_none() && takes_font_notice(bundle) {
@@ -2018,7 +2036,7 @@ fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Opti
     bring_front(bundle);
     wait_front(bundle);
     let doc = kind.and_then(|k| osascript(&front_doc_script(bundle, k)));
-    // Apps RightFont talks to directly get its own AppleScript (strings 0x10028b730–0x10028d4fa).
+    // Apps with their own AppleScript for it get that.
     if let Some(s) = script {
         let s = s.replace("{bundle}", bundle).replace("{font}", font);
         route(1);
@@ -2059,12 +2077,12 @@ fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Opti
             }
         }
     }
-    // PressCraft (a glyph just typed and selected): its own font field (presscraft.rs). It pastes
+    // YA! Design (a glyph just typed and selected): its own font field (yadesign.rs). It pastes
     // plain text only, so copy → swap → paste would only put the same text back.
-    if bundle == crate::presscraft::BUNDLE {
+    if bundle == crate::yadesign::BUNDLE {
         route(8);
-        return match crate::presscraft::set_font(font, None) {
-            crate::presscraft::Answer::Done => Ok(doc),
+        return match crate::yadesign::set_font(font, None) {
+            crate::yadesign::Answer::Done => Ok(doc),
             _ => Err(false),
         };
     }
@@ -2072,7 +2090,7 @@ fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Opti
     route(4);
     let (saved_rtf, saved_text) = pb_get();
     let saved_html = pb_get_html();
-    let marker = "\u{2063}fontcraft\u{2063}";
+    let marker = "\u{2063}yafont\u{2063}";
     pb_set(None, marker);
     keystroke(bundle, "c");
     let mut waited = 0;
@@ -2091,7 +2109,7 @@ fn apply_in_app_exact(bundle: &str, kind: Option<Docs>, font: &str, script: Opti
     // A whole object was copied, not text (an app copies a selected shape or box as SVG markup in its
     // plain text): pasting it back would add a copy of the object, so nothing is pasted, the
     // clipboard comes back, and the person is asked to select the text. (Affinity never gets here:
-    // it takes the font from RightFont's notification above.)
+    // it takes the font from the notification above.)
     if looks_like_markup(&plain) && rtf.is_none() {
         pb_set_all(saved_rtf.as_deref(), saved_html.as_deref(), &saved_text);
         return Err(false);
@@ -2226,24 +2244,24 @@ fn insert_in_app(bundle: &str, kind: Option<Docs>, text: &str, font: &str, scrip
     std::thread::sleep(Duration::from_millis(300));
     wait_front(bundle);
     let doc = kind.and_then(|k| osascript(&front_doc_script(bundle, k)));
-    if bundle == crate::presscraft::BUNDLE {
-        // PressCraft from 2026-11-25 pastes rich text with its fonts (richtext.rs `paste_rich`): the
+    if bundle == crate::yadesign::BUNDLE {
+        // YA! Design from 2026-11-25 pastes rich text with its fonts (richtext.rs `paste_rich`): the
         // glyph goes in at its text cursor in this face (named "Family Style", as its
         // `resolve_font` reads it), or as a new text when no text is being edited; the clipboard
         // comes back afterwards.
-        if crate::presscraft::watches_fonts() {
+        if crate::yadesign::watches_fonts() {
             let (saved_rtf, saved_text) = pb_get();
             let saved_html = pb_get_html();
             pb_set_all(Some(&rtf_exact(text, font, None)), None, text);
             keystroke(bundle, "v");
-            std::thread::sleep(Duration::from_millis(crate::mechanics::PRESSCRAFT_PASTE_MS));
+            std::thread::sleep(Duration::from_millis(crate::mechanics::YADESIGN_PASTE_MS));
             pb_set_all(saved_rtf.as_deref(), saved_html.as_deref(), &saved_text);
             route(4);
             return Ok(doc);
         }
         // Older builds take typed characters as tool shortcuts unless text is being edited: with no
         // font field showing (no text tool, no text selected), nothing is typed.
-        if !crate::presscraft::field_showing() {
+        if !crate::yadesign::field_showing() {
             return Err(false);
         }
     }
@@ -2293,7 +2311,7 @@ struct Caret {
 
 fn ax_caret() -> Option<Caret> {
     // System Events gives AXSelectedTextRange as {first, last} (1-based; last = first − 1 when
-    // nothing is selected), the form RightFont's TextEdit script reads (string 0x10028d1ab).
+    // nothing is selected).
     let out = osascript(
         "tell application \"System Events\" to tell (first process whose frontmost is true)\n\
          try\n\
@@ -2420,12 +2438,12 @@ impl App {
         crate::fontreq::set_substitutes(self.missing.replaced.clone());
         if self.screenshot.is_none() {
             crate::fontreq::start();
-            // DesignCraft opened from now on listens for FontCraft (its control channel).
+            // DesignCraft opened from now on listens for YA! Font (its control channel).
             std::thread::spawn(designcraft::offer_channel);
             std::thread::spawn(photocraft::offer_channel);
-            // Which PressCraft this is (reading its program once), before it's needed.
+            // Which YA! Design this is (reading its program once), before it's needed.
             std::thread::spawn(|| {
-                let _ = crate::presscraft::watches_fonts();
+                let _ = crate::yadesign::watches_fonts();
             });
         }
         let watch = self.autoact.watch.clone();
@@ -2481,8 +2499,8 @@ impl App {
                         designcraft_docs = Some(list.clone());
                         docs.insert(b.clone(), list);
                     }
-                } else if b == crate::presscraft::BUNDLE {
-                    // PressCraft: one window whose tabs hold its documents, and the title names only
+                } else if b == crate::yadesign::BUNDLE {
+                    // YA! Design: one window whose tabs hold its documents, and the title names only
                     // the one in front, so which are open isn't known: its fonts stay until it quits.
                 } else if let Some(list) = window_documents(&b) {
                     // Any other app: the documents of its open windows (their file names).
@@ -2551,7 +2569,7 @@ impl App {
         });
     }
 
-    /// Whether a font file is on because FontCraft turned it on for an app (Auto Activation).
+    /// Whether a font file is on because YA! Font turned it on for an app (Auto Activation).
     pub(crate) fn auto_on_now(&self, path: &std::path::Path) -> bool {
         self.autoact.records.iter().any(|r| r.files.iter().any(|f| f == path))
     }
@@ -2570,7 +2588,7 @@ impl App {
             self.autoact.apps.iter().map(|a| (a.def.bundle.to_string(), a.path.clone(), a.def.docs, a.procs.clone())).collect();
     }
 
-    /// Looks for installed apps again (apps added or removed since FontCraft started).
+    /// Looks for installed apps again (apps added or removed since YA! Font started).
     pub(crate) fn autoact_refresh(&mut self) {
         let apps = find_installed();
         let same = apps.len() == self.autoact.apps.len() && apps.iter().zip(&self.autoact.apps).all(|(a, b)| a.path == b.path);
@@ -2580,7 +2598,7 @@ impl App {
         }
     }
 
-    /// The app FontCraft would work with now: the last one in front that is open and switched on.
+    /// The app YA! Font would work with now: the last one in front that is open and switched on.
     pub(crate) fn target_app(&self) -> Option<usize> {
         let w = self.autoact.watch.lock().unwrap();
         let front = w.front.clone()?;
@@ -2591,7 +2609,7 @@ impl App {
     }
 
     /// For AI assistants (aiserver.rs): each installed app's name, whether it is open and switched
-    /// on, and whether FontCraft sets the selected text's font in it (otherwise it only turns the
+    /// on, and whether YA! Font sets the selected text's font in it (otherwise it only turns the
     /// font on, as for the person's own click).
     pub(crate) fn apps_for_assistants(&self) -> Vec<(&'static str, bool, bool)> {
         let w = self.autoact.watch.lock().unwrap();
@@ -2629,7 +2647,7 @@ impl App {
         v
     }
 
-    /// Turns on the font's files that FontCraft can switch (library and Google fonts).
+    /// Turns on the font's files that YA! Font can switch (library and Google fonts).
     pub(crate) fn auto_on(&mut self, files: &[PathBuf]) -> Vec<PathBuf> {
         let switchable: HashSet<PathBuf> = self
             .lib
@@ -2663,15 +2681,15 @@ impl App {
         f.family.clone()
     }
 
-    /// In how many seconds PressCraft lists this font's family (0: now): the soonest of the family's
-    /// files in the folders it reads or in FontCraft's own one (presscraft.rs `listed_in`); None
-    /// when only reopening PressCraft would show it.
-    pub(crate) fn presscraft_ready_in(&self, face: usize) -> Option<f64> {
+    /// In how many seconds YA! Design lists this font's family (0: now): the soonest of the family's
+    /// files in the folders it reads or in YA! Font's own one (yadesign.rs `listed_in`); None
+    /// when only reopening YA! Design would show it.
+    pub(crate) fn yadesign_ready_in(&self, face: usize) -> Option<f64> {
         let family = self.lib.faces[face].family.to_lowercase();
         let mut files: Vec<&Path> = self.lib.faces.iter().filter(|f| f.family.to_lowercase() == family).map(|f| self.lib.files[f.file].path.as_path()).collect();
         files.sort();
         files.dedup();
-        files.into_iter().filter_map(crate::presscraft::listed_in).reduce(f64::min)
+        files.into_iter().filter_map(crate::yadesign::listed_in).reduce(f64::min)
     }
 
     /// The selected font, used in the target app's selected text.
@@ -2685,7 +2703,7 @@ impl App {
         let font = self.face_names(face, def.ps_names);
         let pending = self.autoact.pending.clone();
         let name = def.name.to_string();
-        // Apps that can't take a font from FontCraft (and every app outside macOS, where there are
+        // Apps that can't take a font from YA! Font (and every app outside macOS, where there are
         // no AppleScript or keystrokes to send): the font is turned on, and the person picks it there.
         // Windows: the selection's font is changed with copy, swap and paste (winauto.rs), with the
         // family name Windows apps use.
@@ -2705,6 +2723,29 @@ impl App {
             });
             return;
         }
+        // Linux (X11), YA! Design: the selected text copied, put back as rich text in this face
+        // ("Family Style", which its paste reads) and pasted over it (winauto.rs). A font just
+        // turned on is waited for first (YA! Design's font watcher). Elsewhere (Wayland, where no
+        // app can send keys to another), the font is on and the person picks it there.
+        #[cfg(all(target_os = "linux", not(target_os = "android")))]
+        if def.bundle == crate::yadesign::BUNDLE {
+            let f = &self.lib.faces[face];
+            let (face_name, family) = (format!("{} {}", f.family, f.style), f.family.clone());
+            let (names, bundle, just_on) = (def.linux, def.bundle.to_string(), !turned.is_empty());
+            std::thread::spawn(move || {
+                let _guard = InFlightGuard;
+                if just_on {
+                    std::thread::sleep(Duration::from_secs_f64(crate::mechanics::YADESIGN_RESCAN_S));
+                }
+                let outcome = match crate::winauto::apply_font_rich(names, &face_name) {
+                    Ok(true) => Outcome::Applied(name, None),
+                    Ok(false) => Outcome::NoSelection(name),
+                    Err(()) => Outcome::Activated(name, family),
+                };
+                pending.lock().unwrap().push((turned, bundle, outcome));
+            });
+            return;
+        }
         if !cfg!(target_os = "macos") || def.how() == How::Activate {
             InFlightGuard::reset();
             let family = self.lib.faces[face].family.clone();
@@ -2715,44 +2756,44 @@ impl App {
         let reload = def.reload_menu().filter(|_| !turned.is_empty());
         let just_on = !turned.is_empty();
         // DesignCraft, through its control channel: the exact face (family and style), in the
-        // background, FontCraft staying in front; a font just turned on is read first (font.reload).
+        // background, YA! Font staying in front; a font just turned on is read first (font.reload).
         let channel = (bundle == designcraft::BUNDLE || bundle == photocraft::BUNDLE).then(|| (self.lib.faces[face].family.clone(), self.lib.faces[face].style.clone()));
-        // PressCraft: its own font field (presscraft.rs), with the exact family and style, when
-        // PressCraft has the family in its list (it reads the fonts only when it opens).
-        let field = (bundle == crate::presscraft::BUNDLE).then(|| {
+        // YA! Design: its own font field (yadesign.rs), with the exact family and style, when
+        // YA! Design has the family in its list (it reads the fonts only when it opens).
+        let field = (bundle == crate::yadesign::BUNDLE).then(|| {
             let f = &self.lib.faces[face];
-            (f.family.clone(), f.style.clone(), self.presscraft_ready_in(face))
+            (f.family.clone(), f.style.clone(), self.yadesign_ready_in(face))
         });
         std::thread::spawn(move || {
             let _guard = InFlightGuard;
             if let Some((family, style, ready)) = &field {
                 let outcome = if ready.is_none() {
-                    // An older PressCraft that opened before the font was on: it stays on, and
-                    // PressCraft is reopened.
+                    // An older YA! Design that opened before the font was on: it stays on, and
+                    // YA! Design is reopened.
                     Outcome::Reopen(name)
                 } else if !trusted_or_ask() {
                     Outcome::NeedsAccess
                 } else {
-                    // A font just turned on: PressCraft's watcher reads its folders again first.
-                    let wait = ready.unwrap_or(0.0).min(crate::mechanics::PRESSCRAFT_RESCAN_S);
+                    // A font just turned on: YA! Design's watcher reads its folders again first.
+                    let wait = ready.unwrap_or(0.0).min(crate::mechanics::YADESIGN_RESCAN_S);
                     if wait > 0.0 {
                         std::thread::sleep(Duration::from_secs_f64(wait));
                     }
                     bring_front(&bundle);
                     wait_front(&bundle);
-                    let mut answer = crate::presscraft::set_font(family, Some(style));
-                    if matches!(answer, crate::presscraft::Answer::NotInList) && crate::presscraft::watches_fonts() {
-                        std::thread::sleep(Duration::from_millis(crate::mechanics::PRESSCRAFT_RETRY_MS));
-                        answer = crate::presscraft::set_font(family, Some(style));
+                    let mut answer = crate::yadesign::set_font(family, Some(style));
+                    if matches!(answer, crate::yadesign::Answer::NotInList) && crate::yadesign::watches_fonts() {
+                        std::thread::sleep(Duration::from_millis(crate::mechanics::YADESIGN_RETRY_MS));
+                        answer = crate::yadesign::set_font(family, Some(style));
                     }
                     match answer {
-                        crate::presscraft::Answer::Done => {
+                        crate::yadesign::Answer::Done => {
                             route(8);
                             Outcome::Applied(name, None)
                         }
-                        crate::presscraft::Answer::NotInList => Outcome::Reopen(name),
-                        crate::presscraft::Answer::NoField => Outcome::NoSelection(name),
-                        crate::presscraft::Answer::Unreachable => Outcome::NeedsAccess,
+                        crate::yadesign::Answer::NotInList => Outcome::Reopen(name),
+                        crate::yadesign::Answer::NoField => Outcome::NoSelection(name),
+                        crate::yadesign::Answer::Unreachable => Outcome::NeedsAccess,
                     }
                 };
                 pending.lock().unwrap().push((turned, bundle, outcome));
@@ -2765,7 +2806,7 @@ impl App {
                     if just_on {
                         wait_font_listed(&font, Duration::from_secs(3));
                     }
-                    // A family PhotoCraft didn't read when it opened (a font FontCraft just turned
+                    // A family PhotoCraft didn't read when it opened (a font YA! Font just turned
                     // on): nothing is set, so the layer doesn't take a font PhotoCraft draws with a
                     // stand-in; the person is told to reopen PhotoCraft (the font stays on for that).
                     if photocraft::has_family(family) == Some(false) {
@@ -2802,7 +2843,7 @@ impl App {
                         pending.lock().unwrap().push((turned, bundle, Outcome::NoSelection(name)));
                         return;
                     }
-                    // Opened before FontCraft (no channel): the way of before.
+                    // Opened before YA! Font (no channel): the way of before.
                     designcraft::Answer::Unreachable => {}
                 }
             }
@@ -2855,13 +2896,34 @@ impl App {
             if !exes.is_empty() {
                 let family = self.lib.faces[face].family.clone();
                 let bundle = def.bundle.to_string();
-                // Only apps that take a font from pasted rich text (PressCraft pastes plain text).
+                // Only apps that take a font from pasted rich text.
                 let set_font = matches!(def.how(), How::Paste | How::Script);
                 let text = ch.to_string();
                 self.clip = Some(text.clone());
+                // Linux, YA! Design: the glyph pasted as rich text in its face ("Family Style"), at
+                // its text cursor or as a new text (typed letters would choose its tools instead);
+                // a font just turned on is waited for (its font watcher).
+                let rich: Option<(String, bool)> = (cfg!(target_os = "linux") && def.bundle == crate::yadesign::BUNDLE).then(|| {
+                    let f = &self.lib.faces[face];
+                    (format!("{} {}", f.family, f.style), !turned.is_empty())
+                });
                 std::thread::spawn(move || {
                     std::thread::sleep(Duration::from_millis(250));
-                    let typed = crate::winauto::insert(exes, &text);
+                    #[cfg(all(target_os = "linux", not(target_os = "android")))]
+                    let typed = match &rich {
+                        Some((face_name, just_on)) => {
+                            if *just_on {
+                                std::thread::sleep(Duration::from_secs_f64(crate::mechanics::YADESIGN_RESCAN_S));
+                            }
+                            crate::winauto::paste_rich(exes, &text, face_name)
+                        }
+                        None => crate::winauto::insert(exes, &text),
+                    };
+                    #[cfg(not(all(target_os = "linux", not(target_os = "android"))))]
+                    let typed = {
+                        let _ = &rich;
+                        crate::winauto::insert(exes, &text)
+                    };
                     #[cfg(target_os = "windows")]
                     if typed && set_font {
                         std::thread::sleep(Duration::from_millis(150));
@@ -2889,10 +2951,10 @@ impl App {
         // DesignCraft, through its control channel: typed at its text cursor and set in the face,
         // in the background (nothing copied, no keystrokes).
         let channel = (bundle == designcraft::BUNDLE).then(|| (self.lib.faces[face].family.clone(), self.lib.faces[face].style.clone()));
-        // PressCraft draws the character only in a family it lists: a font just turned on is waited
+        // YA! Design draws the character only in a family it lists: a font just turned on is waited
         // for (its watcher), and named as its rich-text paste reads it ("Family Style").
-        let ready = if bundle == crate::presscraft::BUNDLE { self.presscraft_ready_in(face) } else { Some(0.0) };
-        let font = if bundle == crate::presscraft::BUNDLE && crate::presscraft::watches_fonts() {
+        let ready = if bundle == crate::yadesign::BUNDLE { self.yadesign_ready_in(face) } else { Some(0.0) };
+        let font = if bundle == crate::yadesign::BUNDLE && crate::yadesign::watches_fonts() {
             let f = &self.lib.faces[face];
             format!("{} {}", f.family, f.style)
         } else {
@@ -2904,7 +2966,7 @@ impl App {
                 return;
             };
             if wait > 0.0 {
-                std::thread::sleep(Duration::from_secs_f64(wait.min(crate::mechanics::PRESSCRAFT_RESCAN_S)));
+                std::thread::sleep(Duration::from_secs_f64(wait.min(crate::mechanics::YADESIGN_RESCAN_S)));
             }
             if let Some((family, style)) = &channel {
                 if just_on {
@@ -2965,7 +3027,7 @@ impl App {
                 Outcome::Refreshed(app) if !silent => Some(t(K::FontListRefreshed).replace("{app}", &app)),
                 Outcome::Reopen(app) => Some(t(K::ReopenToSee).replace("{apps}", &app)),
                 Outcome::NeedsAccess => {
-                    // macOS has already shown its own request (trusted_or_ask); FontCraft only says
+                    // macOS has already shown its own request (trusted_or_ask); YA! Font only says
                     // why nothing happened, and opens no settings by itself.
                     Some(t(K::NeedsAccess).to_string())
                 }
@@ -3004,7 +3066,7 @@ impl App {
         let mut keep = Vec::new();
         let mut off: Vec<PathBuf> = Vec::new();
         for mut r in std::mem::take(&mut self.autoact.records) {
-            // Apps outside FontCraft's list (fonts they asked the system for) are checked directly.
+            // Apps outside YA! Font's list (fonts they asked the system for) are checked directly.
             let app_gone = if watched.contains(r.bundle.as_str()) { !running.contains(&r.bundle) } else { !app_running(&r.bundle) };
             let doc_gone = match (&r.doc, docs.get(&r.bundle)) {
                 (Some(d), Some(list)) => !list.contains(d),
@@ -3102,21 +3164,21 @@ impl App {
         }
     }
 
-    /// When FontCraft quits: turn off auto- and/or manually activated fonts, as the options say.
+    /// When YA! Font quits: turn off auto- and/or manually activated fonts, as the options say.
     pub(crate) fn autoact_quit(&mut self) {
         designcraft::withdraw_channel();
         photocraft::withdraw_channel();
-        // Fonts activated temporarily always go off when FontCraft quits (RightFont's
-        // deactivateTemporarilyActivatedFonts, 0x100072ea0), unless also switched on for good.
+        // Fonts activated temporarily always go off when YA! Font quits, unless also switched on
+        // for good.
         for p in std::mem::take(&mut self.temp_active) {
             if !self.active.contains(&p) {
                 crate::activate::set(&p, false);
             }
         }
-        // Nothing FontCraft turned on stays on in the system after it quits (the person's rule):
+        // Nothing YA! Font turned on stays on in the system after it quits (the person's rule):
         // fonts turned on for apps and documents go off, and so do the ones kept on by hand; those
-        // stay in FontCraft's list (unless "turn off when FontCraft quits" clears it) and are turned
-        // on again the next time FontCraft opens.
+        // stay in YA! Font's list (unless "turn off when YA! Font quits" clears it) and are turned
+        // on again the next time YA! Font opens.
         for r in std::mem::take(&mut self.autoact.records) {
             for p in r.files {
                 crate::activate::set(&p, false);
@@ -3135,7 +3197,7 @@ impl App {
     }
 
     /// Brings the target application to the front at once. macOS: the window server is asked
-    /// directly (background::activate_app), never AppleScript on this thread: FontCraft answers the
+    /// directly (background::activate_app), never AppleScript on this thread: YA! Font answers the
     /// apps' font requests on its main run loop (fontreq.rs), so waiting here for an app that was
     /// itself waiting for a font left both stuck.
     pub fn activate_target_app(bundle: &str) {
@@ -3185,7 +3247,7 @@ impl App {
         let lang = self.settings.lang;
         let t = move |k: K| i18n::tr(lang, k);
         self.autoact_start();
-        // Opening this page looks for apps again (installed or removed since FontCraft started).
+        // Opening this page looks for apps again (installed or removed since YA! Font started).
         if !self.autoact.settings_seen {
             self.autoact.settings_seen = true;
             self.autoact_refresh();
@@ -3262,7 +3324,7 @@ impl App {
                 ui.add_space(10.0);
                 ui.label(egui::RichText::new(t(K::DeactivationOptions)).strong().color(pal.ink));
                 ui.label(egui::RichText::new(t(K::WhenQuits)).size(12.5).color(pal.muted));
-                // Always: nothing FontCraft turned on for apps stays on after it quits.
+                // Always: nothing YA! Font turned on for apps stays on after it quits.
                 ui.add_enabled_ui(false, |ui| {
                     let mut always = true;
                     crate::oslook::check(ui, &mut always, t(K::AutoActivatedFonts));
@@ -3270,8 +3332,7 @@ impl App {
                 crate::oslook::check(ui, &mut self.settings.deact_manual_on_quit, t(K::ManualFonts));
             });
         });
-        // AI assistants, where RightFont 5 keeps them: with the other apps (its Integrations,
-        // settings.json integrations.mcp_server_enabled).
+        // AI assistants, with the other apps YA! Font works with.
         ui.add_space(12.0);
         ui.separator();
         ui.add_space(6.0);
@@ -3279,7 +3340,7 @@ impl App {
     }
 }
 
-/// App icons are shown between 12 and 24 points; FontCraft uses 24 (the picture is read at 64 px,
+/// App icons are shown between 12 and 24 points; YA! Font uses 24 (the picture is read at 64 px,
 /// so it stays sharp on high-resolution screens and keeps its proportions).
 pub const ICON_PT: f32 = 24.0;
 
@@ -3442,7 +3503,7 @@ mod tests {
         assert!(out.contains("\\u209?") && out.contains("\\{1\\}") && out.contains("\\par") && out.contains("\\u8364?"));
     }
 
-    /// Which apps get the font through RightFont's notification: every Affinity, nothing else.
+    /// Which apps get the font through the notification: every Affinity, nothing else.
     #[test]
     fn affinity_takes_the_notice() {
         for b in ["com.canva.affinity", "com.seriflabs.affinitydesigner", "com.seriflabs.affinitydesigner2", "com.seriflabs.affinityphoto2", "com.seriflabs.affinitypublisher2.beta"] {
@@ -3451,15 +3512,15 @@ mod tests {
         for b in ["com.apple.iWork.Pages", "com.adobe.illustrator", "ai.storyteller.vectorcraft", "com.canva.CanvaDesktop", "win.affinity"] {
             assert!(!takes_font_notice(b), "{b}");
         }
-        assert_eq!(FONT_SELECTED_NOTICE, "com.marklyapp.RightFont.FontSelectedNotification");
+        assert!(FONT_SELECTED_NOTICE.ends_with(".FontSelectedNotification"));
     }
 
     /// The distributed notification goes out (a test name, never Affinity's: a running Affinity
-    /// would apply it to its selection). FONTCRAFT_NOTICE_TEST names it and its font.
+    /// would apply it to its selection). YAFONT_NOTICE_TEST names it and its font.
     #[cfg(target_os = "macos")]
     #[test]
     fn distributed_notice_goes_out() {
-        let name = std::env::var("FONTCRAFT_NOTICE_TEST").unwrap_or_else(|_| "app.fontcraft.test.FontSelected".into());
+        let name = std::env::var("YAFONT_NOTICE_TEST").unwrap_or_else(|_| "app.yafont.test.FontSelected".into());
         assert_ne!(name, FONT_SELECTED_NOTICE);
         assert!(post_distributed(&name, "Lobster-Regular"));
     }

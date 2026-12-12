@@ -15,3 +15,6 @@
 *.pfx
 # Test pictures (--screenshot).
 /shots/
+# The build's working notes (kept on this computer, not published).
+/MECHANICS.md
+/mechanics.json

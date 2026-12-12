@@ -1,4 +1,4 @@
-//! FontCraft's own interface icons as SVG (assets/icons/ui), drawn exactly as the sidebar draws
+//! YA! Font's own interface icons as SVG (assets/icons/ui), drawn exactly as the sidebar draws
 //! them (same coordinates and strokes): the activation asterisk, the favourite star, libraries,
 //! folders, families, the smart lists, and the menu actions. They are rendered with resvg wherever
 //! an image is needed, such as the system's own menus; "{c}" in each file is the colour.

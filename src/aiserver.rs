@@ -1,19 +1,16 @@
-//! FontCraft for AI assistants: a local MCP server (the Model Context Protocol), as RightFont 5's
-//! "Allow AI assistants to use RightFont" — "AI assistants connect via a local server" (its own
-//! server answers as `rightfont` over Streamable HTTP, Mcp-Session-Id; tools search_fonts,
-//! get_font_info, list_categories, list_active_fonts, list_libraries, activate_fonts,
-//! deactivate_fonts, set_favorite, apply_font_to_selection, search_google_fonts, add_google_font,
-//! find_alternatives… with their descriptions and arguments in its program).
+//! YA! Font for AI assistants: a local MCP server (the Model Context Protocol), so assistants such
+//! as Claude or Cursor can search the person's fonts, read about them, turn them on and off, mark
+//! favourites, look in Google Fonts and use a font in the design app.
 //!
-//! - Off until the person turns it on (Settings › General › AI Assistants).
+//! - On by default; the person can turn it off (Settings › Automation › AI Assistants).
 //! - Streamable HTTP on 127.0.0.1 only, at `http://127.0.0.1:<port>/mcp/<token>`: the token (kept
-//!   owner-only in FontCraft's data folder) keeps other users of the computer out, and requests from
+//!   owner-only in YA! Font's data folder) keeps other users of the computer out, and requests from
 //!   web pages (an Origin that isn't this computer) or for another host name are refused.
-//! - `FontCraft --mcp` is the same server over standard input and output, for assistants that start
-//!   a program (Claude Desktop's setup): it passes each message on to the running FontCraft.
-//! - Every tool runs on FontCraft's own thread (the window's or the menu bar's), with what the
+//! - `YAFont --mcp` is the same server over standard input and output, for assistants that start
+//!   a program (Claude Desktop's setup): it passes each message on to the running YA! Font.
+//! - Every tool runs on YA! Font's own thread (the window's or the menu bar's), with what the
 //!   person sees: activating, favourites and using a font in the design app work as their buttons do.
-//!   Like RightFont's, these are reversible and run at once; nothing is deleted from here.
+//!   They can all be undone and run at once; nothing is deleted from here.
 
 use crate::App;
 use serde_json::{json, Value};
@@ -24,7 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
-/// A tool asked for by an assistant, waiting for FontCraft's thread.
+/// A tool asked for by an assistant, waiting for YA! Font's thread.
 pub struct Job {
     tool: String,
     args: Value,
@@ -88,14 +85,14 @@ fn make_token() -> String {
 }
 
 /// What "Copy Setup for Claude Desktop" puts on the clipboard: the entry for its
-/// claude_desktop_config.json, which starts `FontCraft --mcp` (this very program).
+/// claude_desktop_config.json, which starts `YAFont --mcp` (this very program).
 pub fn desktop_setup() -> String {
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "FontCraft".into());
-    let setup = json!({"mcpServers": {"fontcraft": {"command": exe, "args": ["--mcp"]}}});
+    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "YA! Font".into());
+    let setup = json!({"mcpServers": {"yafont": {"command": exe, "args": ["--mcp"]}}});
     serde_json::to_string_pretty(&setup).unwrap_or_default()
 }
 
-/// Where the running server writes its port, for `FontCraft --mcp`.
+/// Where the running server writes its port, for `YAFont --mcp`.
 fn port_file() -> PathBuf {
     crate::paths::data_dir().join("ai-server-port")
 }
@@ -161,7 +158,7 @@ impl AiServer {
         }
         let Some(flag) = self.stop.take() else { return };
         flag.store(true, Ordering::Relaxed);
-        // Only this server's own note: another FontCraft (a second copy, the automatic checks'
+        // Only this server's own note: another YA! Font (a second copy, the automatic checks'
         // pictures) leaves the running one's alone.
         let noted: Option<u16> = std::fs::read_to_string(port_file()).ok().and_then(|t| t.trim().parse().ok());
         if port.is_some() && noted == port {
@@ -240,7 +237,7 @@ fn handle(mut s: TcpStream, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &eframe::egui::Con
             respond(&mut s, 200, "OK", &[], "");
             return;
         }
-        // No stream of messages from FontCraft's side (it never asks the assistant anything).
+        // No stream of messages from YA! Font's side (it never asks the assistant anything).
         _ => {
             respond(&mut s, 405, "Method Not Allowed", &[("Allow", "POST, DELETE".into())], "");
             return;
@@ -258,7 +255,7 @@ fn handle(mut s: TcpStream, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &eframe::egui::Con
     let mut answers = Vec::new();
     let mut initialized = false;
     for m in msgs {
-        // Notifications (no id) and answers to questions (FontCraft asks none) get no answer.
+        // Notifications (no id) and answers to questions (YA! Font asks none) get no answer.
         let Some(id) = m.get("id").cloned() else { continue };
         if m.get("method").is_none() && (m.get("result").is_some() || m.get("error").is_some()) {
             continue;
@@ -280,7 +277,7 @@ fn handle(mut s: TcpStream, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &eframe::egui::Con
     respond(&mut s, 200, "OK", &extra, &body);
 }
 
-/// Protocol versions FontCraft speaks (the client's is used when it's one of them).
+/// Protocol versions YA! Font speaks (the client's is used when it's one of them).
 const VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 fn answer(method: &str, params: &Value, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &eframe::egui::Context) -> Result<Value, (i64, String)> {
@@ -291,8 +288,8 @@ fn answer(method: &str, params: &Value, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &efram
             Ok(json!({
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": false}},
-                "serverInfo": {"name": "fontcraft", "title": "FontCraft", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": "FontCraft manages the person's fonts. Find fonts with search_fonts (each result has a ref other tools take), read one with get_font_info, turn fonts on or off with activate_fonts / deactivate_fonts, and use one in the text selected in the person's design app with apply_font_to_selection (list_apps says which app that is). Google Fonts: search_google_fonts and add_google_font."
+                "serverInfo": {"name": "yafont", "title": "YA! Font", "version": env!("CARGO_PKG_VERSION")},
+                "instructions": "YA! Font manages the person's fonts. Find fonts with search_fonts (each result has a ref other tools take), read one with get_font_info, turn fonts on or off with activate_fonts / deactivate_fonts, and use one in the text selected in the person's design app with apply_font_to_selection (list_apps says which app that is). Google Fonts: search_google_fonts and add_google_font."
             }))
         }
         "ping" => Ok(json!({})),
@@ -310,7 +307,7 @@ fn answer(method: &str, params: &Value, jobs: &Arc<Mutex<Vec<Job>>>, ctx: &efram
                 j.push(Job { tool: name, args, reply: tx });
             }
             ctx.request_repaint();
-            let result = rx.recv_timeout(Duration::from_secs(30)).unwrap_or_else(|_| Err("FontCraft didn't answer in time.".into()));
+            let result = rx.recv_timeout(Duration::from_secs(30)).unwrap_or_else(|_| Err("YA! Font didn't answer in time.".into()));
             Ok(match result {
                 Ok(v) => {
                     let mut r = json!({"content": [{"type": "text", "text": v.to_string()}], "isError": false});
@@ -330,9 +327,9 @@ fn refs_schema() -> Value {
     json!({"type": "array", "items": {"type": "string"}, "maxItems": 500, "description": "Font refs from search_fonts or list_active_fonts."})
 }
 
-/// The tools, with what they do and take (written after RightFont 5's own), each marked as RightFont
-/// marks its own: whether it only reads, and that none deletes anything (its tools' JSON ends
-/// `"annotations":{"readOnlyHint":…,"destructiveHint":false,"openWorldHint":false}`, file offset 0x12b9229).
+/// The tools, with what they do and take, each marked with the MCP annotations: whether it only
+/// reads (`readOnlyHint`), that none deletes anything (`destructiveHint` false) and whether it
+/// reaches outside this computer (`openWorldHint`, the Google Fonts ones).
 fn tools() -> Vec<Value> {
     let mut list = tool_list();
     for t in list.iter_mut() {
@@ -347,7 +344,7 @@ fn tools() -> Vec<Value> {
 
 fn tool_list() -> Vec<Value> {
     vec![
-        json!({"name": "search_fonts", "description": "Search the fonts FontCraft shows (the computer's, the person's libraries and folders, Google Fonts and Adobe Fonts downloaded) by name, category, activation, favourite or monospace. Each result has a ref, which other tools take. Returns metadata only, never font files.",
+        json!({"name": "search_fonts", "description": "Search the fonts YA! Font shows (the computer's, the person's libraries and folders, Google Fonts and Adobe Fonts downloaded) by name, category, activation, favourite or monospace. Each result has a ref, which other tools take. Returns metadata only, never font files.",
             "inputSchema": {"type": "object", "properties": {
                 "query": {"type": "string", "maxLength": 100, "description": "Text to match against family and style names. Empty matches all."},
                 "activated": {"type": "boolean", "description": "Only fonts that are on (true) or off (false)."},
@@ -358,30 +355,30 @@ fn tool_list() -> Vec<Value> {
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Results per page; default 30."},
                 "offset": {"type": "integer", "minimum": 0, "description": "Matches to skip, to read the next page."}},
                 "additionalProperties": false}}),
-        json!({"name": "get_font_info", "description": "Everything FontCraft knows about one font: names, version, designer, foundry, license and its link, copyright, the embedding the font allows, the writing systems it covers, its category, weight and width, variable axes, OpenType features, glyph count, format, where it comes from and whether it is on or a favourite.",
+        json!({"name": "get_font_info", "description": "Everything YA! Font knows about one font: names, version, designer, foundry, license and its link, copyright, the embedding the font allows, the writing systems it covers, its category, weight and width, variable axes, OpenType features, glyph count, format, where it comes from and whether it is on or a favourite.",
             "inputSchema": {"type": "object", "properties": {"font_ref": {"type": "string"}}, "required": ["font_ref"], "additionalProperties": false}}),
         json!({"name": "list_categories", "description": "The categories fonts are sorted into, each with the id search_fonts takes.",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}}),
-        json!({"name": "list_active_fonts", "description": "The fonts FontCraft has turned on now (apart from the system's own, which are always on): kept on, on until FontCraft quits, or on for a design app. Pages with limit and offset.",
+        json!({"name": "list_active_fonts", "description": "The fonts YA! Font has turned on now (apart from the system's own, which are always on): kept on, on until YA! Font quits, or on for a design app. Pages with limit and offset.",
             "inputSchema": {"type": "object", "properties": {
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200}, "offset": {"type": "integer", "minimum": 0}}, "additionalProperties": false}}),
-        json!({"name": "list_libraries", "description": "The person's FontCraft libraries (.fcl) and folders, with their lists and how many families each holds.",
+        json!({"name": "list_libraries", "description": "The person's YA! Font libraries (.fcl) and folders, with their lists and how many families each holds.",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}}),
-        json!({"name": "list_apps", "description": "The design and office apps FontCraft works with on this computer, which are open, and the one apply_font_to_selection uses now (the last one in front).",
+        json!({"name": "list_apps", "description": "The design and office apps YA! Font works with on this computer, which are open, and the one apply_font_to_selection uses now (the last one in front).",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}}),
-        json!({"name": "activate_fonts", "description": "Turns fonts on, by ref. permanent true (the default) keeps them on across restarts, as Activate does; false keeps them on until FontCraft quits.",
+        json!({"name": "activate_fonts", "description": "Turns fonts on, by ref. permanent true (the default) keeps them on across restarts, as Activate does; false keeps them on until YA! Font quits.",
             "inputSchema": {"type": "object", "properties": {"font_refs": refs_schema(), "permanent": {"type": "boolean"}}, "required": ["font_refs"], "additionalProperties": false}}),
         json!({"name": "deactivate_fonts", "description": "Turns fonts off, by ref, as Deactivate does. The system's own fonts stay on.",
             "inputSchema": {"type": "object", "properties": {"font_refs": refs_schema()}, "required": ["font_refs"], "additionalProperties": false}}),
         json!({"name": "set_favorite", "description": "Marks or unmarks fonts' families as favourites, by ref. Reversible: call again with favorite false to undo.",
             "inputSchema": {"type": "object", "properties": {"font_refs": refs_schema(), "favorite": {"type": "boolean"}}, "required": ["font_refs", "favorite"], "additionalProperties": false}}),
-        json!({"name": "apply_font_to_selection", "description": "Uses a font in the text selected in a design or office app, as clicking the font in FontCraft does: the font is turned on and set on the selection. app is a name from list_apps; without it, the app last in front. FontCraft shows how it went in its window.",
+        json!({"name": "apply_font_to_selection", "description": "Uses a font in the text selected in a design or office app, as clicking the font in YA! Font does: the font is turned on and set on the selection. app is a name from list_apps; without it, the app last in front. YA! Font shows how it went in its window.",
             "inputSchema": {"type": "object", "properties": {"font_ref": {"type": "string"}, "app": {"type": "string", "maxLength": 100}}, "required": ["font_ref"], "additionalProperties": false}}),
         json!({"name": "search_google_fonts", "description": "Searches Google Fonts' catalogue (all of it, not only what is on this computer) by name or category (Sans Serif, Serif, Display, Handwriting, Monospace), most popular first. Each family says whether it is on this computer.",
             "inputSchema": {"type": "object", "properties": {
                 "query": {"type": "string", "maxLength": 100}, "category": {"type": "string", "maxLength": 40},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200}, "offset": {"type": "integer", "minimum": 0}}, "additionalProperties": false}}),
-        json!({"name": "add_google_font", "description": "Downloads a Google Fonts family by name into FontCraft and turns it on when it arrives.",
+        json!({"name": "add_google_font", "description": "Downloads a Google Fonts family by name into YA! Font and turns it on when it arrives.",
             "inputSchema": {"type": "object", "properties": {"family": {"type": "string", "maxLength": 100}}, "required": ["family"], "additionalProperties": false}}),
         json!({"name": "find_alternatives", "description": "Fonts that could stand in for a font: other families of the same category, similar weight, width and slant, the same monospacing. Ranked, not a visual match.",
             "inputSchema": {"type": "object", "properties": {"font_ref": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}}, "required": ["font_ref"], "additionalProperties": false}}),
@@ -389,10 +386,10 @@ fn tool_list() -> Vec<Value> {
 }
 
 // -------------------------------------------------------------------------------------------------
-// `FontCraft --mcp`: the same server over standard input and output.
+// `YAFont --mcp`: the same server over standard input and output.
 
-/// Passes each JSON-RPC line from standard input to the running FontCraft's server and writes its
-/// answer as one line; when FontCraft isn't open (or its server is off) every request is answered
+/// Passes each JSON-RPC line from standard input to the running YA! Font's server and writes its
+/// answer as one line; when YA! Font isn't open (or its server is off) every request is answered
 /// with that, so the assistant can say so.
 pub fn stdio_bridge() {
     let stdin = std::io::stdin();
@@ -414,7 +411,7 @@ pub fn stdio_bridge() {
 }
 
 fn forward(body: &str) -> Result<Option<String>, String> {
-    let off = "FontCraft isn't open, or \"Allow AI assistants to use FontCraft\" is off in its settings (General).".to_string();
+    let off = "YA! Font isn't open, or \"Allow AI assistants to use YA! Font\" is off in its settings (General).".to_string();
     let port: u16 = std::fs::read_to_string(port_file()).ok().and_then(|p| p.trim().parse().ok()).ok_or_else(|| off.clone())?;
     let mut s = TcpStream::connect(("127.0.0.1", port)).map_err(|_| off.clone())?;
     let _ = s.set_read_timeout(Some(Duration::from_secs(40)));
@@ -432,12 +429,12 @@ fn forward(body: &str) -> Result<Option<String>, String> {
     match code {
         202 => Ok(None),
         200 | 400 => Ok(Some(body.to_string())),
-        _ => Err(format!("FontCraft answered {code}.")),
+        _ => Err(format!("YA! Font answered {code}.")),
     }
 }
 
 // -------------------------------------------------------------------------------------------------
-// The tools, on FontCraft's thread.
+// The tools, on YA! Font's thread.
 
 fn fnv(s: &str) -> u64 {
     s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
@@ -516,9 +513,9 @@ impl App {
         }
     }
 
-    /// Settings › Automation › AI Assistants, as RightFont 5 shows its own with the other apps: "Allow
-    /// AI assistants to use RightFont", "AI assistants connect via a local server.", "MCP Server
-    /// (Beta):" with its address and "Copy Address" (and here the setup for Claude Desktop too).
+    /// Settings › Automation › AI Assistants, with the other apps: "Allow AI assistants to use YA!
+    /// Font", how they connect, the MCP server's address with "Copy Address", and the setup for
+    /// Claude Desktop.
     pub(crate) fn ai_settings(&mut self, ui: &mut eframe::egui::Ui) {
         use crate::i18n::{tr, K};
         use eframe::egui::RichText;
@@ -567,7 +564,7 @@ impl App {
         }
     }
 
-    /// When FontCraft quits: the server's port file goes.
+    /// When YA! Font quits: the server's port file goes.
     pub(crate) fn ai_quit(&mut self) {
         self.ai.stop();
     }
@@ -681,7 +678,7 @@ impl App {
                     .collect();
                 let temp = on.iter().filter(|&&i| self.temp_active.contains(&self.lib.files[self.lib.faces[i].file].path)).count();
                 let fonts: Vec<Value> = on.iter().skip(offset).take(limit).map(|&i| self.ai_summary(i)).collect();
-                Ok(json!({"total": on.len(), "until_fontcraft_quits": temp, "offset": offset, "fonts": fonts}))
+                Ok(json!({"total": on.len(), "until_yafont_quits": temp, "offset": offset, "fonts": fonts}))
             }
             "list_libraries" => {
                 let libs: Vec<Value> = self
@@ -708,7 +705,7 @@ impl App {
                     apps.push(json!({"name": name, "open": open, "sets_selected_text_font": sets}));
                 }
                 Ok(json!({"target": target, "apps": apps,
-                    "note": "target is the app apply_font_to_selection uses without an app: the one last in front. Where sets_selected_text_font is false, FontCraft turns the font on and the person picks it in the app."}))
+                    "note": "target is the app apply_font_to_selection uses without an app: the one last in front. Where sets_selected_text_font is false, YA! Font turns the font on and the person picks it in the app."}))
             }
             "activate_fonts" => {
                 let faces = self.ai_faces(args)?;
@@ -723,7 +720,7 @@ impl App {
                 let files = self.ai_files(&faces);
                 let n = files.len();
                 self.run_menu_action(crate::menus::MenuAction::Deactivate(files));
-                Ok(json!({"turned_off": n, "note": "The system's own fonts aren't turned off from FontCraft."}))
+                Ok(json!({"turned_off": n, "note": "The system's own fonts aren't turned off from YA! Font."}))
             }
             "set_favorite" => {
                 let faces = self.ai_faces(args)?;
@@ -748,24 +745,24 @@ impl App {
                             hits = named(false);
                         }
                         if hits.is_empty() {
-                            return Err(format!("FontCraft doesn't work with an app called {asked} on this computer (list_apps names them)."));
+                            return Err(format!("YA! Font doesn't work with an app called {asked} on this computer (list_apps names them)."));
                         }
                         let open = hits.iter().find(|(_, open)| *open).map(|(i, _)| *i);
-                        Some(open.ok_or_else(|| format!("{} isn't open (or is switched off in FontCraft's Auto Activation settings).", facts[hits[0].0].0))?)
+                        Some(open.ok_or_else(|| format!("{} isn't open (or is switched off in YA! Font's Auto Activation settings).", facts[hits[0].0].0))?)
                     }
                     None => self.target_app(),
                 }
                 .ok_or("No design app to use it in: open the document in the app and select the text there first (list_apps names the apps).")?;
                 if crate::autoact::applying_now() {
-                    return Err("FontCraft is still setting the previous font; try again in a moment.".into());
+                    return Err("YA! Font is still setting the previous font; try again in a moment.".into());
                 }
                 let (name, sets) = (facts[app].0, facts[app].2);
                 self.apply_to_app(app, face);
                 let f = &self.lib.faces[face];
                 let note = if sets {
-                    "FontCraft brings the app forward and sets the font on its selected text, as a click on the font does; its window says how it went."
+                    "YA! Font brings the app forward and sets the font on its selected text, as a click on the font does; its window says how it went."
                 } else {
-                    "This app doesn't take a font from FontCraft: the font is turned on, and the person picks it in the app's own font list."
+                    "This app doesn't take a font from YA! Font: the font is turned on, and the person picks it in the app's own font list."
                 };
                 Ok(json!({"app": name, "font": format!("{} {}", f.family, f.style), "sets_selected_text_font": sets, "note": note}))
             }
@@ -775,11 +772,11 @@ impl App {
                     Some(Ok(l)) => l,
                     Some(Err(e)) => {
                         crate::gfonts::start_list(&self.gf.shared);
-                        return Err(format!("Google Fonts' catalogue couldn't be read ({e}); FontCraft is trying again."));
+                        return Err(format!("Google Fonts' catalogue couldn't be read ({e}); YA! Font is trying again."));
                     }
                     None => {
                         crate::gfonts::start_list(&self.gf.shared);
-                        return Ok(json!({"status": "loading", "note": "FontCraft is fetching Google Fonts' catalogue: ask again in a few seconds."}));
+                        return Ok(json!({"status": "loading", "note": "YA! Font is fetching Google Fonts' catalogue: ask again in a few seconds."}));
                     }
                 };
                 let q = args.get("query").and_then(|v| v.as_str()).unwrap_or("").trim().to_lowercase();
@@ -798,7 +795,7 @@ impl App {
                 let list = self.gf.shared.lock().map(|s| s.list.clone()).unwrap_or(None);
                 let Some(Ok(families)) = list else {
                     crate::gfonts::start_list(&self.gf.shared);
-                    return Ok(json!({"status": "loading", "note": "FontCraft is fetching Google Fonts' catalogue: ask again in a few seconds."}));
+                    return Ok(json!({"status": "loading", "note": "YA! Font is fetching Google Fonts' catalogue: ask again in a few seconds."}));
                 };
                 let fam = families.iter().find(|f| f.name.eq_ignore_ascii_case(&name)).ok_or_else(|| format!("Google Fonts has no family called {name} (search_google_fonts finds names)."))?;
                 let here = crate::gfonts::is_downloaded(&fam.name);
@@ -810,7 +807,7 @@ impl App {
                     self.ai.want_google.push(fam.name.clone());
                 }
                 Ok(if here {
-                    json!({"family": fam.name, "status": "on_this_computer", "note": "It was already downloaded; FontCraft turns it on now."})
+                    json!({"family": fam.name, "status": "on_this_computer", "note": "It was already downloaded; YA! Font turns it on now."})
                 } else {
                     json!({"family": fam.name, "status": "downloading", "note": "It turns on as soon as it has arrived; search_fonts lists it then."})
                 })
@@ -935,7 +932,7 @@ impl App {
 mod tests {
     use super::*;
 
-    /// One server on a free port, with a stand-in for FontCraft's thread that answers every tool
+    /// One server on a free port, with a stand-in for YA! Font's thread that answers every tool
     /// with its name and arguments.
     fn serve(token: &'static str) -> u16 {
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
@@ -983,12 +980,12 @@ mod tests {
         assert!(head.contains("mcp-session-id: "), "{head}");
         let v: Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"]["protocolVersion"], "2025-03-26");
-        assert_eq!(v["result"]["serverInfo"]["name"], "fontcraft");
+        assert_eq!(v["result"]["serverInfo"]["name"], "yafont");
         assert!(v["result"]["capabilities"]["tools"].is_object());
         // A notification has no answer.
         let (code, _, body) = send(port, &path, &host, None, "POST", r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#);
         assert_eq!((code, body.as_str()), (202, ""));
-        // The tools, each with its arguments and RightFont's kind of annotations.
+        // The tools, each with its arguments and its annotations.
         let (_, _, body) = send(port, &path, &host, None, "POST", r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
         let v: Value = serde_json::from_str(&body).unwrap();
         let tools = v["result"]["tools"].as_array().unwrap();
@@ -999,7 +996,7 @@ mod tests {
         }
         let ro = |n: &str| tools.iter().find(|t| t["name"] == n).unwrap()["annotations"]["readOnlyHint"].as_bool().unwrap();
         assert!(ro("search_fonts") && !ro("activate_fonts") && !ro("apply_font_to_selection"));
-        // A tool runs on FontCraft's thread and comes back as text and as structured content.
+        // A tool runs on YA! Font's thread and comes back as text and as structured content.
         let call = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_fonts","arguments":{"query":"Georgia"}}}"#;
         let (_, _, body) = send(port, &path, &host, None, "POST", call);
         let v: Value = serde_json::from_str(&body).unwrap();
@@ -1021,7 +1018,7 @@ mod tests {
         let (code, _, body) = send(port, &path, &host, None, "POST", "{not json");
         assert_eq!(code, 400);
         assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["error"]["code"], -32700);
-        // No stream from FontCraft's side; closing a session is fine.
+        // No stream from YA! Font's side; closing a session is fine.
         assert_eq!(send(port, &path, &host, None, "GET", "").0, 405);
         assert_eq!(send(port, &path, &host, None, "DELETE", "").0, 200);
     }
@@ -1045,7 +1042,7 @@ mod tests {
     #[test]
     fn claude_desktop_setup_starts_this_program() {
         let v: Value = serde_json::from_str(&desktop_setup()).unwrap();
-        assert_eq!(v["mcpServers"]["fontcraft"]["args"][0], "--mcp");
-        assert!(v["mcpServers"]["fontcraft"]["command"].as_str().is_some_and(|c| !c.is_empty()));
+        assert_eq!(v["mcpServers"]["yafont"]["args"][0], "--mcp");
+        assert!(v["mcpServers"]["yafont"]["command"].as_str().is_some_and(|c| !c.is_empty()));
     }
 }

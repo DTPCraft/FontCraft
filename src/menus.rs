@@ -1,6 +1,6 @@
 //! Right-click menus: on a library or folder in the sidebar (and each of its lists), and on a font
 //! in the central list. "Activate" turns on every font there; "Add" opens the Import Fonts window
-//! pointing at it; "Delete" asks first. Deleting a library or folder takes it out of FontCraft (its
+//! pointing at it; "Delete" asks first. Deleting a library or folder takes it out of YA! Font (its
 //! files stay); deleting a list or a font moves its files to the system's Trash, so they can be
 //! brought back.
 
@@ -24,7 +24,7 @@ struct FontFacts {
     label: String,
     /// Every file of it.
     all: Vec<PathBuf>,
-    /// The ones FontCraft can switch (libraries and Google Fonts).
+    /// The ones YA! Font can switch (libraries and Google Fonts).
     files: Vec<PathBuf>,
     all_on: bool,
     fav: bool,
@@ -33,7 +33,7 @@ struct FontFacts {
 
 /// Something waiting for the person to confirm.
 pub enum Confirm {
-    /// Take library/folder `i` out of FontCraft (files stay).
+    /// Take library/folder `i` out of YA! Font (files stay).
     RemoveLibrary(usize),
     /// Move these files or folders to the Trash.
     Trash { label: String, items: Vec<PathBuf> },
@@ -43,8 +43,7 @@ pub enum Confirm {
 pub enum MenuAction {
     Activate(Vec<PathBuf>),
     Deactivate(Vec<PathBuf>),
-    /// On until FontCraft quits (RightFont's "Activate Temporarily": its fonts are turned off by
-    /// -[RFFontService deactivateTemporarilyActivatedFonts], 0x100072ea0, when it quits).
+    /// "Activate Temporarily": the fonts stay on until YA! Font quits, which turns them off.
     ActivateTemp(Vec<PathBuf>),
     Add(usize, Option<PathBuf>),
     Confirm(Confirm),
@@ -66,8 +65,8 @@ pub enum MenuAction {
 
 /// Lists of one library shown in the right-click menu; a library with more is picked from a window.
 pub const MAX_LISTS_IN_MENU: usize = 40;
-/// The list chooser's icons and indentation per nesting level, as RightFont's (0x10015ee30:
-/// 16 x 16 icons; NSMenuItem indentation, about 12 points a level).
+/// The list chooser's icons (16 x 16) and indentation per nesting level (about 12 points a level,
+/// as a system menu indents its items).
 const PICK_ICON: f32 = 16.0;
 const PICK_INDENT: f32 = 12.0;
 
@@ -78,7 +77,7 @@ pub struct ListPick {
     pub search: String,
 }
 
-/// The drawn icons of the font menu, in FontCraft's line style.
+/// The drawn icons of the font menu, in YA! Font's line style.
 #[derive(Clone, Copy)]
 enum Icon {
     On,
@@ -136,7 +135,7 @@ fn paint_icon(p: &egui::Painter, c: egui::Pos2, icon: Icon, col: egui::Color32) 
 /// Room left before an item's text for its icon.
 const ICON_PAD: &str = "          ";
 
-/// A menu item: the system's own kind of button, with FontCraft's icon drawn before its text.
+/// A menu item: the system's own kind of button, with YA! Font's icon drawn before its text.
 fn item(ui: &mut egui::Ui, icon: Icon, text: &str, enabled: bool) -> egui::Response {
     let r = ui.add_enabled(enabled, egui::Button::new(format!("{ICON_PAD}{text}")).frame(false).min_size(egui::vec2(220.0, 0.0)));
     let col = if enabled { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
@@ -169,7 +168,7 @@ pub fn smart_key(view: View) -> Option<&'static str> {
 }
 
 impl App {
-    /// The font files that FontCraft may switch, under `dir` (a library, folder or subfolder).
+    /// The font files that YA! Font may switch, under `dir` (a library, folder or subfolder).
     fn switchable_under(&self, dir: &std::path::Path) -> Vec<PathBuf> {
         self.lib
             .files
@@ -179,7 +178,7 @@ impl App {
             .collect()
     }
 
-    /// The files of one list: a FontCraft library's family (by file name), or a folder's subfolder.
+    /// The files of one list: a YA! Font library's family (by file name), or a folder's subfolder.
     fn set_files(&self, lib: usize, set: usize) -> (Vec<PathBuf>, Vec<PathBuf>) {
         let l = &self.libraries[lib];
         let s = &l.sets[set];
@@ -247,7 +246,7 @@ impl App {
             Row::Face(_, face) => format!("{} {}", fam_name, self.lib.faces[face].style),
         };
         let all: Vec<PathBuf> = faces.iter().map(|&i| self.lib.files[self.lib.faces[i].file].path.clone()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
-        // Only fonts from libraries and Google Fonts can be switched or deleted from FontCraft.
+        // Only fonts from libraries and Google Fonts can be switched or deleted from YA! Font.
         let files: Vec<PathBuf> = faces
             .iter()
             .map(|&i| &self.lib.files[self.lib.faces[i].file])
@@ -425,7 +424,7 @@ impl App {
     /// Opens a menu as the system's own when the system offers one; true if it did (its answer then
     /// arrives through `native_menu_tick`).
     pub(crate) fn open_native_menu(&mut self, items: Vec<NItem>, acts: HashMap<String, MenuAction>) -> bool {
-        if crate::nativemenu::popup("fontcraft-menu", items) {
+        if crate::nativemenu::popup("yafont-menu", items) {
             self.native_menu = acts;
             // The system's menu has closed by now (macOS): what was chosen is done at once, not
             // at the next redraw, which an idle window can leave for up to a second.
@@ -446,7 +445,7 @@ impl App {
     }
 
     pub(crate) fn native_menu_tick(&mut self) {
-        if let Some(id) = crate::nativemenu::take("fontcraft-menu") {
+        if let Some(id) = crate::nativemenu::take("yafont-menu") {
             if let Some(a) = self.native_menu.remove(&id) {
                 self.native_menu.clear();
                 self.run_menu_action(a);
@@ -542,9 +541,8 @@ impl App {
         let fcl = l.kind == LibKind::Fcl;
         let title = format!("{} — {}", t(K::AddToLibrary), l.name);
         let q = pk.search.to_lowercase();
-        // Each list with its nesting depth: RightFont's list chooser indents every level
-        // (-[RFLibrarySelectDialog buildFontlistMenu:withNavigationItem:andIndentationLevel:],
-        // 0x10015ee30: indentation level + 1 per level, 16 x 16 icons).
+        // Each list with its nesting depth: the list chooser indents every level (one more
+        // indentation step per level, 16 x 16 icons).
         let sets: Vec<(usize, String, Option<PathBuf>)> = l
             .sets
             .iter()
@@ -646,9 +644,9 @@ impl App {
                 self.notice = Some(t(K::AddedToLibraryN).replace("{n}", &n.to_string()).replace("{lib}", &name));
             }
             MenuAction::Export(name, files) => {
-                // RightFont: an Open panel for a folder, "Select the destination for the exported
-                // font files." (0x100021294); the files are copied into a folder named after the font,
-                // made with its parents (-[RFFontService exportFonts:toLocation:], 0x10007e218).
+                // An Open panel for a folder, "Select the destination for the exported
+                // font files."; the files are copied into a folder named after the font,
+                // made with its parents.
                 #[cfg(target_os = "macos")]
                 {
                     crate::fcl::pick_folder_or_library_async(None, move |dir_opt| {
@@ -689,7 +687,7 @@ impl App {
         }
     }
 
-    /// Takes a library or folder out of FontCraft: its fonts are switched off first; its files stay.
+    /// Takes a library or folder out of YA! Font: its fonts are switched off first; its files stay.
     pub(crate) fn remove_library(&mut self, i: usize) {
         let root = self.libraries[i].path.clone();
         let gone: Vec<PathBuf> = self.active.iter().filter(|p| p.starts_with(&root)).cloned().collect();

@@ -1,7 +1,7 @@
 //! The host system's look: its interface font, its kind of buttons, check boxes, radio buttons,
 //! pop-up menus and text fields, and real system windows (with the system's own frame, close and
-//! zoom buttons) for FontCraft's dialogs. Sizes follow each system's guidelines:
-//! FontCraft shows its text 1 pt larger than the system's own (the person's choice).
+//! zoom buttons) for YA! Font's dialogs. Sizes follow each system's guidelines:
+//! YA! Font shows its text 1 pt larger than the system's own (the person's choice).
 //! macOS (13 pt text, 22 pt controls, 14 pt check boxes), Windows 11 (30 px controls, 18 px boxes),
 //! Linux/GNOME (30 px controls, 16 px boxes).
 
@@ -181,7 +181,7 @@ pub fn menu_popup<R>(ui: &mut Ui, text: &str, width: f32, add: impl FnOnce(&mut 
 
 /// A pop-up button like `menu_popup` whose menu is the system's own (macOS, Windows): it opens the
 /// given items at the pointer; the chosen item's id comes back on a later frame. Elsewhere None is
-/// returned and `fallback` draws FontCraft's own menu instead.
+/// returned and `fallback` draws YA! Font's own menu instead.
 pub fn native_popup<R>(ui: &mut Ui, owner: &str, text: &str, width: f32, items: impl FnOnce() -> Vec<crate::nativemenu::NItem>, fallback: impl FnOnce(&mut Ui) -> R) -> (Option<String>, Option<R>) {
     if !crate::nativemenu::available() {
         return (None, menu_popup(ui, text, width, fallback));
@@ -232,8 +232,8 @@ fn dialog_at<R>(ctx: &egui::Context, key: &str, title: &str, width: f32, fill: C
     let pid = egui::Id::unique(("dialog-pos", key));
     let margin = 20.0;
     let h: f32 = fixed_h.unwrap_or_else(|| ctx.data(|d| d.get_temp(hid)).unwrap_or(320.0));
-    // Centred: the middle of the screen FontCraft's window is on (the main screen starts at 0, 0;
-    // on another screen, the middle of FontCraft's window).
+    // Centred: the middle of the screen YA! Font's window is on (the main screen starts at 0, 0;
+    // on another screen, the middle of YA! Font's window).
     let centre = || -> Option<Pos2> {
         let outer = ctx.input(|i| i.viewport().outer_rect)?;
         let screen = ctx.input(|i| i.viewport().monitor_size);
@@ -244,7 +244,7 @@ fn dialog_at<R>(ctx: &egui::Context, key: &str, title: &str, width: f32, fill: C
         Some(Pos2::new(c.x - width / 2.0, (c.y - h / 2.0).max(30.0)))
     };
     let pos: Option<Pos2> = if ctx.embed_viewports() {
-        // Drawn inside FontCraft's window (test pictures): placed in the window's own coordinates.
+        // Drawn inside YA! Font's window (test pictures): placed in the window's own coordinates.
         let r = ctx.content_rect();
         Some(if centered { Pos2::new(r.center().x - width / 2.0, (r.center().y - h / 2.0).max(r.top() + 20.0)) } else { Pos2::new(r.center().x - width / 2.0, r.top() + 60.0) })
     } else {
@@ -267,7 +267,7 @@ fn dialog_at<R>(ctx: &egui::Context, key: &str, title: &str, width: f32, fill: C
     let mut add = Some(add);
     let mut out = None;
     let mut closed = false;
-    // Test pictures (one window): the dialog is drawn as a window inside FontCraft's, centred or
+    // Test pictures (one window): the dialog is drawn as a window inside YA! Font's, centred or
     // near the top, since egui's own embedded viewport window can't be placed.
     if ctx.embed_viewports() {
         let mut open = true;
@@ -325,7 +325,7 @@ fn dialog_at<R>(ctx: &egui::Context, key: &str, title: &str, width: f32, fill: C
 }
 
 /// Where a dialog's content is, for placing something beside it: the left edge of its window and
-/// the top of its content, in screen points (in test pictures, in FontCraft's window, where the
+/// the top of its content, in screen points (in test pictures, in YA! Font's window, where the
 /// dialog is drawn inside).
 pub fn dialog_origin(ui: &Ui) -> (f32, f32) {
     let ctx = ui.ctx();
@@ -380,7 +380,7 @@ pub fn float_beside(ctx: &egui::Context, key: &str, left_edge: f32, y: f32, size
 /// The system's accent colour (the one its buttons and selections use), read again every few
 /// seconds so a change in the system's settings shows: macOS `NSColor.controlAccentColor`, Windows
 /// the accent colour of its Colours settings (DWM `AccentColor`), GNOME 47+ `accent-color`.
-/// None where the system has none to give (FontCraft's blue stands in).
+/// None where the system has none to give (YA! Font's blue stands in).
 pub fn system_accent() -> Option<Color32> {
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
@@ -456,7 +456,7 @@ fn read_accent() -> Option<Color32> {
 /// macOS the SF Symbol "chevron.up.chevron.down" its pop-up buttons use (drawn by AppKit);
 /// Windows the ChevronDown glyph (U+E70D) of Segoe Fluent Icons (Windows 11) or Segoe MDL2
 /// Assets (Windows 10); Linux the icon theme's "pan-down-symbolic" (Adwaita's when the theme has
-/// none). None when the system can't give one (FontCraft then draws the same shape itself).
+/// none). None when the system can't give one (YA! Font then draws the same shape itself).
 /// Which of the system's arrows.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Arrow {
@@ -652,7 +652,7 @@ fn arrow_texture(ctx: &egui::Context, kind: Arrow, px: u32) -> Option<egui::Text
 }
 
 /// The system's disclosure arrow (chevron right when closed, down when open), 9 points, centred
-/// at `c` in `ink`: every fold arrow in FontCraft (sidebar sections, libraries and folders, font
+/// at `c` in `ink`: every fold arrow in YA! Font (sidebar sections, libraries and folders, font
 /// families, details panel) is this one, so they all look alike.
 pub fn disclosure(ui: &Ui, c: Pos2, open: bool, ink: Color32) {
     let ppp = ui.ctx().pixels_per_point();
@@ -678,7 +678,7 @@ pub fn disclosure(ui: &Ui, c: Pos2, open: bool, ink: Color32) {
 
 
 /// Draws the system's drop-down arrow centred in `rect` (macOS: on its accent-coloured square, as
-/// its pop-up buttons show it); FontCraft's own drawing of the same shape where the system gives none.
+/// its pop-up buttons show it); YA! Font's own drawing of the same shape where the system gives none.
 pub fn paint_dropdown_arrow(ui: &Ui, rect: Rect) {
     let ctx = ui.ctx();
     let ppp = ctx.pixels_per_point();
@@ -825,7 +825,7 @@ fn fallback_colors(dark: bool) -> SysColors {
 /// system font at `pt` points and `weight`, an NSFontWeight: 0 regular, 0.3 semibold). egui's copy
 /// of the same font draws the large-size design, about 12 % narrower at 13 points than what Finder
 /// shows ("Todas las fuentes": 93.8 against AppKit's 106.1 points), so the sidebar asks the system.
-/// Placed by `align` at `pos`, tinted `color`; None where the system can't (FontCraft then draws it).
+/// Placed by `align` at `pos`, tinted `color`; None where the system can't (YA! Font then draws it).
 pub fn sys_text(ui: &Ui, pos: Pos2, align: egui::Align2, text: &str, pt: f32, weight: f32, color: Color32) -> Option<Rect> {
     if text.is_empty() {
         return None;
@@ -1050,7 +1050,7 @@ fn symbol_text_image(_name: &str, _pt: f64, _ppp: f64) -> Option<(egui::ColorIma
 
 /// Brings a dialog (by its key) in front of every other app's window, as an alert about the app in
 /// front: it floats above other windows while open and takes the keyboard, without first bringing
-/// FontCraft's main window up. Nothing in test pictures (the dialog is drawn inside the window).
+/// YA! Font's main window up. Nothing in test pictures (the dialog is drawn inside the window).
 pub fn dialog_to_front(ctx: &egui::Context, key: &str) {
     if ctx.embed_viewports() {
         return;

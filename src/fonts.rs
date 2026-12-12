@@ -12,7 +12,7 @@ pub enum Source {
     User,
     /// A folder the person added as their own library (not installed on the Mac).
     Library,
-    /// Families downloaded from Google Fonts (FontCraft's own folder; switchable like a library).
+    /// Families downloaded from Google Fonts (YA! Font's own folder; switchable like a library).
     Google,
     /// Fonts that Adobe Creative Cloud turns on (its own folder; Creative Cloud manages them).
     Adobe,
@@ -25,9 +25,8 @@ pub fn adobe_dir() -> PathBuf {
 
 /// What kind of letters a family has, for the smart lists.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-/// RightFont's classes (-[RFFont classificationString], 0x10009ee74, table at 0x10030f048):
-/// 1 Sans Serif, 2 Serif, 3 Slab Serif, 4 Script, 5 Blackletter, 7 Display, 8 Symbols, 9 Monospaced
-/// (monospaced is FontCraft's separate smart list).
+/// The classes, in the smart lists' order: Sans Serif, Serif, Slab Serif, Script, Blackletter,
+/// Display, Symbols, Monospaced (monospaced is YA! Font's separate smart list).
 pub enum Class {
     Serif,
     Sans,
@@ -167,7 +166,7 @@ pub fn classify(face: &ttf_parser::Face, family: &str) -> Class {
     if !latin {
         return Class::Other;
     }
-    // RightFont's other classes: blackletter, display (decorative), slab serif.
+    // The other classes: blackletter, display (decorative), slab serif.
     const BLACKLETTER: &[&str] = &[
         "fraktur", "blackletter", "black letter", "textura", "old english", "schwabacher", "rotunda", "goudy text",
         "cloister black", "unifraktur", "gothic text", "olde english", "engravers old",

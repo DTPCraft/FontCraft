@@ -73,7 +73,7 @@ pub fn paint_multicolor_swatch(p: &egui::Painter, c: Pos2, radius: f32) {
     }
 }
 
-/// The background of a sidebar row, matching macOS Finder and RightFont's Source List:
+/// The background of a sidebar row, matching the macOS Finder sidebar:
 /// clean rounded pill with subtle hover highlight or selection fill.
 pub fn row_tint(dark: bool, selected: bool, hovered: bool) -> Option<Color32> {
     if selected {
@@ -87,9 +87,9 @@ pub fn row_tint(dark: bool, selected: bool, hovered: bool) -> Option<Color32> {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ViewMode {
-    /// Tiles with "Aa" in each family, as the system's Font Book shows its grid.
+    /// Tiles with "Aa" in each family.
     Grid,
-    /// Each family's sample in a row (FontCraft's specimen view; called "grid" in earlier settings).
+    /// Each family's sample in a row (YA! Font's specimen view; called "grid" in earlier settings).
     #[default]
     Samples,
     /// The detailed table.
@@ -141,40 +141,37 @@ pub struct Settings {
     pub default_preview: String,
     pub default_size: f32,
     pub show_style_count: bool,
-    /// The style bars under each family (list and grid) always showing (RightFont 5's "Always Show
-    /// Style Bars", setting style_bars_always); otherwise they show while the pointer is on the row.
-    /// On by default, as the person has it in RightFont 5 (its ui-state.json: style_bars_always
-    /// true). Saved as `style_bars` (the earlier `style_bars_always` key only ever held the old
+    /// The style bars under each family (list and grid) always showing ("Always show style bars");
+    /// otherwise they show while the pointer is on the row. On by default, as the person wants it.
+    /// Saved as `style_bars` (the earlier `style_bars_always` key only ever held the old
     /// default, written before the person could see the bars in the grid, so it isn't read).
     pub style_bars_always: bool,
-    /// Let AI assistants use FontCraft through its local MCP server (RightFont 5's "Allow AI
-    /// assistants to use RightFont", under its Integrations). On by default, as the person has it in
-    /// RightFont 5 (its settings.json: integrations.mcp_server_enabled true). Saved as `ai_server`
-    /// (the earlier `ai_assistants` key only ever held the old default).
+    /// Let AI assistants use YA! Font through its local MCP server ("Allow AI assistants to use
+    /// YA! Font"). On by default, as the person wants it. Saved as `ai_server` (the earlier
+    /// `ai_assistants` key only ever held the old default).
     pub ai_assistants: bool,
     pub show_details: bool,
     pub show_waterfall: bool,
     pub warn_missing: bool,
     pub sources: [bool; 3],
-    /// Start FontCraft when the person logs in (a login item that starts it in the background).
+    /// Start YA! Font when the person logs in (a login item that starts it in the background).
     pub launch_at_login: bool,
     /// Keep running in the menu bar when the window is closed.
     pub background: bool,
-    /// Keyboard shortcut that brings FontCraft to the front, e.g. "Cmd+Shift+F" (empty = none).
+    /// Keyboard shortcut that brings YA! Font to the front, e.g. "Cmd+Shift+F" (empty = none).
     pub hotkey: String,
     pub show_google: bool,
     pub show_adobe: bool,
-    /// Sidebar's Favorites item and Smart Lists section (RightFont `ShowStarredFonts` /
-    /// `ShowSmartFilters`, both on by default: 0x1000a9a14, 0x1000a9f54).
+    /// Sidebar's Favorites item and Smart Lists section (both on by default).
     pub show_favorites: bool,
     pub show_smart: bool,
     /// Families open (styles showing) in the list, by name, and folded libraries in the sidebar, by
-    /// path — kept between runs like RightFont's ExpandedFontFamilies (restoreExpandedState, 0x1001082a0).
+    /// path — kept between runs.
     pub expanded: Vec<String>,
-    /// FontCraft already asked the system for the permissions it needs (first start).
+    /// YA! Font already asked the system for the permissions it needs (first start).
     pub asked_access: bool,
     pub collapsed: Vec<String>,
-    /// Who ~/FontCraft was last shared with ("all", "user:<name>", or empty = not shared).
+    /// Who ~/YA! Font was last shared with ("all", "user:<name>", or empty = not shared).
     pub share: String,
     /// Apps (bundle ids) the person switched off in Auto Activation.
     pub apps_off: Vec<String>,
@@ -199,7 +196,7 @@ impl Default for Settings {
             confirm_mode: ConfirmMode::Auto,
             density: 1,
             default_preview: crate::i18n::tr(lang, crate::i18n::K::Pangram).into(),
-            // RightFont: list preview size 16 when never set (-[RFPreferencesHandler fontPreviewListViewFontSize], 0x1000aa540).
+            // The list's preview size: 16 points when the person never changed it.
             default_size: mechanics::LIST_PREVIEW_SIZE,
             show_style_count: true,
             style_bars_always: true,
@@ -222,8 +219,8 @@ impl Default for Settings {
             apps_off: Vec::new(),
             act_family: false,
             silent: false,
-            // RightFont's defaults: AutoDeactivateAutoActivatedFonts off (0x1000a9518),
-            // AutoActivateFontFamily off (0x1000a9470), AutoDeactivateManuallyActivatedFonts off (0x1000a95c0).
+            // Off by default: auto-activating a font's whole family, and turning auto-activated
+            // or manually activated fonts off when YA! Font quits.
             deact_auto_on_quit: false,
             deact_manual_on_quit: false,
             left_w: 210.0,
@@ -360,13 +357,13 @@ impl Settings {
             s.default_preview = crate::i18n::tr(s.lang, crate::i18n::K::Pangram).into();
         }
         // Lets the automatic checks look at other languages and dark mode without touching saved settings.
-        if let Ok(code) = std::env::var("FONTCRAFT_LANG") {
+        if let Ok(code) = std::env::var("YAFONT_LANG") {
             s.lang = language_from_code(&code);
             if crate::i18n::is_sample(&s.default_preview) {
                 s.default_preview = crate::i18n::tr(s.lang, crate::i18n::K::Pangram).into();
             }
         }
-        match std::env::var("FONT_SHELF_THEME").as_deref() {
+        match std::env::var("YAFONT_THEME").as_deref() {
             Ok("dark") => s.theme = ThemeChoice::Dark,
             Ok("light") => s.theme = ThemeChoice::Light,
             _ => {}

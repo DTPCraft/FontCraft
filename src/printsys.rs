@@ -1,4 +1,4 @@
-//! The system's own print dialog on Windows and Linux, printing FontCraft's laid-out pages
+//! The system's own print dialog on Windows and Linux, printing YA! Font's laid-out pages
 //! (grey pictures at 2 pixels per point) directly, so the person picks the printer, copies and
 //! pages there, as macOS's print panel does:
 //! - Windows: the common Print dialog (comdlg32 PrintDlgW, which returns the printer's device
@@ -252,7 +252,7 @@ mod gtk_print {
         op.set_use_full_page(true);
         op.set_unit(gtk::Unit::Points);
         let setup = gtk::PageSetup::new();
-        let size = gtk::PaperSize::new_custom("fontcraft", title, w as f64, h as f64, gtk::Unit::Points);
+        let size = gtk::PaperSize::new_custom("yafont", title, w as f64, h as f64, gtk::Unit::Points);
         setup.set_paper_size(&size);
         op.set_default_page_setup(Some(&setup));
         op.connect_draw_page(move |_, ctx, n| {
@@ -279,7 +279,7 @@ mod gtk_print {
         let Some(tx) = worker() else { return Err("GTK".into()) };
         let (done, wait) = channel();
         tx.lock().map_err(|e| e.to_string())?.send(Job { sheets, w, h, title: title.to_string(), done }).map_err(|e| e.to_string())?;
-        // The dialog runs on GTK's thread; FontCraft goes on drawing meanwhile.
+        // The dialog runs on GTK's thread; YA! Font goes on drawing meanwhile.
         std::thread::spawn(move || {
             if let Ok(Err(e)) = wait.recv() {
                 eprintln!("print: {e}");

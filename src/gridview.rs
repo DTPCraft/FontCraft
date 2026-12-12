@@ -1,10 +1,10 @@
-//! The grid view, as the system's Font Book (Catálogo tipográfico) shows its fonts: one tile per
+//! The grid view shows the fonts as tiles: one tile per
 //! family with "Aa" set large in it, the family's name and how many styles it has underneath. The
 //! size slider makes the tiles larger or smaller. A click selects the family (its details show at
-//! the right) and uses it in the app FontCraft works with; a double-click does too; the asterisk
+//! the right) and uses it in the app YA! Font works with; a double-click does too; the asterisk
 //! turns it on or off, the star marks it as a favourite, and right-click opens the font menu.
 //!
-//! RightFont 5's style bars (its grid, the person's view, with View › "Always Show Style Bars" on):
+//! The style bars (as the person uses the grid, with "Always show style bars" on):
 //! along the foot of each tile of a family with several styles, one bar per style; the pointer over
 //! a bar shows the tile in that style with its name underneath, a click keeps that style for the
 //! tile and uses it in the app, and ← → step through the selected family's styles.
@@ -13,7 +13,7 @@ use crate::i18n::{self, K};
 use crate::{libs, menus, nativemenu, App, Row};
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Stroke, Vec2};
 
-/// Tile width at the default sample size (60 px), and its limits (estimated from Font Book).
+/// Tile width at the default sample size (60 px), and its limits.
 const TILE_PER_PX: f32 = 2.6;
 const TILE_MIN: f32 = 120.0;
 const TILE_MAX: f32 = 320.0;

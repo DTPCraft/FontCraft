@@ -1,6 +1,6 @@
-﻿# FontCraft for Windows: builds it for x64 and for ARM64 and makes one installer that installs the
-# right one on each PC, target\dist\FontCraft-<version>-Windows-Setup.exe, and a portable copy with
-# both programs, target\dist\FontCraft-<version>-Windows-Portable.zip.
+﻿# YA! Font for Windows: builds it for x64 and for ARM64 and makes one installer that installs the
+# right one on each PC, target\dist\YA-Font-<version>-Windows-Setup.exe, and a portable copy with
+# both programs, target\dist\YA-Font-<version>-Windows-Portable.zip.
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\windows\build-installer.ps1           builds first
 #   powershell -ExecutionPolicy Bypass -File packaging\windows\build-installer.ps1 -NoBuild  uses the programs already built
@@ -25,7 +25,7 @@ if (-not $NoBuild) {
     }
 }
 foreach ($t in $Targets) {
-    if (-not (Test-Path "target\$t\release\FontCraft.exe")) { throw "Falta target\$t\release\FontCraft.exe: compílalo primero (sin -NoBuild)." }
+    if (-not (Test-Path "target\$t\release\YAFont.exe")) { throw "Falta target\$t\release\YAFont.exe: compílalo primero (sin -NoBuild)." }
 }
 
 # Both programs carry Microsoft's C runtime inside (.cargo/config.toml: +crt-static). One that asks
@@ -33,7 +33,7 @@ foreach ($t in $Targets) {
 # as many ARM64 PCs are: «no se encontró VCRUNTIME140.dll».
 . (Join-Path $PSScriptRoot 'pe-imports.ps1')
 foreach ($t in $Targets) {
-    $exe = Join-Path $App "target\$t\release\FontCraft.exe"
+    $exe = Join-Path $App "target\$t\release\YAFont.exe"
     $needs = @(Get-VcRuntimeImports $exe)
     if ($needs.Count -gt 0) { throw "$exe pide $($needs -join ', '), que muchos PC (sobre todo ARM64) no tienen: compílalo con el runtime de C dentro (.cargo/config.toml)." }
     Write-Host "${t}: no necesita el Visual C++ Redistributable."
@@ -49,7 +49,7 @@ foreach ($t in $Targets) {
 # version of 0.0.0.0 means «not said», never «too old».
 $MinVersion = [version]'6.3'
 # Where this script installs it itself when nothing else can (a folder of the user's).
-$OwnInno = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup (FontCraft)'
+$OwnInno = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup (YA! Font)'
 $Looked = New-Object System.Collections.Generic.List[string]
 
 # A version written as text («6.7.3», «6.7.3.0»), or $null when it isn't there or is all zeros.
@@ -159,7 +159,7 @@ function Install-InnoSetup {
         # The latest version its makers published; if GitHub doesn't answer, the one known to work.
         $url = $null
         try {
-            $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/jrsoftware/issrc/releases/latest' -Headers @{ 'User-Agent' = 'FontCraft-build' }
+            $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/jrsoftware/issrc/releases/latest' -Headers @{ 'User-Agent' = 'YA-Font-build' }
             $url = ($release.assets | Where-Object { $_.name -match '^innosetup-[\d.]+\.exe$' } | Select-Object -First 1).browser_download_url
         } catch {
             Write-Warning "No se pudo preguntar a GitHub por la última versión de Inno Setup: $($_.Exception.Message)"
@@ -188,22 +188,22 @@ if (-not $Iscc) {
 }
 
 New-Item -ItemType Directory -Force (Join-Path $App 'target\dist') | Out-Null
-& $Iscc "/DAppVersion=$Version" (Join-Path $App 'packaging\windows\fontcraft.iss')
+& $Iscc "/DAppVersion=$Version" (Join-Path $App 'packaging\windows\yafont.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup no pudo crear el instalador.' }
-$Setup = Join-Path $App "target\dist\FontCraft-$Version-Windows-Setup.exe"
+$Setup = Join-Path $App "target\dist\YA-Font-$Version-Windows-Setup.exe"
 Write-Host "Listo: $Setup ($([math]::Round((Get-Item $Setup).Length / 1MB, 1)) MB)"
 
-# The portable copy: both programs in one folder with portable.txt, so FontCraft keeps its settings,
-# libraries and downloads in FontCraftData beside them (a USB stick); FontCraft.exe for Intel and
-# AMD PCs, FontCraft-ARM64.exe for ARM ones.
-$Portable = Join-Path $App 'target\dist\windows\FontCraft'
+# The portable copy: both programs in one folder with portable.txt, so YA! Font keeps its settings,
+# libraries and downloads in YAFontData beside them (a USB stick); YAFont.exe for Intel and
+# AMD PCs, YAFont-ARM64.exe for ARM ones.
+$Portable = Join-Path $App 'target\dist\windows\YA! Font'
 if (Test-Path $Portable) { Remove-Item -Recurse -Force $Portable }
 New-Item -ItemType Directory -Force $Portable | Out-Null
-Copy-Item (Join-Path $App 'target\x86_64-pc-windows-msvc\release\FontCraft.exe') (Join-Path $Portable 'FontCraft.exe')
-Copy-Item (Join-Path $App 'target\aarch64-pc-windows-msvc\release\FontCraft.exe') (Join-Path $Portable 'FontCraft-ARM64.exe')
-Copy-Item (Join-Path $App 'assets\icons\fontcraft.ico'), (Join-Path $App 'assets\icons\fontcraft-library.ico'), (Join-Path $App 'packaging\windows\LEEME-PORTABLE.txt') $Portable
-Set-Content -Path (Join-Path $Portable 'portable.txt') -Value 'FontCraft portable'
-$Zip = Join-Path $App "target\dist\FontCraft-$Version-Windows-Portable.zip"
+Copy-Item (Join-Path $App 'target\x86_64-pc-windows-msvc\release\YAFont.exe') (Join-Path $Portable 'YAFont.exe')
+Copy-Item (Join-Path $App 'target\aarch64-pc-windows-msvc\release\YAFont.exe') (Join-Path $Portable 'YAFont-ARM64.exe')
+Copy-Item (Join-Path $App 'assets\icons\yafont.ico'), (Join-Path $App 'assets\icons\yafont-library.ico'), (Join-Path $App 'packaging\windows\LEEME-PORTABLE.txt') $Portable
+Set-Content -Path (Join-Path $Portable 'portable.txt') -Value 'YA! Font portable'
+$Zip = Join-Path $App "target\dist\YA-Font-$Version-Windows-Portable.zip"
 if (Test-Path $Zip) { Remove-Item -Force $Zip }
 Compress-Archive -Path (Join-Path $Portable '*') -DestinationPath $Zip
 Write-Host "Listo: $Zip ($([math]::Round((Get-Item $Zip).Length / 1MB, 1)) MB)"

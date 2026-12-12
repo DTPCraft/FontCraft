@@ -1,13 +1,12 @@
-//! Looking at a folder (or a FontCraft .fcl library) before it is added: its subfolders and the
+//! Looking at a folder (or a YA! Font .fcl library) before it is added: its subfolders and the
 //! fonts in each.
 //!
-//! Rules taken from RightFont (see MECHANICS.md):
+//! Rules:
 //! - a folder's subfolders become nested lists, each named after its own folder (last part of the
-//!   path), hanging under its parent folder's list (-[RFFontService loadCollectionsAndFontsFromURLs:
-//!   andParentCollection:toLiveLibrary:] at 0x100080b44);
+//!   path), hanging under its parent folder's list;
 //! - a library's lists are shown parent first, then children, each level ordered by when the list
-//!   was created (the query at 0x100296ae0: "… WHERE parent IS NULL … ORDER BY created");
-//! - a list includes the fonts of all the lists under it (the recursive query at 0x10028a4b4).
+//!   was created;
+//! - a list includes the fonts of all the lists under it.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -93,8 +92,8 @@ pub fn preview(root: &Path) -> Preview {
     let fonts: Vec<PathBuf> = files.into_iter().filter(|p| is_font(p)).collect();
 
     // A plain folder: every folder holding fonts (at any depth) becomes a list, nested like the
-    // folders, named after its own folder. RightFont stamps each with the time it was added, in the
-    // order it reads them; here they are read in name order.
+    // folders, named after its own folder. The folders are read in name order, which is the order
+    // the lists are added in.
     let mut pv = Preview { total: fonts.len(), ..Default::default() };
     let mut dirs: Vec<PathBuf> = Vec::new();
     let mut direct: HashMap<PathBuf, Vec<String>> = HashMap::new();

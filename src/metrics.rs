@@ -29,9 +29,7 @@ pub const PREVIEW_PAD: f32 = 6.0;
 /// The keys that type a character, in the glyph preview and in Character Info (the person's
 /// latest sizes: 18 pt in both).
 pub const KEYS_PT: f32 = 18.0;
-/// Glyph cells, from RightFont's -[RFFontGlyphView updateLayer] (0x1000670f4): corner radius
-/// (`fmov d0, #8.0`), the chosen glyph's tint (0.08 at 0x100282548) and the hover tint
-/// (0.025 at 0x1002825d0).
+/// Glyph cells: corner radius (8), the chosen glyph's tint (0.08) and the hover tint (0.025).
 pub const CELL_RADIUS: f32 = 8.0;
 pub const SELECTED_TINT: f32 = 0.08;
 pub const HOVER_TINT: f32 = 0.025;
@@ -127,9 +125,9 @@ impl App {
         let fit = ((room.width() - label_w) / (m.size.x / ppp)).min(room.height() / (m.size.y / ppp)).min(1.0);
         let s = fit / ppp; // pixels of the picture → points on screen
         let size = m.size * s;
-        // Placed as RightFont's -[RFGlyphDrawingView drawRect:] (0x10008d54c) does: the advance
-        // width centred across, and the ascent+descent band centred up and down, so the baseline
-        // sits at descent + (height − (ascent + descent)) × 0.5 from the bottom.
+        // The glyph is placed with its advance width centred across and its ascent+descent band
+        // centred up and down, so the baseline sits at descent + (height − (ascent + descent)) × 0.5
+        // from the bottom.
         let cx = room.left() + label_w + (room.width() - label_w) * 0.5;
         let o = Pos2::new(cx - m.advance * s * 0.5, room.center().y + (m.ascender - m.descender) * s * 0.5);
         let img = Rect::from_min_size(o - m.origin.to_vec2() * s, size);

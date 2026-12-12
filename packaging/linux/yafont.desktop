@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=FontCraft
+Name=YA! Font
 Comment=Browse, preview and switch on fonts
-Exec=fontcraft %F
-Icon=fontcraft
+Exec=yafont %F
+Icon=yafont
 Categories=Graphics;Utility;
-MimeType=application/x-fontcraft-library;
+MimeType=application/x-yafont-library;
+StartupWMClass=yafont
 Terminal=false

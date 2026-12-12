@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>FontCraft</string>
+	<string>YA! Font</string>
 	<key>CFBundleDisplayName</key>
-	<string>FontCraft</string>
+	<string>YA! Font</string>
 	<key>CFBundleIdentifier</key>
-	<string>app.fontcraft</string>
+	<string>app.yafont</string>
 	<key>CFBundleExecutable</key>
-	<string>FontCraft</string>
+	<string>YAFont</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -94,7 +94,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>FontCraft Library</string>
+			<string>YA! Font Library</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
@@ -103,7 +103,7 @@
 			<true/>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>app.fontcraft.library</string>
+				<string>app.yafont.library</string>
 			</array>
 		</dict>
 	</array>
@@ -111,9 +111,9 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>app.fontcraft.library</string>
+			<string>app.yafont.library</string>
 			<key>UTTypeDescription</key>
-			<string>FontCraft Library</string>
+			<string>YA! Font Library</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>com.apple.package</string>

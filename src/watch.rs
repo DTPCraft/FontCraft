@@ -1,22 +1,21 @@
-//! Watching the libraries' and folders' files, so fonts added, removed or renamed outside FontCraft
-//! (Finder, another app, a cloud folder) show up without restarting — like RightFont's RFFileWatcher
-//! (`-[RFFileWatcher start]`, 0x10000c420): `FSEventStreamCreate(…, kFSEventStreamEventIdSinceNow,
-//! latency 0.25 s, flags 0x1F)` = CF types | no defer | watch root | ignore self | file events.
-//! "Ignore self" means FontCraft's own copies (Add…, new libraries) don't trigger it; those rescan anyway.
+//! Watching the libraries' and folders' files, so fonts added, removed or renamed outside YA! Font
+//! (Finder, another app, a cloud folder) show up without restarting. On macOS an FSEvents stream:
+//! `FSEventStreamCreate(…, kFSEventStreamEventIdSinceNow, latency 0.25 s, flags 0x1F)` =
+//! CF types | no defer | watch root | ignore self | file events.
+//! "Ignore self" means YA! Font's own copies (Add…, new libraries) don't trigger it; those rescan anyway.
 //! Other systems: a light check every 3 s of the folders' modification times (two levels deep).
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-/// RightFont's FSEvents latency (0x10000c420: `fmov d0, #0.25`).
+/// FSEvents latency: how long macOS gathers changes before it reports them (seconds).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const LATENCY_S: f64 = 0.25;
-/// How long after the last change the fonts are read again: RightFont's debounce timer
-/// (`-[RFFileWatcher scheduleResolve]` 0x10000c794: `dispatch_time(0, 0x11e1a300)` = 300 ms,
-/// one-shot, 50 ms leeway `0x2faf080`), restarted by every new event.
+/// How long after the last change the fonts are read again: a single 300 ms wait, restarted by
+/// every new event.
 pub const DEBOUNCE_S: f64 = 0.3;
-/// RightFont's stream flags (0x10000c420: `0x1f`).
+/// The stream's flags: CF types | no defer | watch root | ignore self | file events.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub const FLAGS: u32 = 0x1f;
 
@@ -160,7 +159,7 @@ mod mac {
                     drop(Arc::from_raw(flag));
                     return None;
                 }
-                let queue = dispatch_queue_create(c"app.fontcraft.watch".as_ptr(), std::ptr::null());
+                let queue = dispatch_queue_create(c"app.yafont.watch".as_ptr(), std::ptr::null());
                 FSEventStreamSetDispatchQueue(stream, queue);
                 if FSEventStreamStart(stream) == 0 {
                     FSEventStreamInvalidate(stream);
@@ -193,12 +192,12 @@ mod tests {
 
     #[test]
     fn notices_a_new_file() {
-        let dir = std::env::temp_dir().join(format!("fontcraft-watch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("yafont-watch-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("sub")).unwrap();
         let w = Watcher::new(&[dir.clone()]).expect("watcher");
         std::thread::sleep(std::time::Duration::from_millis(500));
-        // Written by another process, as Finder would ("ignore self" skips FontCraft's own writes).
-        // (macOS: another process, as Finder would, since "ignore self" skips FontCraft's own writes;
+        // Written by another process, as Finder would ("ignore self" skips YA! Font's own writes).
+        // (macOS: another process, as Finder would, since "ignore self" skips YA! Font's own writes;
         // elsewhere the folders' times are compared, so any writer counts.)
         if cfg!(target_os = "macos") {
             std::process::Command::new("cp").arg("/etc/hosts").arg(dir.join("sub").join("new.ttf")).status().unwrap();
